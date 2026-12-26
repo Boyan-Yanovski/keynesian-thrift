@@ -1,0 +1,212 @@
+{
+ "ThriftPagella-Bold-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (720, -280, 200, 1120, 301), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "dd4f9b69f0b24f1fb9be8634abf1fce2009e5c68a30842a3e9f5d6e535900abd",
+  "source": "texgyrepagella-bold.otf"
+ },
+ "ThriftPagella-Bold.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (720, -280, 200, 1120, 301), letters 2f386556c81de77a",
+  "sha256": "dd4f9b69f0b24f1fb9be8634abf1fce2009e5c68a30842a3e9f5d6e535900abd",
+  "source": "texgyrepagella-bold.otf"
+ },
+ "ThriftPagella-BoldItalic.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (726, -274, 200, 1107, 314), letters 2f386556c81de77a",
+  "sha256": "556fd64655a92bd9f5485ae2c03f7b9cdaf745a27a91d7edb3c3abde997206d2",
+  "source": "texgyrepagella-bolditalic.otf"
+ },
+ "ThriftPagella-Italic.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (733, -267, 200, 1098, 305), letters 2f386556c81de77a",
+  "sha256": "069bb27f48eb98a741715227fc6e4b7baf3639c29fc13925f70d1ed8884ac29a",
+  "source": "texgyrepagella-italic.otf"
+ },
+ "ThriftPagella-Regular-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (726, -274, 200, 1109, 283), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "44e64260716d8f2bbe412baa1ee99b7c995190ac4573177c24def0b9200438c7",
+  "source": "texgyrepagella-regular.otf"
+ },
+ "ThriftPagella-Regular.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (726, -274, 200, 1109, 283), letters 2f386556c81de77a",
+  "sha256": "44e64260716d8f2bbe412baa1ee99b7c995190ac4573177c24def0b9200438c7",
+  "source": "texgyrepagella-regular.otf"
+ },
+ "ThriftSchola-Bold-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1170, 372), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "988c7b2a0ff0eae77d1df3338751b3c47a5e759117734a375b8e7f9de80e698b",
+  "source": "texgyreschola-bold.otf"
+ },
+ "ThriftSchola-Bold.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1170, 372), letters 2f386556c81de77a",
+  "sha256": "988c7b2a0ff0eae77d1df3338751b3c47a5e759117734a375b8e7f9de80e698b",
+  "source": "texgyreschola-bold.otf"
+ },
+ "ThriftSchola-BoldItalic-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (736, -264, 200, 1140, 371), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "95f085da44c04817771f2a3a754b6eeb442b9a79e79f51dc3b0612e3cc0d75cc",
+  "source": "texgyreschola-bolditalic.otf"
+ },
+ "ThriftSchola-BoldItalic.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (736, -264, 200, 1140, 371), letters 2f386556c81de77a",
+  "sha256": "95f085da44c04817771f2a3a754b6eeb442b9a79e79f51dc3b0612e3cc0d75cc",
+  "source": "texgyreschola-bolditalic.otf"
+ },
+ "ThriftSchola-Italic-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1090, 329), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "2f45b8c394037951aaec73d947f0b0c3af715950f8f207c9f4290ba37a53a4d2",
+  "source": "texgyreschola-italic.otf"
+ },
+ "ThriftSchola-Italic.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1090, 329), letters 2f386556c81de77a",
+  "sha256": "2f45b8c394037951aaec73d947f0b0c3af715950f8f207c9f4290ba37a53a4d2",
+  "source": "texgyreschola-italic.otf"
+ },
+ "ThriftSchola-Regular-mid.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1116, 302), letters 2f386556c81de77a, capitals centred v1",
+  "sha256": "935b82e25f56b1d1276ca82793205e8ce254fbb37ebd38bedf7388cef21fbf44",
+  "source": "texgyreschola-regular.otf"
+ },
+ "ThriftSchola-Regular.woff2": {
+  "recipe": "woff2, renamed, features kern liga ccmp locl mark mkmk, line (737, -263, 200, 1116, 302), letters 2f386556c81de77a",
+  "sha256": "935b82e25f56b1d1276ca82793205e8ce254fbb37ebd38bedf7388cef21fbf44",
+  "source": "texgyreschola-regular.otf"
+ },
+ "art.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "6226c97ada8d819846f9ce9a11b3ab26213a2ba62c8b60adf8ed05d7fa4d8e58",
+  "source": "art.png"
+ },
+ "bust-aggie.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "1f4f8cac548d9b515e12c616eb15b6becf87268e83d7bae811ce25fc75c02c46",
+  "source": "aggie.png"
+ },
+ "bust-barnaby.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "37f28094568f3c513abc77851dfe987f3810c12be10d918a9aa6d7f100fd72a2",
+  "source": "barnaby.png"
+ },
+ "bust-cosima.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "0b37d5c5bee9ab43bf4ca3f6268f476212f4683c06b99a989b33c27782dbabe4",
+  "source": "cosima.png"
+ },
+ "bust-dottie.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "39fee3ba4ffd73a6043cd2efae43f2166e4e1f2017d54faffef28c6230c477cc",
+  "source": "dottie.png"
+ },
+ "bust-gideon.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "5599d56e3ad93b54d6ad7a30152317e1a6870fbd80433eca73a8316a89073bdf",
+  "source": "gideon.png"
+ },
+ "bust-mortimer.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "64800f98fdba1371cf6b278826c244bb0e9c1ea3c27df6aabeb93d56453f38c3",
+  "source": "mortimer.png"
+ },
+ "craftsmanship.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "d206c9b26bcdcea6bcfbf116c87e64a49cf1d5a30926cda04e4389cc5b849d31",
+  "source": "craftsmanship.png"
+ },
+ "food.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "f7997dfb22819c1eb9aebb6ce1a025edbce71961553ae23bcd562289084e50b4",
+  "source": "food.png"
+ },
+ "pregame-lanterns-on-the-green.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "8b4d85d47de62aa23396c0a2ea80d244df21bc9bbc7167223f8692b5ac8943cb",
+  "source": "lanterns-on-the-green.png"
+ },
+ "religion.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "08a17267a178d917b3f13eeb0859a715796664bc85183198f4e16afa1bf2b55b",
+  "source": "religion.png"
+ },
+ "research.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "7ff7cb128b56ec5f3944a6da7a7cdb752d3cbf0c04cf8a0880b08978717176da",
+  "source": "research.png"
+ },
+ "start-garden-arch-landscape.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "89d08fbbb4b766767b4dd27e1fb5ba42ad69eceaef01688c6c07ff9255102256",
+  "source": "landscape.png"
+ },
+ "start-garden-arch-loading-landscape.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "6b9ff26419c50ad631cae452fbaa3b30c682c2e5a510d242f98d8a049d9b91d5",
+  "source": "landscape.png"
+ },
+ "start-garden-arch-loading-phone-tall.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "c6dd5637e49b0e72f338a85be211594981c6e8360a292e82159fd65d9fbd1306",
+  "source": "phone-tall.png"
+ },
+ "start-garden-arch-loading-portrait.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "46030e121ba86162782f58244cf6e5468fc3f9ceb1adfe84a3bd9618d5514f64",
+  "source": "portrait.png"
+ },
+ "start-garden-arch-loading-square.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "9f57896ad4793fdd3f9f409cfbc37c4537ea46a1aff696691b69b2a0d4f34aed",
+  "source": "square.png"
+ },
+ "start-garden-arch-loading-tablet-landscape.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "9356dd6a5801682d0d5220db0f0cf6ca721fc6cdb1a37bf3d0a3292c195c7b64",
+  "source": "tablet-landscape.png"
+ },
+ "start-garden-arch-loading-tablet-portrait.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "1992e26bfbf52aa38eccdd5d525627e49e73c94d94e16826c35f886e4055a811",
+  "source": "tablet-portrait.png"
+ },
+ "start-garden-arch-loading-ultrawide.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "d8ececb6fe0e028a3000aef67e02d42c3a30bebc00fe894342a8711de2cf4614",
+  "source": "ultrawide.png"
+ },
+ "start-garden-arch-loading-wide.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "a1f2aae180959c95bbf49b03b873f2f3c06124666a4fc845c7f793d12c72e302",
+  "source": "wide.png"
+ },
+ "start-garden-arch-phone-tall.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "5f7e451d1b941e490e926db717a40075b2a67d02d5ce1e15ee24d306d2e38514",
+  "source": "phone-tall.png"
+ },
+ "start-garden-arch-portrait.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "b3a8fcc34c98349082be57dda584a4d6cd9e0dfc860d8d7846d5885bb824ccb5",
+  "source": "portrait.png"
+ },
+ "start-garden-arch-square.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "092d9f076066166299108ee9da4c2e0f5130c37a438acaf069722e3ce6a5b760",
+  "source": "square.png"
+ },
+ "start-garden-arch-tablet-landscape.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "456812aae1274e7d4fb69e411c1d87e41b417f636121e79b8f75e60189449ef4",
+  "source": "tablet-landscape.png"
+ },
+ "start-garden-arch-tablet-portrait.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "f821e96d062455073200e3c477f26184374b8354f0c9f52ae1ba1ee205b3f1a3",
+  "source": "tablet-portrait.png"
+ },
+ "start-garden-arch-ultrawide.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "040734bde852aa04f0172f6db4775fde70ea3aedb9aa4ef85a61ce45a44c4a09",
+  "source": "ultrawide.png"
+ },
+ "start-garden-arch-wide.webp": {
+  "recipe": "webp, quality 92, method 6, alpha 100",
+  "sha256": "530ee59d89503cde67354a0dcdc73174115ff4b295686ab4f8f3759b01d56965",
+  "source": "wide.png"
+ }
+}

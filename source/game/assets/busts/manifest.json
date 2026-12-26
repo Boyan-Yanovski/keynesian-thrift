@@ -1,0 +1,22 @@
+{
+ "chosen": {
+  "aggie": {
+   "sha256": "1f4f8cac548d9b515e12c616eb15b6becf87268e83d7bae811ce25fc75c02c46"
+  },
+  "barnaby": {
+   "sha256": "37f28094568f3c513abc77851dfe987f3810c12be10d918a9aa6d7f100fd72a2"
+  },
+  "cosima": {
+   "sha256": "0b37d5c5bee9ab43bf4ca3f6268f476212f4683c06b99a989b33c27782dbabe4"
+  },
+  "dottie": {
+   "sha256": "39fee3ba4ffd73a6043cd2efae43f2166e4e1f2017d54faffef28c6230c477cc"
+  },
+  "gideon": {
+   "sha256": "5599d56e3ad93b54d6ad7a30152317e1a6870fbd80433eca73a8316a89073bdf"
+  },
+  "mortimer": {
+   "sha256": "64800f98fdba1371cf6b278826c244bb0e9c1ea3c27df6aabeb93d56453f38c3"
+  }
+ }
+}

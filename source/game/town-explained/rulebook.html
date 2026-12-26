@@ -1,0 +1,121 @@
+    <div id="helpRulesCard" hidden>
+      <header class="book-bar">
+        <svg class="book-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 2 6v20q8-2 14 2 6-4 14-2V6Q22 4 16 8v20M6 11q3-1 6 1M6 16q3-1 6 1M20 12q3-2 6-1M20 17q3-2 6-1"/></svg>
+        <h1 id="helpTitle">Game rules</h1>
+        <button id="ruleMenu" aria-controls="ruleNav" aria-expanded="false" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg><span></span>
+        </button>
+        <button id="helpBackGuide" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H3m8-8-8 8 8 8"/></svg><span id="ruleReturn"></span></button>
+        <button id="ruleClose" type="button"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+      </header>
+      <div class="book-body">
+        <nav id="ruleNav" aria-labelledby="ruleContents">
+          <h2 id="ruleContents">Contents</h2>
+          <div id="ruleLinks"></div>
+          <a id="rulePaper" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6ZM15 2v5h5M9.5 12h7m-7 4h7"/></svg><span></span></a>
+        </nav>
+        <div class="cols" id="rulePages" role="region" aria-labelledby="helpTitle" tabindex="0">
+          <section id="ruleDay" aria-labelledby="helpDayHead">
+            <div class="spread">
+              <div>
+                <h2 id="helpDayHead">Your day</h2>
+                <div class="book-goal">
+                  <svg viewBox="0 0 32 38" aria-hidden="true"><path d="m7 21-4 15 7-4 4 5 3-13m8-3 4 15-7-4-4 5-3-13" fill="#973d24"/><circle cx="16" cy="14" r="13" fill="#ebb94d" stroke="#99671c"/><circle cx="16" cy="14" r="10.4" fill="#fff0b3" stroke="#b48b39"/><path d="m16 6 2.3 5.2 5.7.7-4.2 4 1 5.6-4.8-2.7-4.9 2.7 1.1-5.6-4.2-4 5.7-.7Z" fill="#a96b1c"/></svg>
+                  <p id="helpGoal"></p>
+                </div>
+                <ol class="book-steps" id="helpFamilyDay"></ol>
+                <ol class="book-steps" id="helpBankDay" hidden></ol>
+                <ol class="book-steps" id="helpStateDay" hidden></ol>
+              </div>
+              <div class="book-map">
+                <canvas width="1400" height="628" id="ruleMarket" aria-hidden="true"></canvas>
+                <h3 id="ruleMapHead"></h3>
+                <div id="ruleMapHints"></div>
+                <p class="book-tip" id="ruleCamera"></p>
+                <div class="device-tips">
+                  <h3 id="helpTipsHead">Display tips</h3>
+                  <div class="lines">
+                    <p data-help-for="fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M17.5 13v4"/><path d="M6.8 7.2a8 8 0 0 1 10.6-2.4"/><path d="m18.3 2.4-.8 2.5-2.5-.6"/></svg><span>Play opens the game in full screen, turned sideways.</span></p>
+                    <p data-help-for="iphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M17.5 13v4"/><path d="M6.8 7.2a8 8 0 0 1 10.6-2.4"/><path d="m18.3 2.4-.8 2.5-2.5-.6"/></svg><span>Turn your iPhone sideways to play.</span></p>
+                    <p data-help-for="ipad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M17.5 13v4"/><path d="M6.8 7.2a8 8 0 0 1 10.6-2.4"/><path d="m18.3 2.4-.8 2.5-2.5-.6"/></svg><span>Hold your iPad sideways to play.</span></p>
+                    <p data-help-for="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M17.5 13v4"/><path d="M6.8 7.2a8 8 0 0 1 10.6-2.4"/><path d="m18.3 2.4-.8 2.5-2.5-.6"/></svg><span>Turn your screen sideways to play.</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="ruleStalls" aria-labelledby="helpStallsHead">
+            <div class="spread">
+              <div>
+                <h2 id="helpStallsHead">The stalls</h2>
+                <p>Five neighbours each run a stall. Each shares what they spend equally among the other four. When you go shopping, each coin you spend buys one good and becomes income for the seller.</p>
+                <h3>When a stall sells out</h3>
+                <p>A stall makes at most <b data-r="make"></b> goods a day. If buyers order more than that, everyone gets the same fraction of their order and the rest of their coins back.</p>
+                <p>The banker spends any returned coins the next day.</p>
+              </div>
+              <div>
+                <h3>What you can buy</h3>
+                <p>Families sell food, craftsmanship, research, art and religious services.</p>
+                <div class="book-goods" id="ruleGoods"></div>
+                <div class="book-example">
+                  <h3>A sold-out stall</h3>
+                  <p>With orders for <b data-r="over"></b> goods and only <b data-r="make"></b> available, each buyer receives <b><span data-r="make"></span> out of every <span data-r="over"></span></b> goods ordered.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section id="ruleScore" aria-labelledby="helpScoreHead">
+            <div class="spread">
+              <div>
+                <h2 id="helpScoreHead">The score</h2>
+                <p>The score panel ranks everyone by <span id="helpScoreWhat">the goods each has enjoyed</span>, averaged over the days played.</p>
+                <h3>Reading the panel</h3>
+                <p>Compare your average with yesterday’s result and with the town as a whole. Tap a heading or a benchmark for an explanation. Drag the panel to move it.</p>
+                <p id="ruleGoalNote"></p>
+              </div>
+              <div>
+                <h3>Goods per day</h3>
+                <div id="ruleBenchmarks"></div>
+                <p id="helpBenchmark"></p>
+              </div>
+            </div>
+          </section>
+          <section id="ruleNeighbours" aria-labelledby="helpNeighboursHead">
+            <h2 id="helpNeighboursHead">Your neighbours</h2>
+            <div class="spread" id="botRule"></div>
+          </section>
+          <section id="ruleBank" aria-labelledby="helpBankHead">
+            <div class="spread">
+              <div>
+                <h2 id="helpBankHead">The bank</h2>
+                <p>Everyone starts owing the bank <b><span class="kn"><span data-r="startDebt"></span><i class="kc" aria-hidden="true"></i></span></b>. The starting rate is <b><span data-r="rate"></span> interest</b> per day on what each owes<span id="helpBankShopping"></span></p>
+                <h3>How much can you spend?</h3>
+                <p>Families take yesterday’s sales, subtract today’s interest and add what they can still borrow before they owe <b><span class="kn"><span data-r="limit"></span><i class="kc" aria-hidden="true"></i></span></b> on day one. Spending is in whole coins.</p>
+                <p>If sales fall today, you may end up owing more than the limit. Once you’re out of debt, you can also spend your savings.</p>
+                <p id="ruleFloor">Nobody, you included, spends less than the subsistence level of <span class="kn"><span data-r="floor"></span><i class="kc" aria-hidden="true"></i></span> a day, unless the bank allows only less.</p>
+              </div>
+              <div>
+                <div class="book-example">
+                  <h3>Day one</h3>
+                  <dl id="ruleLoanLedger"></dl>
+                  <p id="helpDay1"></p>
+                  <p id="helpSpendingRange"></p>
+                </div>
+                <p id="ruleTerms"></p>
+              </div>
+            </div>
+          </section>
+          <div id="helpFail" hidden>
+            <section id="ruleFailure" aria-labelledby="helpFailureHead">
+              <h2 id="helpFailureHead">Bank failure</h2>
+              <div class="spread" id="ruleBankRisk"></div>
+            </section>
+            <section id="ruleLoans" aria-labelledby="helpLoansHead">
+              <h2 id="helpLoansHead">Private loans</h2>
+              <div class="spread" id="ruleLending"></div>
+            </section>
+          </div>
+          <button type="button" id="ruleTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg><span></span></button>
+        </div>
+      </div>
+    </div>

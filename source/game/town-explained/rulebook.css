@@ -1,0 +1,209 @@
+/* A single scrollable reference. The contents and return controls stay put. */
+#helpRulesCard {
+  --pine:#123f37; --rust:#903720; --brass:#a07636; --hair:#bda877;
+  --serif:Pagella,Georgia,serif;
+  --bar:clamp(54px,8.75dvh,84px);
+  --rail:clamp(220px,20.8vw,385px);
+  --gutter:clamp(24px,3.8vw,85px);
+  --pad:clamp(18px,4.7dvh,74px);
+  width:100%; height:100%; display:grid; grid-template-rows:auto minmax(0,1fr);
+  overflow-wrap:anywhere; color:#24352e; background:#fcf7e8;
+  font:clamp(17px,min(1.48vw,3.04dvh),26px)/1.44 Ledger,Georgia,serif;
+}
+#helpRulesCard [hidden] { display:none !important; }
+#helpRulesCard button { display:flex; align-items:center; gap:.58em; font:700 1em/1.26 var(--serif);
+  color:inherit; cursor:pointer; padding:0; border:0; background:none; touch-action:manipulation; }
+#helpRulesCard button:focus-visible { outline:3px solid #d18b20; outline-offset:2px; }
+#helpRulesCard button svg, .book-mark {
+  flex:none; height:1.28em; width:1.28em; stroke:currentColor; fill:none; stroke-width:1.7;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+.book-bar {
+  display:flex; align-items:center; gap:1.4em; z-index:2;
+  min-height:calc(var(--bar) + env(safe-area-inset-top,0px));
+  padding:env(safe-area-inset-top,0px) max(var(--gutter),env(safe-area-inset-right,0px),calc((100vw - 1740px)/2)) 3px max(var(--gutter),env(safe-area-inset-left,0px),calc((100vw - 1740px)/2));
+  color:#fff6dd; font:700 .97em/1.2 PagellaMid,var(--serif);
+  background:repeating-linear-gradient(40deg,#fff1ce06 0 1px,transparent 1px 3px),linear-gradient(108deg,#214f3e,#0d3935);
+  box-shadow:inset 0 -2px #b58b48,inset 0 -4px #213627,inset 0 -5px #f4d18482,0 1px 6px #674d232b;
+}
+.book-bar h1 { font-size:1.37em; margin:0 auto 0 0; letter-spacing:-.02em; }
+.book-bar svg { color:#f3d288; }
+.book-mark { height:1.65em; width:1.65em; margin-right:-.65em; }
+#helpRulesCard .book-bar button { min-height:2.35em; font-family:PagellaMid,var(--serif); }
+#helpRulesCard .book-bar button:hover, #helpRulesCard #ruleMenu[aria-expanded=true] { color:#ffe09a; }
+#helpRulesCard #ruleMenu { display:none; }
+#helpRulesCard #ruleClose { padding-left:1.35em; border-left:1px solid #e3c88a5e; }
+.book-body {
+  position:relative; min-height:0; display:grid; grid-template-columns:var(--rail) minmax(0,1fr);
+  padding-inline:max(0px,calc((100% - 1900px)/2));
+  background:linear-gradient(90deg,#f3ead2 0,#fdf8e9 44%,#fcf6e5);
+}
+#ruleNav {
+  padding:var(--pad) clamp(12px,1.55vw,30px) max(16px,env(safe-area-inset-bottom,0px)) max(clamp(12px,1.55vw,30px),env(safe-area-inset-left,0px));
+  overflow-y:auto; overscroll-behavior:contain;
+  background:linear-gradient(90deg,transparent 95%,#a07e3713),linear-gradient(#f6efd9,#efe3c1);
+  border-right:1px solid #cab88c; box-shadow:inset -4px 0 #fdf8e571,inset -5px 0 #b8a57e6b;
+}
+#ruleContents { font:700 .83em/1.4 var(--serif); color:#81502a; text-transform:uppercase;
+  margin:.48em .88em 1.15em; letter-spacing:.14em; display:flex; align-items:center; gap:1em; }
+#ruleContents:after { content:''; flex:1; height:1px; background:linear-gradient(to right,#b69858,transparent); }
+#helpRulesCard #ruleLinks button {
+  position:relative; width:100%; padding:.7em .76em; text-align:left; color:var(--pine);
+  min-height:clamp(44px,9dvh,78px); gap:.76em; margin-bottom:.18em;
+  border-radius:4px; font-size:1.04em; font-family:PagellaMid,var(--serif);
+}
+#ruleLinks svg { color:#90612b; }
+#rulePaper { display:flex; align-items:center; gap:.76em; margin-top:.35em; padding:.5em .76em .3em; border-top:1px solid #cab88c; color:var(--pine); text-decoration:none; font-size:1.04em; line-height:1.2; font-family:PagellaMid,var(--serif); font-weight:700; }
+#rulePaper svg { width:1.45em; height:1.45em; flex:none; fill:none; stroke:#90612b; stroke-width:1.5; stroke-linejoin:round; }
+#rulePaper small { display:block; font-size:.78em; font-weight:400; opacity:.8; }
+#rulePaper:hover { color:var(--rust); }
+#helpRulesCard #ruleLinks button:hover { background:#e9d8ae; }
+#helpRulesCard #ruleLinks button[aria-current] {
+  background:linear-gradient(113deg,#235448,#133e36); color:#fff6dc; padding-right:1.6em;
+  box-shadow:inset 0 0 0 1px #123c2d,inset 0 0 0 3px #31574a,inset 0 0 0 4px #bea365,0 2px 3px #62431a38;
+}
+#ruleLinks [aria-current] svg { color:#f9d687; }
+#ruleLinks [aria-current]::after {
+  content:''; position:absolute; right:.85em; border-top:2px solid #f3d288; border-right:2px solid #f3d288;
+  width:.34em; height:.34em; transform:rotate(45deg);
+}
+#rulePages {
+  display:block; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-color:#a5976c transparent;
+  padding:0 max(var(--gutter),env(safe-area-inset-right,0px)) max(var(--pad),env(safe-area-inset-bottom,0px)) var(--gutter);
+  background:
+    radial-gradient(ellipse at 86% 28%,#dfebe055,transparent 49%),
+    radial-gradient(ellipse at 24% 18%,#fffdf4,#fbf5e3);
+}
+#rulePages:focus-visible { outline:2px solid var(--brass); outline-offset:-3px; }
+#rulePages section {
+  position:relative; padding:var(--pad) 0 calc(var(--pad) * 1.25);
+  border-bottom:1px solid #b5985d99; box-shadow:0 2px #fffbee,0 3px #c5b07a65;
+}
+#rulePages section:focus { outline:none; }
+#rulePages section:focus-visible h2 { text-decoration:underline; text-decoration-color:#c49c50; text-underline-offset:.14em; text-decoration-thickness:2px; }
+#rulePages section::after {
+  content:''; position:absolute; left:50%; bottom:0; width:.5em; height:.5em;
+  transform:translate(-50%,62%) rotate(45deg); background:#b68a44; box-shadow:0 0 0 .23em #fcf7e7;
+}
+#rulePages .spread { display:grid; grid-template-columns:1.14fr 1fr; gap:0 var(--gutter); }
+#rulePages .spread > * { min-width:0; }
+#rulePages h2 { font:700 2.2em/1.1 var(--serif); color:var(--pine); letter-spacing:-.026em; margin:0 0 .47em; text-wrap:balance; }
+#rulePages h3 {
+  font:700 1.2em/1.18 var(--serif); text-transform:none; letter-spacing:0;
+  color:var(--pine); margin:1.12em 0 .35em; padding:0; border:0; box-shadow:none;
+}
+#rulePages h3:first-child { margin-top:0; }
+#rulePages p { font:inherit; margin:0; text-wrap:pretty; }
+#rulePages p + p { margin-top:.66em; }
+#rulePages b, #rulePages strong { color:var(--pine); }
+#rulePages .book-goal { display:flex; gap:.65em; align-items:flex-start; margin:.2em 0 1.18em;
+  padding:.7em .8em; background:linear-gradient(98deg,#f6e9c5,#f9efd6b0);
+  border-block:1px solid #c7a36199; font-size:.96em; }
+.book-goal svg { width:1.68em; flex:none; margin-top:.13em; }
+#rulePages .book-goal strong, #rulePages .book-example h3 { color:var(--rust); }
+.book-steps { padding:0; margin:0; counter-reset:step; list-style:none; }
+.book-steps li { position:relative; counter-increment:step; padding-left:2.6em; }
+.book-steps li + li { margin-top:1.05em; }
+.book-steps li:not(:last-child)::after {
+  content:''; position:absolute; top:1.8em; left:.88em; height:calc(100% - 1em); border-left:1px solid #c5a861;
+}
+.book-steps li::before {
+  content:counter(step); position:absolute; left:0; top:-.13em; width:1.7em; aspect-ratio:1;
+  display:grid; place-items:center; border-radius:50%; background:#1b5043; color:#fff3c8; font:700 1.05em/1 PagellaMid,var(--serif);
+  box-shadow:inset 0 0 0 2px #f9f2d4,0 0 0 1px #ac8036;
+}
+#rulePages .book-steps h3 { margin:0 0 .2em; }
+.book-map { align-self:center; }
+#ruleMarket {
+  display:block; width:105%; margin:-.5em -2.5% 0; height:auto;
+  background:radial-gradient(ellipse 52% 43% at 50% 56%,#a3d3cc 8%,#c4e0d49c 63%,transparent 100%);
+}
+#rulePages .book-map h3, #rulePages .book-example h3 {
+  display:flex; align-items:center; gap:.8em; font:700 .85em/1.25 var(--serif);
+  letter-spacing:.105em; text-transform:uppercase; color:var(--rust); margin:1em 0 .7em;
+}
+#rulePages .book-map h3::after, #rulePages .book-example h3::after {
+  content:''; height:1px; background:linear-gradient(to right,#b49052,#b4905226); flex:1;
+}
+#ruleMapHints p { font-size:.95em; }
+#ruleMapHints p + p { margin-top:.45em; }
+#rulePages .book-tip { font:italic 1.03em/1.3 var(--serif); color:#655029; border-top:1px solid #bda87788; padding-top:.64em; margin-top:.78em; }
+.book-example {
+  padding:1.1em 1.25em; background:linear-gradient(112deg,#f8edcd91,#efe7ce80);
+  box-shadow:inset 0 0 0 1px #b79b5e,inset 0 0 0 4px #fff9e887,inset 0 0 0 5px #c2a16a80;
+}
+#rulePages .book-example h3 { margin-top:0; }
+#rulePages .book-example + p { margin-top:1em; }
+.book-goods { display:flex; justify-content:space-between; margin:.82em 0 1.3em; }
+.book-goods img { height:auto; width:16%; object-fit:contain; aspect-ratio:1; }
+#ruleLoanLedger { margin:.6em 0; }
+#ruleLoanLedger div { display:flex; align-items:baseline; gap:.65em; padding:.32em 0; border-bottom:1px solid #8e82584a; }
+#ruleLoanLedger dd { margin:0 0 0 auto; color:var(--pine); font-weight:700; }
+#rulePages #helpDay1 { color:var(--pine); }
+#helpDay1 b { display:block; font-size:1.08em; margin-top:.16em; }
+#rulePages #ruleFloor { font-size:.96em; }
+#ruleBenchmarks { margin:1.1em 0 1.4em; }
+#ruleBenchmarks div { display:flex; justify-content:space-between; gap:.5em; align-items:baseline; }
+#ruleBenchmarks div b { font-size:1.2em; }
+#ruleBenchmarks i { display:block; margin:.18em 0 .78em; height:.59em; background:#dfd7bf; border-radius:2px; overflow:hidden; }
+#ruleBenchmarks i::before { content:''; display:block; width:var(--amount); background:var(--tint); height:100%; }
+#helpRulesCard #ruleTop { margin:1.6em auto .1em; color:var(--pine); padding:.48em .9em; }
+#helpRulesCard #ruleTop:hover { color:var(--rust); }
+@media (min-width:1101px) and (min-height:500px) {
+  #rulePages #ruleDay { min-height:calc(100dvh - var(--bar) - 1em); display:grid; align-content:center; }
+}
+@media (max-width:1100px) {
+  #helpRulesCard { --gutter:2.7vw; --rail:21vw; font-size:clamp(15px,1.65vw,18px); }
+  #helpRulesCard #ruleLinks button { gap:.52em; font-size:1em; }
+  #rulePages .spread { grid-template-columns:1.1fr 1fr; }
+  #rulePages h2 { font-size:2em; }
+  #ruleNav { padding-inline:1vw; }
+}
+@media (max-width:940px), (max-height:440px) {
+  #helpRulesCard { --gutter:max(16px,3.25vw); --bar:clamp(46px,10dvh,56px); --pad:clamp(15px,3.7dvh,34px); }
+  #helpRulesCard #ruleMenu { display:flex; }
+  #helpRulesCard #ruleClose { padding:0; min-width:2.3em; justify-content:center; border:0; }
+  #ruleClose span { display:none; }
+  .book-bar { gap:.98em; }
+  .book-body { grid-template-columns:100%; }
+  #rulePages { padding-left:max(var(--gutter),env(safe-area-inset-left,0px)); }
+  #ruleNav { position:absolute; z-index:1; top:0; left:0; bottom:auto; width:min(100%,24em); max-height:100%;
+    padding:1em max(16px,env(safe-area-inset-left,0px)); box-shadow:0 5px 16px #2c302952; border-bottom:1px solid #aa8749; }
+  #ruleNav:not(.expanded) { display:none; }
+  #ruleContents { display:none; }
+  #helpRulesCard #ruleLinks button { min-height:42px; }
+}
+@media (min-width:1101px) and (max-height:710px) {
+  #helpRulesCard { --pad:3.85dvh; font-size:clamp(16px,min(1.48vw,2.93dvh),20px); }
+  #rulePages .book-goal { margin-bottom:1.05em; }
+  .book-steps li + li { margin-top:.93em; }
+  #rulePages #ruleDay { min-height:calc(100dvh - var(--bar) - .78em); }
+}
+@media (max-height:500px) {
+  #helpRulesCard { font-size:clamp(14px,1.92vw,17px); }
+  #ruleMarket { width:85%; margin-inline:auto; }
+}
+@media (min-width:540px) and (max-height:500px) {
+  #helpRulesCard { --gutter:2.7vw; font-size:clamp(14px,1.8vw,16px); line-height:1.33; }
+  #rulePages .book-goal { padding:.48em .62em; margin-bottom:.86em; }
+  #rulePages h2 { margin-bottom:.35em; }
+  #rulePages .book-map { align-self:start; }
+  .book-steps li + li { margin-top:.76em; }
+  .book-steps li { padding-left:2.26em; }
+  #rulePages .book-steps h3 { font-size:1.14em; }
+  #helpRulesCard .book-bar { padding-left:max(var(--gutter),env(safe-area-inset-left,0px)); }
+}
+@media (max-width:539px) {
+  #helpRulesCard { font-size:16px; }
+  .book-bar { gap:.62em; min-height:50px; }
+  .book-bar h1 { font-size:1.2em; }
+  .book-mark { margin-right:0; width:1.4em; }
+  #rulePages .spread { grid-template-columns:minmax(0,1fr); gap:1.35em; }
+  #ruleMarket { width:90%; margin:auto; }
+  #helpRulesCard .book-bar button { min-width:2.36em; justify-content:center; }
+  #ruleMenu span { display:none; }
+}
+@media (max-width:480px) {
+  .book-mark { display:none; }
+  #ruleReturn { display:none; }
+}

@@ -1,0 +1,29 @@
+{
+ "default": "pocketwatch",
+ "tracks": [
+  {
+   "id": "pocketwatch",
+   "title": "The Polite Pocketwatch",
+   "file": "the-polite-pocketwatch.mp3",
+   "pad": 1.0,
+   "loop": 155.58,
+   "sha256": "85756dda0d24bd810f1b54c44a8e966dc57dee6c0975ded6aa9a714c77947b92"
+  },
+  {
+   "id": "pigeons",
+   "title": "Pigeons on the Ledger",
+   "file": "pigeons-on-the-ledger.mp3",
+   "pad": 1.0,
+   "loop": 128.57142857142858,
+   "sha256": "fd15c72213c6046ff2c3bb4953f6da73602f19303b62dd274cdbee5efa688263"
+  },
+  {
+   "id": "teacups",
+   "title": "Teacups & Tinkers",
+   "file": "teacups-and-tinkers.mp3",
+   "pad": 1.0,
+   "loop": 130.9104761904762,
+   "sha256": "702d1b915bd30a0804891326e76307c8eb5075711cde67047bf5edef60209b6e"
+  }
+ ]
+}

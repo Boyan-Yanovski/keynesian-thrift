@@ -1,0 +1,108 @@
+.pop.bank-options {width:min(730px,calc(100% - 12px));max-width:min(730px,calc(100% - 12px))}
+.pop.bank-options .acct {flex:0 1 34%;min-width:0}
+.pop.bank-options .act {flex:1 1 60%;min-width:0}
+.bank-options p {margin:5px 0 0}
+.bank-options .bank-rule {border-top:1px solid var(--line);margin:5px 0}
+.bank-options .acct .row > span:first-child {white-space:normal}
+.bank-options .amt2 em {font-size:.77rem;color:var(--faded)}
+.bank-options .bank-impact {border-top:1px dotted var(--line);margin-top:7px;padding-top:5px;font-size:.76rem;line-height:1.25;color:var(--faded)}
+.bank-options .bank-impact b {color:var(--ink)}
+.bank-options .bad {color:var(--madder)}
+.bank-options .warn {color:#8B5A00}
+.bank-options .gobtn {margin-top:6px}
+.bank-options .bank-trays {display:flex;align-items:stretch;flex-wrap:wrap;gap:5px}
+.bank-trays .tray {max-width:100%}
+.pop.bank-options .bank-trays .coins {width:auto;max-width:100%}
+.bank-options .bank-trays .pc.pile {margin:0}
+
+.bank-options .setting-name { font-variant:small-caps; font-weight:bold; color:var(--faded); font-size:.86rem; }
+.bank-options .instrument { margin:0 0 .45rem; padding-bottom:.45rem; border-bottom:1px solid #cabb94; }
+.bank-options .drum-head { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+.bank-options .ends { font-size:.72rem; color:var(--faded); font-variant-numeric:tabular-nums; }
+.bank-options .drum-housing { position:relative; margin-top:9px; height:48px; padding:5px 22px; border:1px solid #6f531e; border-radius:9px; isolation:isolate;
+  background:linear-gradient(#d4b877,#eddaad 16%,#ac8c51 59%,#c6a86b 86%,#99783e); box-shadow:inset 0 1px 1px #fff5cb, inset 0 -2px 2px #68502b, 0 2px 3px #3427122b;
+  touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab; outline:none; }
+.bank-options .instrument.held .drum-housing { cursor:grabbing; }
+.bank-options .drum-housing:focus-visible { outline:1.5px solid var(--ochre); outline-offset:3px; }
+.bank-options .drum-grip { position:absolute; top:9px; bottom:9px; width:11px; border-radius:3px; border:1px solid #6f531e;
+  background:repeating-linear-gradient(90deg, #7b5f2b 0 1px, #f0dca4 1px 2.5px, #b8964f 2.5px 3.5px); box-shadow:inset 0 1px 0 #fff3c8; }
+.bank-options .drum-grip.l { left:5px; }
+.bank-options .drum-grip.r { right:5px; }
+.bank-options .drum-aperture { position:relative; width:100%; height:100%; overflow:hidden; border:2px solid #695332; border-radius:5px;
+  background:linear-gradient(0deg,#ab986d,#cdb887 12%,#e7d8b4 30%,#f6ecd4 55%,#e6d9b9 78%,#baa37a 94%,#968255); }
+.bank-options .drum-barrel, .bank-options .drum-shade { position:absolute; inset:0; pointer-events:none; }
+.bank-options .drum-face { position:absolute; top:0; bottom:0; left:0; width:var(--pitch); transform-origin:left center; will-change:transform; display:flex; align-items:center; justify-content:center;
+  border-inline-start:1px solid #79684d40; color:#413729; font-size:1.1rem; font-variant-numeric:tabular-nums; }
+.bank-options .drum-face[hidden] { display:none; }
+.bank-options .drum-face .n { opacity:var(--o, 1); padding-top:.2em; text-shadow:0 1px 0 #fff7e3; }   /* (.2em: Pagella's figures stand in the middle) */
+.bank-options .drum-face.five .n { font-weight:700; }
+.bank-options .drum-face::before, .bank-options .drum-face::after { content:''; position:absolute; left:50%; width:1px; height:5px; background:#7c684a99; opacity:var(--o, 1); }
+.bank-options .drum-face.five::before, .bank-options .drum-face.five::after { height:8px; width:2px; margin-left:-.5px; background:#5d4b31; }
+.bank-options .drum-face::before { top:0; }
+.bank-options .drum-face::after { bottom:0; }
+.bank-options .drum-face.blank::before, .bank-options .drum-face.blank::after { display:none; }
+.bank-options .drum-shade { background:linear-gradient(90deg,#382e22c0,#382e2240 16%,transparent 30%,transparent 70%,#382e2240 84%,#382e22c0); box-shadow:inset 0 3px 6px #352a1d40, inset 0 -3px 5px #352a1d44; }
+.bank-options .drum-index { position:absolute; inset:0; pointer-events:none; }
+.bank-options .drum-index::before, .bank-options .drum-index::after { content:''; position:absolute; left:50%; transform:translateX(-50%); border:5px solid transparent; }
+.bank-options .drum-index::before { top:0; border-top:7px solid var(--madder); border-bottom:0; }
+.bank-options .drum-index::after { bottom:0; border-bottom:7px solid var(--madder); border-top:0; }
+.bank-options .drum-face .u { display:none; }
+.bank-options .drum-face.on { color:#2b2318; }
+.bank-options .drum-face.on .n { font-size:1.3rem; font-weight:700; }
+.bank-options .drum-face.on .u { display:inline; font-size:.82rem; padding-top:.3em; margin-left:1px; opacity:var(--o, 1); }
+.bank-options .drum-face.on::before, .bank-options .drum-face.on::after { display:none; }   /* (the red marks instead) */
+/* the tag above the drum, only while you hold it (a finger covers the figure); the greens of the game's leather */
+.bank-options .drum-tag { position:absolute; left:50%; bottom:calc(100% + 7px); z-index:3; transform:translateX(-50%); pointer-events:none; opacity:0; transition:opacity .12s;
+  padding:.2em .45em 0; min-width:2.6em; text-align:center; border-radius:4px; border:1px solid #cfb478; line-height:1.25;
+  background:linear-gradient(160deg,#3A5A41,#2A4431 50%,#1F3325); color:#ffedbc; font-weight:700; font-size:.86rem; font-variant-numeric:tabular-nums; box-shadow:0 2px 4px #2a1d0a55; }
+.bank-options .drum-tag::after { content:''; position:absolute; left:50%; top:100%; transform:translateX(-50%); border:5px solid transparent; border-top:5px solid #1F3325; border-bottom:0; }
+.bank-options .instrument.held .drum-tag { opacity:1; }
+@media (prefers-reduced-motion:reduce) { .bank-options .drum-tag { transition:none; } }
+.bank-options .drum-hint { margin:.3rem 0 0; text-align:center; font-size:.74rem; font-style:italic; color:var(--faded); }
+/* while you hold the drum, the line under the columns says what that interest would do */
+.bank-options #bankOutlook.pending { color:var(--ink); background:#f3e6bf; box-shadow:0 0 0 3px #f3e6bf; border-radius:2px; }
+
+.bank-options .tray.held .cap { color:var(--faded) }
+.bank-options .bank-impact p { margin:2px 0 }
+@media (max-height:460px) and (min-width:600px) {
+  .bank-options .bank-impact { margin-top:4px }
+}
+@media (max-width:599px) and (orientation:portrait) {
+  .pop.bank-options .split { display:flex; flex-direction:column-reverse; gap:12px }
+  .pop.bank-options .acct,.pop.bank-options .act { width:100% }
+  .pop.bank-options .act { border-left:0; box-shadow:none }
+}
+@media (max-height:460px) {
+  .pop.bank-options { width:min(940px,calc(100% - 12px)); max-width:min(940px,calc(100% - 12px)) }
+  .pop.bank-options .acct { flex-basis:30% }
+  .pop.bank-options .gobtn { position:static; padding-block:3px }
+}
+
+@media (max-width:599px) and (orientation:landscape) {
+  .pop.bank-options .split { display:flex; align-items:flex-start; gap:8px }
+  .pop.bank-options .act { padding-left:8px; border-left:1px solid var(--line) }
+}
+
+.bank-options button { touch-action:manipulation }
+
+@media (min-width:1000px), (min-width:760px) and (max-height:460px) {
+  .pop.bank-options { width:min(801px, calc(100% - 12px)); max-width:min(801px, calc(100% - 12px)); }
+  .pop.bank-options .split { gap:12px; }
+  .pop.bank-options .acct { flex:0 0 206px; }
+  .pop.bank-options .act { flex:1 1 auto; padding-left:12px; }
+  .bank-options .bank-terms .instrument { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:16px; align-items:center;
+    padding-top:20px; }   /* (room above for the tag: the card's padding above is only 10 px) */
+  .bank-options .bank-terms .drum-head { grid-row:1; flex-direction:column; align-items:flex-start; gap:1px; }
+  .bank-options .bank-terms .drum-housing { grid-column:2; margin-top:0; }
+  .bank-options .bank-terms .drum-hint { grid-column:2; margin-top:.25rem; }
+}
+@media (min-width:760px) and (max-height:460px) {
+  .pop.bank-options .acct { flex-basis:200px; }
+}
+.pop.bank-options .acct { display:flex; flex-direction:column; align-self:stretch; }
+.pop.bank-options .acct-rows { margin-bottom:10px; }
+.pop.bank-options .acct .gobtn { margin-top:auto; }
+/* the day playing out: only the accounts, and the line saying so under them */
+.pop.bank-options.bank-busy { width:auto; max-width:min(320px, calc(100% - 12px)); }
+.pop.bank-options.bank-busy .split { display:block; }
+.pop.bank-options.bank-busy .act { border-left:0; box-shadow:none; padding-left:0; margin-top:6px; padding-top:4px; border-top:1px dashed var(--faded); }

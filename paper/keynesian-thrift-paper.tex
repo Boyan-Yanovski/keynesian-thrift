@@ -1,0 +1,1636 @@
+﻿\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=22mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+
+\definecolor{Forest}{HTML}{174C43}
+\definecolor{ForestDark}{HTML}{10352F}
+\definecolor{Amber}{HTML}{D9A441}
+\definecolor{Cream}{HTML}{F7EEDB}
+\definecolor{Rust}{HTML}{B75B49}
+\definecolor{Mystic}{HTML}{765A91}
+\definecolor{Farmer}{HTML}{567943}
+\definecolor{Scientist}{HTML}{477A94}
+\definecolor{Craft}{HTML}{A66E39}
+\definecolor{Healer}{HTML}{3F8C86}
+\definecolor{SoftGray}{HTML}{E5E0D6}
+\definecolor{Ink}{HTML}{2E2922}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=Forest,
+  citecolor=Forest,
+  urlcolor=Scientist,
+  pdftitle={Keynesian Thrift: A Tale of Spending, Debt and Endogenous Money (Market Mysteries, Part 2)},
+  pdfsubject={The model behind the game: sticky states, paradox of thrift, learning automata, bank defaults, rival banking and Town Hall},
+  pdfauthor={Boyan Yanovski with the help of AI/SI friends}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{Keynesian Thrift}}
+\fancyhead[R]{\small The model behind the game}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.7em,itemsep=2pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+\tcbset{
+  colback=Cream,
+  colframe=Forest,
+  boxrule=0.7pt,
+  arc=2mm,
+  left=2.5mm,right=2.5mm,top=2mm,bottom=2mm
+}
+
+\tikzset{
+  flowbox/.style={draw=Forest,fill=Cream,rounded corners=2mm,very thick,
+    align=center,minimum height=10mm,text width=28mm,inner sep=2mm,font=\small},
+  rustbox/.style={flowbox,draw=Rust,fill=Rust!10},
+  amberbox/.style={flowbox,draw=Amber!80!black,fill=Amber!16},
+  graybox/.style={flowbox,draw=gray!70!black,fill=SoftGray},
+  bluebox/.style={flowbox,draw=Scientist,fill=Scientist!10},
+  flowarrow/.style={-{Latex[length=2.7mm]},very thick,draw=Forest},
+  rustarrow/.style={-{Latex[length=2.7mm]},very thick,draw=Rust},
+  amberarrow/.style={-{Latex[length=2.7mm]},very thick,draw=Amber!80!black},
+  dashedarrow/.style={-{Latex[length=2.5mm]},thick,dashed,draw=Ink!70}
+}
+
+\newcommand{\coin}{\ensuremath{\,\text{\textcurrency}}}
+\newcommand{\E}{\mathrm{E}}
+
+\begin{document}
+
+\pagenumbering{gobble}
+\begin{titlepage}
+\pagecolor{Cream}
+\color{Ink}
+\centering
+\vspace*{-3mm}
+{\color{Craft}\rule[.35ex]{25mm}{.55pt}\hspace{4mm}%
+ {\large\scshape Market Mysteries, Part 2}\hspace{4mm}\rule[.35ex]{25mm}{.55pt}\par}
+\vspace{2.8mm}
+{\color{ForestDark}\fontsize{40}{44}\selectfont\bfseries Keynesian Thrift\par}
+\vspace{1.5mm}
+{\fontsize{17}{21}\selectfont A Tale of Spending, Debt and Endogenous Money\par}
+\vspace{3mm}
+{\large\itshape Does individual prudence guarantee collective prosperity?\par}
+\vfill
+% The market on the cover. The illustrator's canvas is 1200 by 760 units.
+% Labels remain editable and searchable in the PDF.
+\noindent\makebox[\linewidth][c]{%
+\begin{tikzpicture}[x=.175mm,y=-.175mm,inner sep=0pt,outer sep=0pt]
+  \node[anchor=north west] at (0,0) {\includegraphics[width=210mm]{cover-map.png}};
+  \begin{scope}[every node/.style={align=center,text=ForestDark}]
+    % Lending and repayment, set like the sentence in the centre:
+    % small lines around one large key word, under the bank.
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (205,532) {Banks create};
+    \node[font=\fontsize{20}{22}\selectfont\bfseries] at (205,570) {money/spending};
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (205,610) {by lending};
+    \draw[Craft!85!Forest,line width=.5pt] (129,635)--(189,635) (221,635)--(281,635);
+    \fill[Craft] (205,628)--(212,635)--(205,642)--(198,635)--cycle;
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (205,660) {Money/spending gets};
+    \node[font=\fontsize{20}{22}\selectfont\bfseries] at (205,698) {destroyed};
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (205,738) {when repaying debt};
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (781,318) {One family's};
+    \node[font=\fontsize{20}{22}\selectfont\bfseries,text=ForestDark] at (781,361) {spending};
+    \node[font=\fontsize{13.4}{15.6}\selectfont] at (781,408) {is another family's};
+    \node[font=\fontsize{20}{22}\selectfont\bfseries,text=ForestDark] at (781,450) {income.};
+    \foreach \h in {272,498}{
+      \draw[Craft!85!Forest,line width=.5pt] (705,\h)--(765,\h) (797,\h)--(857,\h);
+      \fill[Craft] (781,\h-7)--(788,\h)--(781,\h+7)--(774,\h)--cycle;}
+  \end{scope}
+\end{tikzpicture}}\par
+\vfill
+{\Large\bfseries\color{ForestDark}The model behind the game\par}
+\vspace{1mm}
+{\large Sticky states, the paradox of thrift, learning automata,\\bank defaults, competition and fiscal coordination\par}
+\vspace{5mm}
+{\color{Amber}\rule{28mm}{.8pt}\par}
+\vspace{2mm}
+{\Large\bfseries Boyan Yanovski\par}
+{\normalsize\itshape with the help of AI/SI friends\par}
+\vspace{4mm}
+{\small\scshape Companion paper\enspace\textcolor{Craft}{\rule[.36ex]{3.5mm}{.6pt}}\enspace December 2026\par}
+\end{titlepage}
+\nopagecolor
+\pagenumbering{arabic}
+
+\begin{abstract}
+\noindent
+\emph{Keynesian Thrift} places one human player inside a five-family market town with a bank,
+where every household sells its own trade at a fixed price of one coin per good, buys equally
+from its four neighbours' stalls, and settles spending and interest through bank loans and
+overnight deposits. Because one family's spending is its neighbours' income, and because bank
+loans and deposits expand or contract automatically to accommodate whatever level of spending
+prevails, \emph{any} uniform spending level from subsistence ($4\coin$) to full prosperity
+($12\coin$) is a sticky stationary state. Yet the symmetry breaks as soon as one household acts
+alone: unilateral overspending returns zero directly to the spender's own stall and is
+punished by rising debt, whereas unilateral saving immediately cuts the saver's debt. Once
+neighbours observe that saving works and copy it, aggregate income falls alongside aggregate
+spending, collective net debt refuses to shrink, slow-adjusting families default, and the
+slump becomes the valley's sole attracting state. This paper states the complete mathematical
+model behind the game: the core circular-flow and endogenous-money equations, the learning
+and imitation rules of the automata, household and bank defaults with four resolution paths,
+the entry and duopoly pricing of a rival bank, and the democratically controlled centralized coordination entity (a state) that can lift the
+valley out of a slump through fiscal coordination. A closing section examines the model's key
+assumptions, especially fixed prices, bounded satisficing at $12$ goods per day, and the
+asymmetry between copying saving and copying borrowing.
+\end{abstract}
+
+\clearpage
+\begingroup
+\setlength{\parskip}{0pt}
+\small
+\tableofcontents
+\endgroup
+\clearpage
+
+%% ===========================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\subsection{Motivation: experiencing fallacies of composition}
+
+Most economic intuition is forged at the scale of a single household or business.
+If a family owes too much to the bank, the prudent remedy is obvious: spend less,
+earn as before, and pay the loan down. If a family wants a richer life than its
+neighbours, borrowing heavily to spend on its own is reckless. Both lessons are
+entirely sound for one person acting in isolation. Yet when transferred uncritically
+to an entire economy, they run straight into a \emph{fallacy of composition}: what
+is true for any individual part is not necessarily true for the whole.
+
+The \emph{Market Mysteries} series exists to make such macroeconomic paradoxes
+intuitive by letting players live and act inside them rather than merely reading
+about them. Part~1, \emph{Prosper Together}~\cite{Yanovski2026Part1}, built an
+interactive environment around the coordination problem of specialization: everyone
+is better off working together at a shared table, yet no single player can get
+there alone. Part~2, \emph{Keynesian Thrift}, turns to a second classic fallacy of
+composition---the \emph{paradox of thrift}---and sets it inside a living monetary
+economy with endogenous bank credit, heterogeneous learners, defaults, banking
+competition, and democratic fiscal policy.
+
+A textbook diagram can state that ``one person's spending is another person's
+income'' in one line. Playing inside the valley makes the consequence visceral:
+cutting your own spending really \emph{does} shrink your debt on Day~1; watching
+Aggie and Barnaby praise your discipline and copy your cut on Day~2 feels entirely
+natural; and discovering by Day~6 that your neighbours' stalls are empty, debt is
+crumbling into defaults, and the bank itself is collapsing reveals---in a way equations or prose struggle to convey---why individually sensible behavior can lead to miserable outcomes and why a democratically controlled centralized coordination entity (like a state) is indispensable for optimal societal outcomes. 
+
+\subsection{Notable related works}
+
+The model in \emph{Keynesian Thrift} distils ideas from several foundational
+strands of macroeconomics, monetary theory, and evolutionary game theory.
+
+\begin{itemize}
+\item \textbf{Effective demand and the paradox of thrift.} Keynes's \emph{General
+Theory}~\cite{Keynes1936} overturned classical Say's Law by showing that aggregate
+output and employment can be constrained by aggregate spending rather than
+productive capacity, and that a collective desire to save more can shrink income
+without increasing realized saving---later popularized by
+Samuelson~\cite{Samuelson1948} as the \emph{paradox of thrift}. Clower's
+dual-decision hypothesis~\cite{Clower1965} and Leijonhufvud~\cite{Leijonhufvud1968}
+clarified why realized income, rather than notional potential output, governs
+effective demand in decentralized trade.
+\item \textbf{Circular flow and stock-flow consistency.} Kalecki~\cite{Kalecki1943,Kalecki1971}
+emphasized the accounting identity linking spending flows to business profits and
+incomes. Modern stock-flow consistent (SFC) macroeconomics, systematized by Godley
+and Lavoie~\cite{GodleyLavoie2007}, insists that every flow of money comes from
+somewhere and goes somewhere, and that every financial liability is simultaneously
+another sector's asset. \emph{Keynesian Thrift} obeys strict stock-flow accounting
+at every tick.
+\item \textbf{Endogenous bank money.} Contrary to the textbook picture of banks
+merely intermediating pre-existing cash, Schumpeter~\cite{Schumpeter1934},
+Graziani's monetary circuit theory~\cite{Graziani2003}, and the Bank of England's
+exposition by McLeay, Radia, and Thomas~\cite{McLeayRadiaThomas2014} explain that
+commercial banks \emph{create} deposits when they extend loans and \emph{destroy}
+deposits when loans are repaid (see also Werner~\cite{Werner2014}). In our town,
+the volume of bank money automatically expands in prosperity and shrinks in a slump.
+\item \textbf{Balance-sheet recessions, debt crises, and banking fragility.}
+Fisher~\cite{Fisher1933} showed how collective deleveraging triggers debt-deflation
+and bankruptcies; Minsky~\cite{Minsky1986} analyzed how financial balance sheets
+drift from stability into fragility; and Koo~\cite{Koo2008} documented modern
+\emph{balance-sheet recessions} in which indebted firms and households simultaneously
+prioritize debt paydown, depressing demand even at low interest rates. On the
+banking side, Diamond and Dybvig~\cite{DiamondDybvig1983} established the classic
+framework for bank fragility, while post-2008 resolution theory distinguishes
+takeovers, purchase-and-assumption transfers, depositor bail-ins, and orderly
+receivership.
+\item \textbf{Macroeconomic coordination failures and social imitation.} Cooper
+and John~\cite{CooperJohn1988} (building on Bryant~\cite{Bryant1983} and
+Diamond~\cite{Diamond1982}) proved that strategic complementarities in spending
+generate multiple Pareto-ranked equilibria. In evolutionary and behavioural game
+theory, Schlag~\cite{Schlag1998}, Vega-Redondo~\cite{VegaRedondo1997}, and
+Fudenberg and Levine~\cite{FudenbergLevine1998} show how boundedly rational agents
+who imitate demonstrably successful peers can converge on outcomes very different
+from static Nash predictions.
+\end{itemize}
+
+\subsection{Plan of the paper}
+
+Section~\ref{sec:core} presents the core accounting and flow mechanics of the town,
+showing why states from subsistence ($4\coin$) to prosperity ($12\coin$) are sticky,
+why unilateral overspending is punished, why copied saving turns the slump into the
+only attracting state, and why imitation of saving belongs in the model.
+Section~\ref{sec:automata} details the behavioural rules of the computer neighbours.
+Section~\ref{sec:defaults} explains household solvency write-offs, Bank~1's equity
+management, bank failure, and the four resolution paths. Section~\ref{sec:rival}
+covers banking competition when rival banker Clara Crown enters the valley.
+Section~\ref{sec:state} examines the Town Hall: how it is founded, its fiscal tools,
+democratic accountability, and the AI statesman. Section~\ref{sec:assumptions}
+discusses the model's key assumptions---most importantly fixed prices, satisficing,
+and asymmetric copying---and what changes when they are relaxed. Appendix~\ref{app:params} collects
+all authoritative default parameters, and Appendix~\ref{app:sequence} records the
+exact sequence of events within a single market day.
+
+%% ===========================================================================
+\section{The core model and why states are sticky}
+\label{sec:core}
+
+\subsection{Players, stalls, and the circular flow}
+
+The town begins with $N=5$ families, each running a specialized stall at a fixed
+price of $1\coin$ per good, plus one bank run by Mortimer Mint (Bank~1). By default
+the human player takes the role of Gideon Goodbell (though the player may start as
+any family, or as Mortimer the banker); the other four families are controlled by
+automata.
+
+\begin{center}
+\begin{tabular}{@{}lllcc@{}}
+\toprule
+Index & Character & Trade & Learning rate $\lambda_i$ & State temperament \\
+\midrule
+0 & Aggie Applecrumb & Food & $0.65$ & $-0.4$ (eager) \\
+1 & Barnaby Bolt & Craftsmanship & $0.60$ & $+0.6$ (skeptical) \\
+2 & Cosima Quill & Research & $0.25$ & $+0.3$ (cautious) \\
+3 & Dottie Dabble & Art & $0.15$ & $-0.2$ (open) \\
+4 & Gideon Goodbell & Religious services & $0.30$ & $\phantom{+}0.0$ (neutral) \\
+\midrule
+5 & Mortimer Mint & Bank~1 (incumbent) & --- & $+0.8$ (most skeptical) \\
+6 & Clara Crown & Bank~2 (rival, optional) & --- & $+0.8$ (most skeptical) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Apart from the bankers---who operate Bank~1 and, if she enters, Bank~2---a family's
+trade makes no practical difference in the game: all five family stalls enter the
+spending, production, and income equations symmetrically. Where the characters
+\emph{do} differ mechanically is captured in the table's final two columns. The
+\emph{learning rate} $\lambda_i$ governs how fast an automaton updates its beliefs
+from recent observations---spending forecasts, confidence in saving, and bank-rate
+reputations---and is defined in detail in Section~\ref{sec:automata} (and
+Section~\ref{sec:rival} for bank switching). The \emph{State temperament} governs
+how quickly or reluctantly each character consents to founding the Town Hall
+(negative values consent sooner; positive values hold out longer), and is detailed
+in Section~\ref{sec:state}.
+
+Each market day $t = 1, 2, \dots$, every active family $i \in \{1,\dots,K\}$ (with
+$K=5$ initially) chooses a whole-coin spending amount $s_{i,t} \in \{4, 5, \dots, 12\}$:
+at least the \emph{subsistence floor} $f = 4$ goods per day, and at most the
+\emph{satisficing wellbeing ceiling} $\bar s = 12$ goods per day (beyond which
+additional consumption adds no further wellbeing). The player's goal in the game is to attain lasting prosperity and is operationalized as a trailing $25$-day average wellbeing strictly greater than $11$ goods per day; when playing as governor at the Town Hall, total gross public debt must additionally not have increased over the last $5$ turns.
+
+Crucially, \emph{nobody buys from their own stall}. Each family splits its daily
+spending $s_{i,t}$ equally across the other $K-1$ active stalls, handing over
+$s_{i,t}/(K-1)$ coins at each neighbour's stall. Meanwhile, Bank~1 spends an amount
+$B_t \ge 4$ equally across all $K$ stalls ($B_t / K$ at each), and if a Town Hall
+has been founded it similarly spends $G_t$ across all $K$ stalls ($G_t / K$ at each).
+Each stall can produce up to $M = 17$ goods per day. As long as total demand at
+stall $i$ does not exceed $17$, stall $i$'s gross takings on day $t$ are
+\begin{equation}
+  Y_{i,t} \;=\; \frac{1}{K-1}\sum_{j \neq i} s_{j,t} \;+\; \frac{B_t + G_t}{K} .
+  \label{eq:income}
+\end{equation}
+If demand at stall $i$ ever exceeds $M = 17$, the stall rations buyers proportionally
+(delivering a fraction $17/\text{demand}$ of each order) and returns unspent coins
+immediately. Notice that $M = 17$ is chosen deliberately: even when all five
+families, the banker, and the Town Hall simultaneously enjoy their maximum $12$
+goods per day, demand at every stall is $12 + 12/5 + 12/5 = 16.8 < 17$, so full
+prosperity is completely free of physical bottlenecks.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % Outer subtle ring
+  \draw[Forest!18,line width=9pt] (0,0) circle (3.25);
+
+  % Five stalls placed on a circle
+  \node[flowbox,text width=21mm,minimum height=8.5mm,fill=Farmer!14,draw=Farmer]
+    (s0) at (90:3.25) {\textbf{Aggie}\\{\scriptsize Food stall}};
+  \node[flowbox,text width=21mm,minimum height=8.5mm,fill=Craft!14,draw=Craft]
+    (s1) at (18:3.25) {\textbf{Barnaby}\\{\scriptsize Craft stall}};
+  \node[flowbox,text width=21mm,minimum height=8.5mm,fill=Scientist!14,draw=Scientist]
+    (s2) at (-54:3.25) {\textbf{Cosima}\\{\scriptsize Research stall}};
+  \node[flowbox,text width=21mm,minimum height=8.5mm,fill=Rust!14,draw=Rust]
+    (s3) at (-126:3.25) {\textbf{Dottie}\\{\scriptsize Art stall}};
+  \node[flowbox,text width=21mm,minimum height=8.5mm,fill=Mystic!14,draw=Mystic]
+    (s4) at (162:3.25) {\textbf{Gideon}\\{\scriptsize Church stall}};
+
+  % Spending arrows between neighbours along the ring
+  \draw[flowarrow,bend left=18] (s0) to node[above right,font=\scriptsize,text=ForestDark] {$s_j / 4$ each} (s1);
+  \draw[flowarrow,bend left=18] (s1) to (s2);
+  \draw[flowarrow,bend left=18] (s2) to (s3);
+  \draw[flowarrow,bend left=18] (s3) to (s4);
+  \draw[flowarrow,bend left=18] (s4) to (s0);
+
+  % Central bank node
+  \node[amberbox,text width=30mm,minimum height=16mm,very thick] (bank) at (0,0)
+    {\textbf{Bank 1 (Mortimer)}\\[1pt]
+     {\scriptsize Loans $L = \sum D_i$}\\
+     {\scriptsize Deposits $W = \sum Y_i$}\\
+     {\scriptsize Equity $E = L - W + \text{res}$}};
+
+  % Cleanly spaced flows between bank and stalls (avoiding the outer ring)
+  \draw[rustarrow,bend right=16] (s0.south west) to (bank.north west);
+  \node[font=\scriptsize,text=Rust,align=right,fill=white,inner sep=1pt,rounded corners=1pt]
+    at (-1.75,1.90) {interest $r D_i$\\[-1pt]{\tiny \& repayment}};
+
+  \draw[amberarrow,bend left=16] (bank.north east) to (s0.south east);
+  \node[font=\scriptsize,text=Amber!70!black,align=left,fill=white,inner sep=1pt,rounded corners=1pt]
+    at (1.75,1.90) {banker spend\\[-1pt]{\tiny $B/5$ \& credit}};
+
+  % Side explanatory callout box (clear of Barnaby's right border)
+  \node[draw=Forest,fill=Cream,rounded corners=2mm,text width=44mm,inner sep=2.5mm,font=\footnotesize,align=left]
+    at (7.15,0.0) {
+      \textbf{Two sides of every coin}\\[3pt]
+      $\bullet$ Each family buys from the \emph{other four} stalls, never its own.\\[3pt]
+      $\bullet$ Evening stall takings $Y_{i,t}$ sit as \textbf{waiting deposits} overnight and fund tomorrow's spending and interest.\\[3pt]
+      $\bullet$ Borrowing expands $L$ and $W$ together; repaying shrinks both.
+    };
+\end{tikzpicture}
+\caption{The circular flow of spending and endogenous bank credit in \emph{Keynesian Thrift}. Every family's spending becomes income at its neighbours' stalls, while Bank~1 clears payments between loans and overnight deposits.}
+\label{fig:circular-flow}
+\end{figure}
+
+\subsection{Endogenous money and the stickiness of any uniform state}
+\label{sec:sticky}
+
+To see why both a slump and prosperity can persist indefinitely, we write down the
+exact balance-sheet accounting of a household and of Bank~1 (for now setting
+Town Hall spending $G_t = 0$ and tax rate $\tau = 0$).
+
+Each family $i$ carries a loan balance $D_{i,t-1}$ (if $D_{i,t-1} < 0$, the family
+is debt-free and holds $-D_{i,t-1}$ coins of savings) and an overnight deposit
+account holding yesterday's stall takings, $Y_{i,t-1}$. In the morning of day~$t$,
+family $i$ owes interest $r \max(0, D_{i,t-1})$ at the bank's daily rate $r$
+(initially $r = 10\%$) and spends $s_{i,t}$ at its neighbours' stalls. Both outlays
+are paid first out of the waiting deposit $Y_{i,t-1}$; any shortfall is automatically
+added to its loan, and any surplus pays its loan down:
+\begin{equation}
+  D_{i,t} \;=\; D_{i,t-1} \;+\; s_{i,t} \;+\; r \max(0, D_{i,t-1}) \;-\; Y_{i,t-1} .
+  \label{eq:debt-law}
+\end{equation}
+At the end of the day, family $i$'s new stall takings $Y_{i,t}$ arrive as fresh
+waiting deposits for tomorrow.
+
+Bank~1's accounting identity links total loans, total deposits (waiting takings
+plus any debt-free cash balances), and outside deposits/reserves $\text{res}_t$:
+\begin{equation}
+  E_t \;=\; \sum_{i=1}^{N} D_{i,t} \;-\; \sum_{i=1}^{N} Y_{i,t} \;+\; \text{res}_t .
+  \label{eq:equity}
+\end{equation}
+At the start of the game, each of the five families spends $s_0 = 8\coin$, owes
+$D_0 = 20\coin$ (total loans $L_0 = 100\coin$), and has $Y_0 = 10\coin$ waiting
+from yesterday ($8\coin$ from neighbours plus $2\coin$ from Mortimer spending his
+full daily interest $I_0 = 5 \times 2 = 10\coin$). Bank~1 starts with equity
+$E_0 = 25\coin$ (exactly $25\%$ of loans), balanced by initial outside deposits
+$-\text{res}_0 = 25\coin$ (so $100 - 50 - 25 = 25$).
+
+Now define family $i$'s \emph{net debt position} at the end of day~$t$ as loans
+minus waiting deposits, $N_{i,t} \equiv D_{i,t} - Y_{i,t}$. In the initial state,
+$N_{i,0} = 20 - 10 = 10\coin$ per family ($50\coin$ for the town). Summing
+\eqref{eq:debt-law} across all $N$ families and substituting the income sum
+$\sum_i Y_{i,t} = \sum_i s_{i,t} + B_t$ yields an exact aggregate conservation law
+(absent defaults and rationing):
+\begin{equation}
+  \sum_{i=1}^{N} N_{i,t} \;-\; \sum_{i=1}^{N} N_{i,t-1}
+  \;=\; \underbrace{\sum_{i=1}^{N} r \max(0, D_{i,t-1})}_{I_t} \;-\; B_t
+  \;=\; \Delta E_t .
+  \label{eq:conservation}
+\end{equation}
+
+Equation~\eqref{eq:conservation} is the monetary heart of the model. Look at what
+happens when the banker spends all interest received ($B_t = I_t$, so $\Delta E_t = 0$):
+\begin{enumerate}
+\item \textbf{Every uniform spending level $s \in [4, 12]$ is a stationary state.}
+If every family spends $s$ and starts with $D_i = D$, then every stall receives
+$Y_i = s + r D$, so $D_{i,t} = D + s + r D - (s + r D) = D$. Nothing moves---whether
+the town sits in a subsistence slump ($s = 4$), at the initial state ($s = 8$), or
+in full prosperity ($s = 12$).
+\item \textbf{Endogenous money accommodates collective shifts without changing net debt.}
+Suppose the town starts at $s_0 = 8$ ($N_0 = 10\coin$) and all five families
+simultaneously switch to a new uniform spending level $s \in [4, 12]$. On Day~1,
+$D_1 = N_0 + s + r D_0$ while $Y_1 = s + r D_0$, so $N_1 = D_1 - Y_1 = N_0 = 10\coin$
+\emph{identically}. Repeating the step converges geometrically to the new stationary
+loans and deposits
+\begin{equation}
+  D^*(s) \;=\; \frac{N_0 + s}{1 - r} ,
+  \qquad
+  Y^*(s) \;=\; \frac{s + r N_0}{1 - r} ,
+  \qquad
+  D^*(s) - Y^*(s) \;=\; N_0 \;=\; 10\coin .
+  \label{eq:endog-steady}
+\end{equation}
+\end{enumerate}
+
+Table~\ref{tab:sticky-states} compares three such states---the slump ($s=4$), the
+opening state ($s=8$), and full prosperity ($s=12$)---both under a pure pass-through
+banker ($B_t = I_t$, exact equation~\eqref{eq:endog-steady}) and under the game's
+default AI banker who maintains a $22\%\text{--}27\%$ equity-to-loans ratio
+(Section~\ref{sec:bank-ai}). At full prosperity the pass-through banker is a limiting
+case: the interest on $D^*(12)$ comes to $12.2\coin$ a day, just above the $12\coin$
+a banker ever spends. In the game the small remainder stays in the bank, so its equity
+and the town's net debt keep creeping up while everyone goes on spending $12$.
+
+\begin{table}[H]
+\centering
+\caption{Sticky uniform states reached by a simultaneous town-wide shift from the
+opening equilibrium ($s_0 = 8$, $D_0 = 20$, $Y_0 = 10$, $E_0 = 25$). The columns for the
+default AI banker show the tenth day after the shift. Bank credit and deposits expand or contract automatically to sustain whichever spending pace
+the town adopts.}
+\label{tab:sticky-states}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{3}{c}{Pass-through banker ($B_t = I_t$)} & \multicolumn{3}{c}{Default AI banker (22--27\% band)} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Uniform state & Loans $5D^*$ & Deposits $5Y^*$ & Net debt $N_i$ & Loans $5D$ & Bank equity $E_1$ & $E_1 / L_1$ \\
+\midrule
+Slump ($s = 4$) & $77.78\coin$ & $27.78\coin$ & $10.00\coin$ & $69.93\coin$ & $17.66\coin$ & $25.3\%$ \\
+Initial ($s = 8$) & $100.00\coin$ & $50.00\coin$ & $10.00\coin$ & $100.00\coin$ & $25.00\coin$ & $25.0\%$ \\
+Prosperity ($s = 12$) & $122.22\coin$ & $72.22\coin$ & $10.00\coin$ & $132.77\coin$ & $35.77\coin$ & $26.9\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{tcolorbox}
+\textbf{Why money does not ``run out'' in prosperity---and does not rescue a slump.}
+When the whole town raises spending from $8$ to $12$, families borrow more on the
+first morning, raising total loans from $100\coin$ to $120\coin$ (and eventually
+$122.2\coin$, or $132.8\coin$ by Day~10 with bank equity targeting). That very spending
+arrives at the stalls the same evening as $70\coin\text{--}72\coin$ of fresh waiting
+deposits. Conversely, when everyone cuts to $4$, loans shrink toward $70\text{--}78\coin$
+and waiting deposits fall to $27\text{--}28\coin$. Money in the system adjusts
+endogenously to accommodate \emph{any} state---so there is no automatic monetary
+force pulling a depressed town back up to $12$.
+\end{tcolorbox}
+
+\subsection{Why individual overspending is punished}
+
+If prosperity ($s=12$) is just as self-sustaining as a slump ($s=4$), why does a
+household stuck at $4$ or $8$ not simply start spending $12$ to get things moving?
+
+Because \emph{you never buy from your own stall}. Suppose the other four families
+stay at $s$ while family~$i$ unilaterally increases spending to $s + \Delta$
+($\Delta > 0$). On Day~1, the extra $\Delta$ flows to the four neighbours' stalls
+($+\Delta/4$ each), while family~$i$'s own stall receives \textbf{zero} extra
+income:
+\begin{equation}
+  \Delta Y_{i,1} \;=\; 0
+  \qquad\Longrightarrow\qquad
+  \Delta D_{i,1} \;=\; +\Delta .
+  \label{eq:overspend}
+\end{equation}
+Even in subsequent days, as neighbours slowly notice higher takings and raise their
+own spending, the pioneer carries a permanent debt overhang and compounding $10\%$
+daily interest. In the live engine (fixed RNG seed \texttt{424242}):
+\begin{itemize}
+\item Starting from $s=8$, if the player spends $12$ alone every day, their Day-1
+debt jumps from $20\coin$ to $24\coin$, reaches $69.9\coin$ by Day~12 (slamming
+into the $70\coin$ borrowing limit), and forces the player's spending back down to
+$7\coin$ on Day~13 under a crushing $\approx 7\coin$/day interest bill---even as
+their neighbours enjoy lower debts and rising incomes.
+\item Starting from the slump $s=4$, spending $12$ alone is even more brutal: on
+Day~1 the player's debt leaps to $28\coin$ against stall takings of only $6\coin$,
+immediately triggering a $9\coin$ solvency write-off (Section~\ref{sec:solvency})
+and driving Bank~1 into failure by Day~4.
+\end{itemize}
+Individual upward pioneering is therefore systematically punished by private debt.
+
+\subsection{Individual saving, copied thrift, and the slump as sole attractor}
+\label{sec:pot}
+
+Now reverse the experiment. Starting from any state $s > 4$, suppose family~$i$
+unilaterally cuts spending by $\Delta > 0$ to $s - \Delta$. Because the other four
+families still spend $s$ on Day~1, family~$i$'s own stall still takes in $s + r D$,
+so family~$i$'s debt \emph{immediately drops by $\Delta$}:
+\begin{equation}
+  \Delta Y_{i,1} \;=\; 0
+  \qquad\Longrightarrow\qquad
+  \Delta D_{i,1} \;=\; -\Delta .
+  \label{eq:save-alone}
+\end{equation}
+For one family acting alone, thrift is an unqualified financial triumph.
+
+Everything changes once neighbours can copy strategies they see working. When
+family~$i$ cuts from $8$ to $4$ on Day~1, its debt drops from $20\coin$ to $16\coin$
+with zero loss of income. Neighbours watch that repayment, infer that cutting
+spending pays down debt effectively, and copy the cut on Day~2. As soon as others
+cut too, stall incomes collapse across the valley:
+\begin{itemize}
+\item Every coin one saver refuses to spend disappears from a neighbour's stall.
+\item By the conservation law~\eqref{eq:conservation}, cutting spending together
+cannot reduce the town's aggregate net debt $D - Y$ at all.
+\item Worse still, because neighbours learn at different speeds, fast learners
+(Aggie, Barnaby) cut immediately while slow learners (Cosima, Dottie) keep spending
+for two more days as their takings evaporate---driving the slow learners' debts
+\emph{up} until they hit solvency write-offs and sink the bank!
+\end{itemize}
+
+This asymmetry explains why \textbf{copied saving turns the slump ($s = 4$) into the
+valley's only attracting state} (Figure~\ref{fig:attractor}). At any state $s > 4$,
+unilateral spending upward is punished by debt while unilateral saving downward is
+rewarded---and imitated until the whole town slides down to $s = 4$. Once at $s = 4$,
+nobody can cut below subsistence and nobody can safely raise spending alone: the
+slump is both sticky and absorbing.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % --- LEFT PANEL: Day-1 debt change bars
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.2,4.68) {(a) Day-1 net debt change from $s = 8$};
+    \draw[Ink!60,thick] (0,2.1) -- (6.2,2.1); % zero line
+    \draw[Ink!60,thick,->] (0,0.4) -- (0,3.85) node[above,font=\scriptsize] {$\Delta (D_i - Y_i)$};
+    \node[left,font=\scriptsize] at (0,2.1) {$0$};
+    \node[left,font=\scriptsize] at (0,3.5) {$+4\coin$};
+    \node[left,font=\scriptsize] at (0,0.7) {$-4\coin$};
+    \draw[Ink!25,dashed] (0,3.5) -- (6.1,3.5);
+    \draw[Ink!25,dashed] (0,0.7) -- (6.1,0.7);
+
+    % Bar 1: Unilateral save
+    \fill[Farmer!85] (0.55,2.1) rectangle (1.75,0.7);
+    \draw[ForestDark,thick] (0.55,2.1) rectangle (1.75,0.7);
+    \node[font=\scriptsize\bfseries,text=white] at (1.15,1.4) {$-4\coin$};
+    \node[font=\scriptsize,align=center,below] at (1.15,0.52) {Save alone\\($8\to 4$)};
+
+    % Bar 2: Collective shift
+    \fill[Amber!85] (2.45,2.02) rectangle (3.65,2.18);
+    \draw[Amber!70!black,thick] (2.45,2.02) rectangle (3.65,2.18);
+    \node[font=\scriptsize\bfseries,text=Amber!70!black] at (3.05,2.45) {$0\coin$};
+    \node[font=\scriptsize,align=center,below] at (3.05,0.52) {All shift\\together};
+
+    % Bar 3: Unilateral spend
+    \fill[Rust!85] (4.35,2.1) rectangle (5.55,3.5);
+    \draw[Rust!60!black,thick] (4.35,2.1) rectangle (5.55,3.5);
+    \node[font=\scriptsize\bfseries,text=white] at (4.95,2.8) {$+4\coin$};
+    \node[font=\scriptsize,align=center,below] at (4.95,0.52) {Spend alone\\($8\to 12$)};
+  \end{scope}
+
+  % --- RIGHT PANEL: State space & basin of attraction
+  \begin{scope}[shift={(7.5,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,4.68) {(b) Drift across sticky states $s \in [4,12]$};
+    % Line of sticky states
+    \draw[Forest,line width=2.4pt] (0.6,2.1) -- (7.2,2.1);
+    % Nodes for s=4, 8, 12
+    \fill[Rust] (0.6,2.1) circle (0.20);
+    \fill[Amber] (3.9,2.1) circle (0.17);
+    \fill[Farmer] (7.2,2.1) circle (0.17);
+    \node[below,font=\scriptsize\bfseries,align=center] at (0.6,1.78) {$s=4$\\{\normalfont\itshape Slump}\\{\tiny (absorbing)}};
+    \node[below,font=\scriptsize\bfseries,align=center] at (3.9,1.78) {$s=8$\\{\normalfont\itshape Start}};
+    \node[below,font=\scriptsize\bfseries,align=center] at (7.2,1.78) {$s=12$\\{\normalfont\itshape Prosperity}};
+
+    % Downward drift arrows (copied saving)
+    \draw[rustarrow,bend right=28] (6.95,2.40) to (4.15,2.40);
+    \draw[rustarrow,bend right=28] (3.65,2.40) to (0.85,2.40);
+    \node[font=\scriptsize,text=Rust,align=center] at (3.9,3.45) {Unilateral saving succeeds $\to$ copied by neighbours\\[-1pt]\textbf{pulls entire town left toward $s=4$}};
+
+    % Repelled upward deviation
+    \draw[dashedarrow,bend left=30] (0.90,1.75) to (2.6,1.15);
+    \draw[rustarrow,bend left=25] (2.6,1.15) to (0.95,1.65);
+    \node[font=\scriptsize,text=Ink!80,align=center] at (4.65,0.52) {Unilateral spending upward:\\[-1pt]piles up debt and snaps back};
+  \end{scope}
+\end{tikzpicture}
+\caption{Why only the slump is an attracting state. (a) Acting alone, saving cuts
+debt immediately while overspending increases it one-for-one; moving together leaves
+net debt unchanged. (b) Because successful saving is imitated while unilateral
+overspending is penalized, every state $s>4$ can unravel leftward into $s=4$,
+whereas $s=4$ has no decentralized escape.}
+\label{fig:attractor}
+\end{figure}
+
+\paragraph{Why copying of saving behaviour is built into the game.}
+A reader might ask: why do the computer neighbours imitate each other's saving
+rather than solving the macroeconomic equilibrium in their heads? There are two
+fundamental reasons:
+\begin{enumerate}
+\item \textbf{Copying demonstrably successful strategies is individually sensible.}
+Real households do not carry a general-equilibrium matrix in their pockets. When a
+neighbour visibly tightens their belt and shrinks their mountain of debt day after
+day, imitating a strategy that is demonstrably working for someone in the same boat
+is a natural, adaptive rule of thumb.
+\item \textbf{Large-economy realism inside a five-family town.} In an actual economy
+with thousands or millions of households, any single saver represents a vanishingly
+small share ($1/(N-1) \approx 0$) of every other seller's market. One family's
+thrift genuinely leaves everyone else's income virtually untouched, making the
+private success of saving unmistakable to onlookers. Even in our five-family town,
+a single cut reduces each neighbour's stall by only $\Delta/4$; putting explicit
+imitation into the automata captures how individually sensible prudence cascades
+into a collective recession when many households adopt it together.
+\end{enumerate}
+
+Figure~\ref{fig:pot-sim} plots an exact, reproducible run of the live game engine
+(default settings, fixed RNG seed \texttt{424242}) when the human player (Gideon)
+cuts spending from $8$ to $4$ on Day~1 and holds it there. On Day~1 Gideon's debt
+drops cleanly from $20\coin$ to $16\coin$, pushing fast learners Aggie
+($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) immediately past the $0.60$
+copying threshold. On Day~2 they copy the cut to $4$, plunging town-wide average
+spending to $5.6\coin$. Slow learners Cosima and Dottie continue spending $7\text{--}8\coin$
+into collapsing stall revenues, watching their debts climb from $20\coin$ to
+$23.2\coin$ by Day~3 before hitting $3\coin$ of solvency write-offs on Day~4,
+$12\coin$ on Day~5 and another $22\coin$ on Day~6---wiping out Bank~1's equity
+($25\coin \to 19.7\coin \to 7.6\coin \to -11.93\coin$) in just six market days.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % --- LEFT PLOT: Spending & Bank Equity
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,5.05) {(a) Town spending and Bank~1 equity};
+    % Grid & axes: x = day 0..6 (0.958cm/day), y = -12..25 (0.105cm/unit, zero at y=1.5)
+    \foreach \y in {0.45,2.55,3.6}{ \draw[Ink!20] (0,\y) -- (5.75,\y); }
+    \foreach \d in {1,2,3,4,5,6}{ \draw[Ink!20] ({\d*0.958},0.1) -- ({\d*0.958},4.2); }
+    \draw[Ink!70,thick,->] (0,1.5) -- (6.05,1.5) node[right,font=\scriptsize] {Day};
+    \draw[Ink!70,thick,->] (0,0.0) -- (0,4.45);
+    \foreach \d in {0,1,2,3,4,5,6}{
+      \node[below,font=\scriptsize] at ({\d*0.958},1.45) {\d};
+    }
+    \foreach \v/\ylab in {-10/-10, 0/0, 10/10, 20/20}{
+      \node[left,font=\scriptsize] at (-0.05,{1.5+\v*0.105}) {\ylab};
+    }
+    % Bank equity curve: (0,25) (1,25) (2,25) (3,23.76) (4,19.71) (5,7.61) (6,-11.93)
+    \draw[Amber!85!black,line width=1.8pt]
+      (0,4.125) -- (0.958,4.125) -- (1.916,4.125) -- (2.874,3.995) -- (3.832,3.57) -- (4.79,2.299) -- (5.748,0.247);
+    \foreach \x/\y in {0/4.125,0.958/4.125,1.916/4.125,2.874/3.995,3.832/3.57,4.79/2.299,5.748/0.247}{
+      \fill[Amber!85!black] (\x,\y) circle (0.075);
+    }
+    % Town avg spending: (0,8.0) (1,7.2) (2,5.6) (3,5.2) (4,5.0) (5,4.8) (6,4.4)
+    \draw[Forest,line width=1.8pt]
+      (0,2.34) -- (0.958,2.256) -- (1.916,2.088) -- (2.874,2.046) -- (3.832,2.025) -- (4.79,2.004) -- (5.748,1.962);
+    \foreach \x/\y in {0/2.34,0.958/2.256,1.916/2.088,2.874/2.046,3.832/2.025,4.79/2.004,5.748/1.962}{
+      \fill[Forest] (\x,\y) circle (0.075);
+    }
+    % Annotations
+    \node[font=\scriptsize,text=Amber!75!black,above] at (1.45,4.17) {Bank~1 equity (\coin)};
+    \node[font=\scriptsize,text=Forest,above] at (1.95,2.17) {Avg. spending};
+    \node[font=\scriptsize\bfseries,text=Rust,left] at (5.60,0.27) {Fail ($-11.93\coin$)};
+    \draw[Rust,dashed] (3.832,0.55) -- (3.832,4.22);
+    \node[font=\tiny,text=Rust,above] at (3.95,4.22) {Write-offs begin};
+  \end{scope}
+
+  % --- RIGHT PLOT: Individual Debts (Pioneer vs Slow Learners)
+  \begin{scope}[shift={(7.5,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,5.05) {(b) Individual debt trajectories (\coin)};
+    % x = 0..6 (0.958cm/day), y = 0..25 (0.152cm/unit, zero at y=0.55)
+    \foreach \v in {5,10,15,20,25}{ \draw[Ink!20] (0,{0.55+\v*0.152}) -- (5.75,{0.55+\v*0.152}); }
+    \foreach \d in {1,2,3,4,5,6}{ \draw[Ink!20] ({\d*0.958},0.55) -- ({\d*0.958},4.35); }
+    \draw[Ink!70,thick,->] (0,0.55) -- (6.05,0.55) node[right,font=\scriptsize] {Day};
+    \draw[Ink!70,thick,->] (0,0.10) -- (0,4.6);
+    \foreach \d in {0,1,2,3,4,5,6}{
+      \node[below,font=\scriptsize] at ({\d*0.958},0.50) {\d};
+    }
+    \foreach \v/\ylab in {0/0, 5/5, 10/10, 15/15, 20/20, 25/25}{
+      \node[left,font=\scriptsize] at (-0.05,{0.55+\v*0.152}) {\ylab};
+    }
+    % Pioneer (You, cuts to 4): (0,20) (1,16) (2,11.6) (3,8.8) (4,6.2) (5,3.7) (6,1.5)
+    \draw[Farmer,line width=1.8pt]
+      (0,3.59) -- (0.958,2.982) -- (1.916,2.313) -- (2.874,1.894) -- (3.832,1.495) -- (4.79,1.111) -- (5.748,0.772);
+    \foreach \x/\y in {0/3.59,0.958/2.982,1.916/2.313,2.874/1.894,3.832/1.495,4.79/1.111,5.748/0.772}{
+      \fill[Farmer] (\x,\y) circle (0.075);
+    }
+    % Fast copiers (Aggie/Barnaby): (0,20) (1,20) (2,17) (3,14.8) (4,12.8) (5,10.9) (6,9.4)
+    \draw[Scientist,line width=1.6pt,dashed]
+      (0,3.59) -- (0.958,3.59) -- (1.916,3.134) -- (2.874,2.797) -- (3.832,2.49) -- (4.79,2.204) -- (5.748,1.973);
+    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.134,2.874/2.797,3.832/2.49,4.79/2.204,5.748/1.973}{
+      \fill[Scientist] (\x,\y) circle (0.065);
+    }
+    % Slow learners (average of Cosima/Dottie): (0,20) (1,20) (2,21) (3,23.2) (4,23.8*) (5,19.6*) (6,9.4*)
+    \draw[Rust,line width=1.8pt]
+      (0,3.59) -- (0.958,3.59) -- (1.916,3.742) -- (2.874,4.073) -- (3.832,4.16) -- (4.79,3.529) -- (5.748,1.985);
+    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.742,2.874/4.073,3.832/4.16,4.79/3.529,5.748/1.985}{
+      \fill[Rust] (\x,\y) circle (0.075);
+    }
+    % Labels
+    \node[font=\scriptsize,text=Rust,above] at (3.25,4.27) {Slow learners (surge $\to$ default)};
+    \node[font=\scriptsize,text=Scientist,right] at (2.55,3.12) {Fast copiers};
+    \node[font=\scriptsize,text=Farmer,below left] at (2.45,1.80) {First saver (You)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Live-engine simulation of the Paradox of Thrift (default settings, seed
+\texttt{424242}) when the human player cuts from $8\coin$ to $4\coin$ on Day~1.
+The first saver pays down debt smoothly; fast learners copy on Day~2; slow learners
+(shown as the average of Cosima and Dottie) see their stall takings evaporate and debt
+spike until defaults destroy Bank~1 on Day~6.}
+\label{fig:pot-sim}
+\end{figure}
+
+%% ===========================================================================
+\section{Behavioural rules of the automata}
+\label{sec:automata}
+
+Each computer-controlled family follows the adaptive \texttt{trust} rule. Rather
+than knowing the town's equilibrium structure in advance, each automaton forms
+spending forecasts from what it observes, tracks whether neighbours' spending cuts
+actually pay down debt, and adjusts its own spending conservatively.
+
+\subsection{Adaptive spending forecasts and expected income}
+
+Every automaton~$i$ maintains an individual forecast $\hat s_{ij,t}$ of what each
+other active family $j \neq i$ will spend, updated each evening by exponential
+smoothing at character~$i$'s personal learning rate $\lambda_i$:
+\begin{equation}
+  \hat s_{ij,t} \;=\; \hat s_{ij,t-1} \;+\; \lambda_i\bigl(s_{j,t} - \hat s_{ij,t-1}\bigr) .
+  \label{eq:forecast}
+\end{equation}
+Aggie ($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) react briskly to news,
+Gideon ($\lambda = 0.30$) is moderate, and Cosima ($\lambda = 0.25$) and Dottie
+($\lambda = 0.15$) are slow, steady habits-driven shoppers. For institutional
+buyers---Bank~1, Bank~2 (if open), and the Town Hall (if founded)---automata simply
+expect tomorrow's spending to match yesterday's. Combining these forecasts under
+the prevailing sales-tax rate $\tau_t$ gives expected after-tax stall income:
+\begin{equation}
+  \hat Y_{i,t} \;=\; (1 - \tau_t)\left(
+    \frac{1}{K-1}\sum_{j \neq i} \hat s_{ij,t}
+    \;+\; \frac{B_{1,t-1} + B_{2,t-1} + G_{t-1}}{K}
+  \right) .
+  \label{eq:expected-income}
+\end{equation}
+
+\subsection{Town moving averages and evaluating whether thrift works}
+
+To tell whether a neighbour's lower spending is genuinely reducing debt---rather
+than being noise or a lucky sales spike---the engine maintains exponential moving
+averages with window $W = 5$ days (weight $\alpha = 1/W = 0.20$ per day) for each
+family $j$'s handed-over spending $\bar p_{j,t}$, debt repayment $\bar R_{j,t}$,
+and stall income $\bar Y_{j,t}$.
+
+A family $j$ counts as an \emph{observable saver} on day~$t$ if four conditions hold:
+(i) $j$ started the day in debt ($D_{j,t-1} > 0$);
+(ii) $j$ handed over less than its moving average, $c_{j,t} = p_{j,t} - \bar p_{j,t-1} < 0$;
+(iii) $j$'s moving-average debt repayment is meaningfully positive,
+$\bar R_{j,t} \ge \text{gap}/W = 3/5 = 0.6\coin$/day; and
+(iv) $j$ is \emph{not} inside the $5$-day post-default quiet period (so a bank
+write-off is never mistaken for successful thrift).
+
+For each qualifying saver~$j$, the automata compute an \emph{effectiveness score}:
+\begin{equation}
+  e_{j,t} \;=\; \frac{\bigl(R_{j,t} - \bar R_{j,t-1}\bigr)
+                      \;-\; \max\bigl(0,\, Y_{j,t} - \bar Y_{j,t-1}\bigr)}{-c_{j,t}} .
+  \label{eq:effectiveness}
+\end{equation}
+Notice the numerator's second term: any windfall increase in stall income above
+$j$'s usual level is subtracted out before dividing by the size of the spending cut
+$-c_{j,t}$. Thus a neighbour who only paid down debt because everyone else happened
+to buy more at their stall gets no credit for thrift. On Day~1 of
+Figure~\ref{fig:pot-sim}, Gideon cuts by $4\coin$, repays $4\coin$, and experiences
+zero windfall income ($Y = \bar Y = 10\coin$), giving $e_{0,1} = 4/4 = 1.0$.
+
+\paragraph{Policy restatements.} Whenever a bank changes its interest rate or the
+Town Hall changes the sales tax $\tau$, the engine immediately restates the moving
+averages $\bar R$ and $\bar Y$ to reflect the mechanical change in interest or tax.
+This prevents automata from misattributing a tax cut to thrift or a rate hike to
+failed thrift.
+
+\subsection{Confidence hysteresis, spending choice, and rounding}
+
+Each automaton~$i$ holds a confidence score $q_{i,t} \in [0, 1]$ in the strategy of
+cutting spending (starting at $q_{i,0} = 0$). Whenever any qualifying saver exists
+(including $i$ itself while cutting), $q_{i,t}$ updates toward the mean observed
+effectiveness $\bar e_{i,t}$ at rate $\lambda_i$:
+\begin{equation}
+  q_{i,t} \;=\; q_{i,t-1} \;+\; \lambda_i\bigl(\bar e_{i,t} - q_{i,t-1}\bigr) .
+  \label{eq:conf}
+\end{equation}
+Behaviour follows a \emph{hysteresis band} $[0.40, 0.60]$:
+\begin{itemize}
+\item Once $q_{i,t} \ge 0.60$ (\texttt{start}) and family~$i$ is in debt, $i$ begins
+copying the whole spending cut of the qualifying saver ($\text{cut}_{i,t} = c_{j,t} < 0$).
+Note that Aggie ($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) reach or exceed
+$0.60$ after a \emph{single} clean $e = 1.0$ observation!
+\item While cutting, $i$ stays committed until confidence falls strictly below
+$0.40$ (\texttt{stop}) or $i$ exits debt completely.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[flowbox,text width=28mm,minimum height=14mm] (obs) at (0,0)
+    {\textbf{1. Observe}\\{\scriptsize day $t$ spending,}\\{\scriptsize income \& debt}};
+  \node[bluebox,text width=29mm,minimum height=14mm] (eval) at (4.15,0)
+    {\textbf{2. Score thrift $e_{j,t}$}\\{\scriptsize exclude windfalls \&}\\{\scriptsize post-default quiet}};
+  \node[amberbox,text width=32mm,minimum height=14mm] (hyst) at (8.55,0)
+    {\textbf{3. Update $q_{i,t}$ ($\lambda_i$)}\\{\scriptsize copy if $q \ge 0.60$;}\\{\scriptsize stop if $q < 0.40$}};
+  \node[flowbox,text width=30mm,minimum height=14mm] (plan) at (12.95,0)
+    {\textbf{4. Choose $s_{i,t+1}$}\\{\scriptsize clamp to $[4,12]$ \&}\\{\scriptsize probabilistic round}};
+
+  \draw[flowarrow] (obs) -- (eval);
+  \draw[flowarrow] (eval) -- (hyst);
+  \draw[flowarrow] (hyst) -- (plan);
+
+  % Feedback loop back
+  \draw[dashedarrow] (plan.south) -- ++(0,-0.80) -| node[pos=0.25,below,font=\scriptsize,text=Ink!80]
+    {feeds tomorrow's stall incomes $Y_{j,t+1}$ and new forecasts $\hat s_{ij,t+1}$} (obs.south);
+\end{tikzpicture}
+\caption{The automaton decision loop under the \texttt{trust} rule. Confidence
+hysteresis ($0.60$ to start, $0.40$ to abandon) prevents erratic day-to-day
+flickering while allowing fast learners to imitate effective thrift immediately.}
+\label{fig:automaton}
+\end{figure}
+
+Given expected net income $\hat Y_{i,t}$, bank interest $r_i \max(0, D_{i,t})$, and
+any active copied cut $\text{cut}_{i,t} \le 0$, an indebted automaton's desired
+spending under the default parameters ($\texttt{base}=0$, $\texttt{share}=1$) is
+\begin{equation}
+  w_{i,t+1} \;=\; \min\!\Bigl(12,\; \max\bigl(4,\; \hat Y_{i,t} - r_i D_{i,t} + \text{cut}_{i,t}\bigr)\Bigr) .
+  \label{eq:wish}
+\end{equation}
+A debt-free family ($D_{i,t} \le 0$) spends its expected income plus available cash
+on hand, still capped at the satisficing ceiling of $12\coin$ (and never below $4\coin$).
+Because stalls trade in whole coins, fractional wishes are converted by
+\emph{probabilistic whole-coin rounding}: a wish of $7.6\coin$ rounds to $8\coin$
+with probability $0.6$ and to $7\coin$ with probability $0.4$. This removes
+artificial rounding dead-zones where small income gains would otherwise be ignored.
+Finally, spending is bounded above by the bank's evening borrowing rule
+(Section~\ref{sec:defaults}).
+
+\subsection{Peer-to-peer lending, departure, and return}
+
+Two further household behaviours round out the automata:
+\begin{itemize}
+\item \textbf{Peer-to-peer lending ($9\%$ a day).} A debt-free family with spare
+cash above its planned spending and healthy confidence automatically offers to lend
+at $\texttt{lendRate} = 9\%$/day (one percentage point below Bank~1's opening rate).
+Lending flows in strict priority: first to the Town Hall if it needs bond funding,
+next to explicit neighbour borrowing requests, and finally to automatically refinance
+any neighbour's bank debt carrying a higher rate than $9\%$.
+\item \textbf{Leaving and returning.} If a bank fails into receivership and a
+family's remaining spendable deposits drop below $4\coin$ without being lifted by a
+neighbour or the Town Hall, that family leaves the valley (shrinking the active
+market from $K=5$ to $K-1$ stalls). Departed families are not lost forever: once
+the remaining valley prospers---defined as average family wellbeing strictly above
+$11$ (\texttt{backAvg}) with no remaining family below $9$ (\texttt{backMin})---a
+departed family returns with the cash it left with, debt-free, and re-enters trade.
+\end{itemize}
+
+%% ===========================================================================
+\section{Defaults, bank failure, and resolution}
+\label{sec:defaults}
+
+\subsection{Household solvency write-offs}
+\label{sec:solvency}
+
+By default, Bank~1 imposes a fixed evening borrowing limit of $L_{\max} = 70\coin$
+(\texttt{flexLimit} $= 0$): in the morning a family may borrow only up to what would
+leave its debt at or below $70\coin$ assuming its stall earns yesterday's takings
+again (an optional flexible-limit mode restricts morning borrowing directly to
+sustainable debt carry).
+
+In \emph{both} borrowing-limit modes, however, insolvency is enforced every evening
+by a strict \emph{solvency write-off rule}. A household must be able to afford
+subsistence ($f = 4$) after paying daily interest on its loan. Whenever evening
+stall takings fail that test,
+\begin{equation}
+  Y_{i,t} \;-\; r_i D_{i,t} \;<\; 4 ,
+  \label{eq:insolvent}
+\end{equation}
+the unserviceable part of the debt is written down in whole coins to the maximum
+debt that today's takings can carry, less a $1\coin$ buffer (in the flexible-limit mode
+the buffer is the setting \texttt{margin} $= 5\coin$):
+\begin{equation}
+  D^{\text{target}}_{i,t} \;=\; \max\!\left(0,\; \frac{Y_{i,t} - 4}{r_i} - 1\right),
+  \qquad
+  w_{i,t} \;=\; \left\lceil D_{i,t} - D^{\text{target}}_{i,t} \right\rceil .
+  \label{eq:writeoff}
+\end{equation}
+Every written-off coin $w_{i,t}$ reduces the lending bank's equity $E$ dollar for
+dollar, and places family~$i$ into a $5$-day \texttt{quiet} period so neighbours
+will not misinterpret the balance-sheet write-down as successful thrift. For example,
+in the slump $s=4$ ($Y = 6\coin$, $r = 10\%$), sustainable debt carry is
+$(6 - 4)/0.10 = 20\coin$, leaving $D^{\text{target}} = 19\coin$; any unilateral
+spending surge to $12\coin$ pushes pre-write-off debt to $28\coin$, triggering an
+immediate $9\coin$ write-off. Parallel solvency write-offs govern peer-to-peer
+neighbour loans ($9\%$) and closed-bank Town Hall bonds.
+
+\subsection{Bank~1's equity-to-loans calm band}
+\label{sec:bank-ai}
+
+When Mortimer Mint is controlled by the AI (\texttt{ratioTarget} $= 1$), he manages
+Bank~1's equity-to-loans ratio $E_1 / L_1$ inside a \emph{calm band} of
+$[22\%, 27\%]$ (with a minimum equity floor of $6\coin$):
+\begin{itemize}
+\item \textbf{Below $22\%$} (or below $24\%$ on a night with write-offs): Mortimer
+enters equity-rebuilding mode, retaining up to $\texttt{keep} = 5\coin$/day of his
+interest income until $E_1 / L_1$ returns to $24\%$ (\texttt{saveStop}), while
+always spending at least his own $4\coin$ subsistence floor.
+\item \textbf{Inside $[22\%, 27\%]$}: Mortimer spends all of his daily interest
+income equally across the stalls ($B_1 = I_1$).
+\item \textbf{Above $27\%$}: Mortimer gradually spends surplus equity at a rate of
+$\min(3,\, 0.35 \times \text{excess})$ per day until $E_1 / L_1$ settles back
+toward $24.5\%$ (\texttt{extraStop}).
+\end{itemize}
+This rule introduces realistic financial amplification: after write-offs erode bank
+capital, Mortimer cuts his own stall spending to rebuild equity---subtracting
+aggregate demand right when the valley can least afford it.
+
+\subsection{Bank failure ($E_1 < 0$) and the four resolution paths}
+
+Whenever evening write-offs or prolonged subsistence outlays out of capital push
+Bank~1's equity below zero ($E_1 < 0$), the bank fails with a capital hole
+$H = -E_1 > 0$. Because loans are no longer large enough to back deposits, the
+valley must resolve the failure through one of four ordered mechanisms
+(Figure~\ref{fig:resolution}):
+
+\begin{enumerate}
+\item \textbf{Private Takeover.} Any solvent family whose liquid takeover capital
+(net bank savings plus peer-to-peer loans extended) covers $H + \texttt{need}$
+($\texttt{need} = 1\coin$) may step in as the new banker, absorbing the hole,
+folding its private loans onto the bank's books, and restoring at least $1\coin$ of
+fresh equity.
+\item \textbf{Rival Purchase \& Assumption (P\&A).} If Clara Crown's Bank~2 is open
+and solvent enough to absorb any residual deficit after Bank~1's own depositors
+cover Bank~1's hole, Clara takes over Bank~1's remaining loans and deposits at par
+at Clara's interest rate, keeping bank credit uninterrupted.
+\item \textbf{Town Bail-in Vote.} If neither takeover nor P\&A occurs, the town may
+vote to recapitalize Bank~1 collectively. Depositors contribute $H + \max(1,\, 10\%\,L_1)$
+via a \emph{two-tier $4\coin$ floor-protected haircut}: families who defaulted that
+night contribute first, followed by remaining depositors, the Town Hall till, and
+outside deposits \emph{pari passu}, taking balances above $4\coin$ before ever
+dipping below subsistence. A strict majority of active families passes the bail-in.
+Automata vote \emph{Yes} if receivership would leave them below $4\coin$
+(\texttt{mustLeave}) or cut off credit needed for their planned spending
+(\texttt{needCredit}), unless a bail-in already happened within the last
+$\texttt{BAIL\_FATIGUE\_DAYS} = 3$ days (in which case credit-seeking voters who can
+survive receivership vote \emph{No} out of bail-in fatigue).
+\item \textbf{Receivership / Run-off.} If the bail-in is rejected (or declined),
+Bank~1 enters receivership. Its capital hole $H$ is deducted from depositors
+(written-off families first, then remaining depositors, Town Hall till, and outside
+deposits \emph{pari passu}), and \emph{no new bank lending is permitted}. Crucially,
+there is \textbf{no debt jubilee}: existing loans remain on the books at the frozen
+run-off rate, with borrowers paying capped interest (never cutting into their own
+$4\coin$ floor) distributed pro rata to depositors. Any Town Hall bank debt converts
+into Town Hall bonds held by depositors. Any family whose spendable deposits fall
+below $4\coin$ must be lifted back to $4\coin$ by a neighbour or the Town Hall
+till, or else leaves town.
+\end{enumerate}
+
+In our Day-6 failure from Figure~\ref{fig:pot-sim} ($E_1 = -11.93\coin$, $H = 11.93\coin$,
+bail-in cushion $3.90\coin$), only defaulting Cosima and Dottie vote \emph{Yes}
+(receivership would take all their deposits, $0\coin < 4\coin$), while Gideon, Aggie, and
+Barnaby would keep $5.06\coin$ each and vote \emph{No} ($2\text{--}3$ defeat),
+sending the bank into receivership unless the player intervenes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[rustbox,text width=46mm,minimum height=10mm] (fail) at (7.45,4.75)
+    {\textbf{Bank~1 fails ($E_1 < 0$)}\\{\scriptsize Capital hole $H = -E_1 > 0$}};
+
+  \node[flowbox,text width=32mm,minimum height=19mm] (p1) at (1.5,1.25)
+    {\textbf{1. Private Takeover}\\[2pt]{\scriptsize Family holds $\ge H + 1\coin$;}\\{\scriptsize absorbs hole \& becomes}\\{\scriptsize new Bank~1 banker}};
+
+  \node[bluebox,text width=32mm,minimum height=19mm] (p2) at (5.45,1.25)
+    {\textbf{2. Rival P\&A}\\[2pt]{\scriptsize Clara open \& solvent;}\\{\scriptsize Bank~1 savers cover $H$;}\\{\scriptsize Clara absorbs accounts}};
+
+  \node[amberbox,text width=32mm,minimum height=19mm] (p3) at (9.4,1.25)
+    {\textbf{3. Town Bail-in Vote}\\[2pt]{\scriptsize Majority vote; raises}\\{\scriptsize $H + \max(1, 10\% L_1)$;}\\{\scriptsize $4\coin$ floor protection}};
+
+  \node[graybox,text width=33mm,minimum height=19mm] (p4) at (13.4,1.25)
+    {\textbf{4. Receivership}\\[2pt]{\scriptsize Depositors absorb $H$;}\\{\scriptsize loans stay alive (run-off);}\\{\scriptsize credit stops; $<4\coin$ leave}};
+
+  % Clean horizontal bus + vertical drops
+  \draw[flowarrow] (fail.south) -- ++(0,-0.55) -| (p1.north);
+  \draw[flowarrow] (fail.south) -- ++(0,-0.55) -| (p2.north);
+  \draw[flowarrow] (fail.south) -- ++(0,-0.55) -| (p3.north);
+  \draw[rustarrow] (fail.south) -- ++(0,-0.55) -| (p4.north);
+
+  % Branch labels cleanly centered on shafts with white backing
+  \node[font=\scriptsize\itshape,text=ForestDark,fill=white,inner sep=1.2pt] at (1.5,3.00) {rich saver steps up};
+  \node[font=\scriptsize\itshape,text=Scientist,fill=white,inner sep=1.2pt] at (5.45,3.00) {Bank~2 available};
+  \node[font=\scriptsize\itshape,text=Amber!70!black,fill=white,inner sep=1.2pt] at (9.4,3.00) {passes ($>50\%$ Yes)};
+  \node[font=\scriptsize\itshape,text=Rust,fill=white,inner sep=1.2pt] at (13.4,3.00) {fallback / vote fails};
+\end{tikzpicture}
+\caption{The four resolution paths when Bank~1 becomes insolvent ($E_1 < 0$).
+Every branch obeys strict balance-sheet conservation: losses are always borne by
+existing equity first and then by creditors/depositors, never erased by magic.}
+\label{fig:resolution}
+\end{figure}
+
+%% ===========================================================================
+\section{Bank competition: Clara Crown enters}
+\label{sec:rival}
+
+If the incumbent banker (Mortimer, or a human playing as banker) extracts heavy
+interest profits from the valley, a rival banker---\textbf{Clara Crown} (Bank~2)---is
+drawn into town to compete for borrowers.
+
+\subsection{Rate-adjusted entry threshold and heat accumulation}
+
+Clara watches Bank~1's daily interest income $I_1$ against a \emph{rate-adjusted
+entry threshold} $\Theta(r_1)$ that depends on how far Bank~1 has raised its rate
+above its opening rate $r_{\text{open}} = 10\%$:
+\begin{equation}
+  \Theta(r_1) \;=\; \max\!\Bigl(10,\; 15 \;-\; \max\bigl(0,\, 100(r_1 - r_{\text{open}})\bigr)\Bigr) \coin/\text{day} .
+  \label{eq:clara-thresh}
+\end{equation}
+At or below $10\%$, Clara ignores Bank~1 unless daily interest reaches $15\coin$/day.
+This design intentionally solves an institutional tension: when the Town Hall lifts
+the valley to full prosperity, a well-behaved incumbent banker at $10\%$ can earn
+$12\coin$/day and enjoy maximum wellbeing without provoking unnecessary entry.
+However, every $+1$ percentage point of markup above $10\%$ lowers the entry
+threshold by $1\coin$/day down to a floor of $10\coin$/day (reached at $15\%+$).
+
+Whenever $I_1 \ge \Theta(r_1)$, \emph{entry heat} accumulates each evening by the
+excess above two-banker subsistence ($8\coin$/day):
+\begin{equation}
+  h_t \;=\; \begin{cases}
+    h_{t-1} + \max(1,\, I_{1,t} - 8) & \text{if } I_{1,t} \ge \Theta(r_1), \\
+    \max(0,\, h_{t-1} - 3) & \text{if } I_{1,t} < \Theta(r_1) .
+  \end{cases}
+  \label{eq:heat}
+\end{equation}
+Rumours spread once $h_t \ge 5\coin\text{-days}$, and Clara opens Bank~2 as soon as
+$h_t \ge 12\coin\text{-days}$ (for a repeat entry after a prior exit, the threshold
+halves to $6\coin\text{-days}$). For example, if a human banker raises Bank~1's
+rate to $16\%$ at the opening equilibrium, $\Theta(16\%) = 10\coin$, interest jumps
+to $16.0\text{--}17.0\coin$/day, heat climbs $8.0 \to 17.0 \ge 12$, and
+Clara opens her doors on \textbf{Day~2}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % --- LEFT: Threshold curve vs Bank 1 rate
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,4.85) {(a) Clara's entry threshold $\Theta(r_1)$};
+    % x: rate 8%..18% -> 0..6.0 (0.6cm per 1pp), y: interest 6..17 -> 0..3.85 (0.35cm per 1 coin)
+    \fill[Rust!14]
+      (0,3.15) -- (1.2,3.15) -- (4.2,1.40) -- (6.0,1.40) -- (6.0,3.85) -- (0,3.85) -- cycle;
+    \fill[Farmer!10]
+      (0,0) -- (6.0,0) -- (6.0,1.40) -- (4.2,1.40) -- (1.2,3.15) -- (0,3.15) -- cycle;
+
+    \draw[Ink!65,thick,->] (0,0) -- (6.25,0) node[right,font=\scriptsize] {$r_1$};
+    \draw[Ink!65,thick,->] (0,0) -- (0,4.05) node[above right,font=\scriptsize] {$I_1$ (\coin/day)};
+    \foreach \r/\x in {8\%/0, 10\%/1.2, 12\%/2.4, 14\%/3.6, 16\%/4.8, 18\%/6.0}{
+      \draw[Ink!50] (\x,0) -- (\x,-0.08) node[below,font=\scriptsize] {\r};
+    }
+    \foreach \v/\y in {8/0.70, 10/1.40, 12/2.10, 15/3.15}{
+      \draw[Ink!50] (0,\y) -- (-0.08,\y) node[left,font=\scriptsize] {\v};
+    }
+    % Threshold line: 8-10%: 15; 10-15%: 15->10; 15-18%: 10
+    \draw[Rust,line width=2pt] (0,3.15) -- (1.2,3.15) -- (4.2,1.40) -- (6.0,1.40);
+
+    % Key annotated points
+    \fill[Forest] (1.2,2.10) circle (0.09);
+    \node[font=\scriptsize,text=Forest,below right,align=left] at (1.25,2.08) {Happy banker\\$(10\%, 12\coin)$: safe};
+
+    \fill[Rust] (4.8,3.50) circle (0.09);
+    \node[font=\scriptsize,text=Rust,below,align=center] at (4.55,3.36) {Markup $(16\%, 16\coin)$:\\enters in 2 days};
+
+    \node[font=\scriptsize\bfseries,text=Rust!80!black] at (2.8,3.48) {Entry pressure builds};
+    \node[font=\scriptsize\bfseries,text=Forest!80!black] at (2.85,0.42) {No entry (heat cools $-3$/day)};
+  \end{scope}
+
+  % --- RIGHT: Duopoly pricing dynamics
+  \begin{scope}[shift={(7.45,0)}]
+    \node[font=\small\bfseries,anchor=west] at (0,4.85) {(b) Tit-for-Tat duopoly pricing};
+    \node[amberbox,text width=46mm,minimum height=11mm] (truce) at (3.25,3.45)
+      {\textbf{Peaceful Truce ($r_2 \le 12\%$)}\\{\scriptsize Matches Bank~1 up to $12\%$ cap;}\\{\scriptsize gentle rises ($+2\text{ pp}$/day)}};
+    \node[rustbox,text width=46mm,minimum height=11mm] (war) at (3.25,0.85)
+      {\textbf{Rate War (to $1\%$ floor)}\\{\scriptsize Cuts up to $-8\text{ pp}$/day on undercut;}\\{\scriptsize holds own spend at $4\coin$ floor}};
+
+    \draw[rustarrow,bend left=22] (truce.east) to node[right,font=\scriptsize,text=Rust,align=left] {Bank~1\\undercuts} (war.east);
+    \draw[flowarrow,bend left=22] (war.west) to node[left,font=\scriptsize,text=Forest,align=right] {Bank~1\\raises rate} (truce.west);
+  \end{scope}
+\end{tikzpicture}
+\caption{Banking competition. (a) Clara Crown's entry threshold steps down from
+$15\coin$/day at $r_1 \le 10\%$ to $10\coin$/day at $r_1 \ge 15\%$, rewarding fair
+pricing while punishing monopoly markups. (b) Once open, Clara plays Tit-for-Tat:
+cooperating up to a $12\%$ truce ceiling and retaliating sharply against undercutting.}
+\label{fig:clara}
+\end{figure}
+
+\subsection{Entry capital, gradual switching, duopoly pricing, and exit}
+
+By default (\texttt{rivalMatch} $= 1$), Clara arrives with fresh outside equity
+matching Bank~1's current equity, floored at $\texttt{rivalLeast} = 8\coin$:
+$E_{2,0} = \max(8, E_1)$. Her opening rate strictly undercuts Bank~1 by
+$2\text{--}3\text{ pp}$, capped at her $12\%$ truce ceiling and floored at
+$\max(1\%,\, \lceil 8 / L_{\text{total}} \rceil)$ so two bankers can survive.
+
+Borrowers do not stampede instantly. Each family maintains smoothed rate
+reputations $\text{rep}_{A,i}$ and $\text{rep}_{B,i}$ updated at its own learning
+rate $\lambda_i$. An indebted family switches banks only when the other bank posts
+a strictly lower rate \emph{and} its perceived rate advantage reaches at least
+$\texttt{switchGap} = 0.8\text{ pp}$. At most one family switches per evening (two
+if the posted gap is at least $6\text{ pp}$), followed by a $2$-day switching
+cooldown---except on opening night, when the fastest learner immediately tests
+Clara's undercut. Interbank flows are settled every evening by shifting reserves
+between Bank~1 and Bank~2 so both balance sheets remain exact.
+
+In pricing, Clara plays a \emph{Tit-for-Tat Duopolist}: peaceful coexistence up to
+a $12\%$ truce cap, fierce retaliation down to $1\%$ (cutting up to $8\text{ pp}$/day)
+if Bank~1 undercuts her, while conserving her own spending at the $4\coin$ floor
+whenever in a rate war or below her opening equity. When Bank~1 is AI-controlled,
+Mortimer matches Clara downward (up to $5\text{ pp}$/day) without starting a war,
+and drifts back toward $10\%$ ($+2\text{ pp}$/day) if alone below $10\%$. Whenever
+the Town Hall carries debt while Clara is open, both banks similarly compete on
+\emph{sovereign rates}: Clara quotes a separate Town Hall rate (capped at her
+family rate and undercutting Bank~1's sovereign rate down to the $1\%$ floor), and
+AI Bank~1 matches her downward on sovereign lending before returning to its
+configured sovereign rate (\texttt{stateRate} $= 5\%$) if Clara exits. If a
+prolonged war or borrower defaults drive Clara's equity negative ($E_2 < 0$), she
+exits cleanly: her remaining loans and deposits return to Bank~1 with an offsetting
+reserve transfer so Bank~1's equity is untouched.
+
+%% ===========================================================================
+\section{The Town Hall: fiscal coordination and democracy}
+\label{sec:state}
+
+Because no individual household can safely spend the valley out of a slump, the
+game offers an institutional remedy: founding a democratic \textbf{Town Hall} (the
+State), run either by the human player or by an AI statesman.
+
+\subsection{The founding vote and political economy}
+
+Founding the Town Hall requires \textbf{unanimous} consent among all active
+families and open bankers (excluding the proposer). Each voter supports founding
+when any of three conditions holds:
+\begin{enumerate}
+\item \textbf{Acute slump:} consecutive days enjoying fewer than
+$\texttt{stateSlump} = 6$ goods reach that character's temperament-adjusted
+threshold ($\texttt{stateSlumpDays} = 2$, modified by \texttt{STATE\_TEMP}:
+Aggie needs only $1$ day, Dottie and Gideon $2$, Barnaby and Mortimer $3$).
+\item \textbf{Prolonged stagnation:} days spent below $11$ goods reach the
+character's stagnation threshold ($\texttt{stateStag} = 10$, adjusted by
+temperament to $9\text{--}12$ days; compressed to at most $2$ days if Bank~1 is closed).
+\item \textbf{Banker write-off pain:} a banker immediately consents once cumulative
+write-offs have destroyed at least $\texttt{stateBankLoss} = 40\%$ of the bank's
+starting equity ($10\coin$ of Bank~1's initial $25\coin$).
+\end{enumerate}
+
+This voting rule produces a striking political-economy dynamic. In a prolonged
+stagnation at $s = 8$, unanimity is reached on Day~12 (when cautious Barnaby and
+Mortimer finally agree). In a default-free slump at $s = 4$, all four families
+vote \emph{Yes} by Day~3, yet Mortimer---still collecting $10\coin$/day of
+interest, comfortably above $6\coin$---uses his unanimity veto until either
+stagnation hits Day~12 or borrower defaults burn $40\%$ of his bank's equity.
+
+\subsection{Fiscal tools and transmission}
+
+Once founded, the Town Hall sits atop the circular flow with four levers:
+\begin{itemize}
+\item \textbf{Sales tax ($\tau \in [0\%, 50\%]$).} Collected automatically as a
+fraction $\tau$ of gross stall takings each evening and deposited in the Town
+Hall's till to service or repay public debt.
+\item \textbf{Public spending ($G \in [4, 12]$) and the sovereign borrowing rate.} The governor as any other player spends to consume goods. This consumption comes out of the tax revenue or borrowed funds. These are spent equally across all
+active stalls ($G / K$ per stall). While a bank is open, the Town Hall may borrow
+without an arbitrary debt ceiling (creating fresh deposits across all stalls).
+When Bank~1 is the sole open bank and is run by the computer, it lends to the Town
+Hall at a dedicated sovereign rate ($\texttt{stateRate} = 5\%$/day by default, half
+the private household rate); a human banker sets their own rate directly, and if
+Clara enters, both banks compete on sovereign rates. If the bank is closed in
+receivership (or if private lending is strictly cheaper than the bank's sovereign
+rate), the Town Hall borrows via voluntary $9\%$ Town Hall bonds bought by debt-free
+savers.
+\item \textbf{Equal stimulus checks ($0\text{--}12\coin$ per family).} Paid
+equally to all active families, with sharply differentiated transmission: families
+trapped at or below subsistence ($s \le 4$) spend the check immediately at the
+stalls ($\text{MPC} = 1$), whereas indebted families already above $4\coin$ apply
+the check first to pay down bank debt ($\text{MPC} = 0$ on impact, lowering future
+interest burdens).
+\item \textbf{Banking powers.} If Bank~1 is closed, the Town Hall can
+\emph{reinstate} it by pairing the valley's richest saver with a Town Hall
+recapitalization bond up to target equity ($5\coin$ or $10\coin$). When Clara's
+Bank~2 is open, the Town Hall can also switch its own public account between banks
+to capture a lower borrowing rate.
+\end{itemize}
+
+\subsection{Democratic accountability and the AI statesman}
+
+Office is earned and kept democratically. After a $\texttt{stateGrace} = 5$-day
+grace period, daily approval votes check every active family and open banker: a
+voter supports the sitting leader if their $3$-day average wellbeing is at least
+$11$ \emph{or} rising by more than $0.08$ over the preceding $3$-day window, unless
+they lost $1\coin$ or more to a Town Hall bond write-off. A strict majority against
+ousts the leader (or elects a challenger).
+
+When playing as governor, winning requires not only averaging strictly above $11$
+goods per day over the last $25$ days, but also keeping total gross public debt
+(bank loans plus Town Hall bonds, with cash surpluses counted as zero debt) from
+increasing on each of the last $5$ turns. This prevents endless $0\%$-tax borrowing
+and enforces both halves of counter-cyclical Keynesian policy: borrowing to lift the
+valley out of a slump, then raising sales taxes once prosperity arrives so debt
+stabilizes. Because the single-banker primary surplus that keeps all five debt-free
+families at $12$ is capped at banker spending ($T_{\max} - G = B \le 12\coin$/day),
+the $5\%$ sovereign rate doubles the sustainable debt ceiling from $120\coin$ to
+$240\coin$, allowing a governor who rescues a $s = 4$ slump to stabilize and pay
+down public debt cleanly (for instance, raising sales tax to $26\%$ once families
+reach $12$ shrinks debt from a peak of $132.3\coin$ to $123.4\coin$ and wins on Day~25).
+
+When controlled by the AI, the statesman acts as a textbook counter-cyclical
+Keynesian controller: setting $\tau = 0\%$ and borrowing to ramp public spending
+$G$ upward (plus targeted stimulus when families are pinned at $4\coin$) while
+average household spending remains below $11.65$, lifting all five families from
+$s = 4$ to $12$ by Day~6 and then introducing sales taxes to cool debt once
+prosperity arrives. Figure~\ref{fig:fiscal} illustrates both the transmission
+channels and the AI's fiscal expansion from the $s = 4$ slump to universal
+prosperity ($12$ goods/day).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % --- LEFT: Transmission channels
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,5.05) {(a) Fiscal transmission channels};
+    \node[amberbox,text width=40mm,minimum height=10mm] (th) at (2.8,4.05)
+      {\textbf{Town Hall}\\{\scriptsize Borrow / Tax ($\tau$): $G$ \& checks}};
+
+    \node[flowbox,text width=27mm,minimum height=11mm] (pub) at (1.15,2.05)
+      {\textbf{Public spend $G$}\\{\scriptsize $G/K$ per stall}\\{\scriptsize (direct demand)}};
+    \node[bluebox,text width=27mm,minimum height=11mm] (chk) at (4.45,2.05)
+      {\textbf{Stimulus check}\\{\scriptsize equal transfer to}\\{\scriptsize every family}};
+
+    \node[draw=Farmer,fill=Farmer!12,rounded corners=1.5mm,font=\scriptsize,align=center,text width=24mm,inner sep=1.5mm] (s4) at (3.00,0.32)
+      {At $s \le 4$:\\\textbf{spent at once}};
+    \node[draw=Rust,fill=Rust!10,rounded corners=1.5mm,font=\scriptsize,align=center,text width=25mm,inner sep=1.5mm] (sgt4) at (5.75,0.32)
+      {Indebted $> 4$:\\\textbf{pays debt first}};
+
+    \draw[flowarrow] (th.south) -- ++(0,-0.28) -| (pub.north);
+    \draw[flowarrow] (th.south) -- ++(0,-0.28) -| (chk.north);
+    \draw[flowarrow] (chk.south) -- ++(0,-0.25) -| (s4.north);
+    \draw[rustarrow] (chk.south) -- ++(0,-0.25) -| (sgt4.north);
+  \end{scope}
+
+  % --- RIGHT: Live engine recovery from s=4 slump
+  \begin{scope}[shift={(7.9,0)}]
+    \node[font=\small\bfseries,anchor=west] at (-0.1,5.05) {(b) AI Town Hall recovery ($s=4$)};
+    % x: day 0..13 -> 0..5.85 (0.45cm/day), y: 0..14 -> 0..3.85 (0.275cm/unit)
+    \draw[Ink!20] (0,0) grid[xstep=0.90,ystep=1.1] (5.85,3.85);
+    \draw[Ink!70,thick,->] (0,0) -- (6.15,0) node[right,font=\scriptsize] {Day};
+    \draw[Ink!70,thick,->] (0,0) -- (0,4.05) node[above right,font=\scriptsize] {Goods / day};
+    \foreach \d/\x in {0/0, 2/0.90, 4/1.80, 6/2.70, 8/3.60, 10/4.50, 12/5.40}{
+      \node[below,font=\scriptsize] at (\x,-0.04) {\d};
+    }
+    \foreach \v/\y in {0/0, 4/1.10, 8/2.20, 12/3.30}{
+      \node[left,font=\scriptsize] at (-0.05,\y) {\v};
+    }
+    \draw[Ink!35,dashed] (0,3.30) -- (5.85,3.30);
+
+    % G curve: d=1..4:12, 5:10, 6..13:4
+    \draw[Amber!85!black,line width=1.8pt,dashed]
+      (0.45,3.3) -- (1.8,3.3) -- (2.25,2.75) -- (2.7,1.1) -- (5.85,1.1);
+
+    % Household avg spending: d=0 (slump):4, 1:8.8, 2:9.2, 3:9.8, 4:10.6, 5:11.8, 6..13:12
+    \draw[Forest,line width=2pt]
+      (0,1.1) -- (0.45,2.42) -- (0.9,2.53) -- (1.35,2.695) -- (1.8,2.915) -- (2.25,3.245) -- (2.7,3.3) -- (5.85,3.3);
+    \foreach \x/\y in {0/1.1,0.45/2.42,0.9/2.53,1.35/2.695,1.8/2.915,2.25/3.245,2.7/3.3,3.6/3.3,4.5/3.3,5.4/3.3,5.85/3.3}{
+      \fill[Forest] (\x,\y) circle (0.075);
+    }
+
+    \node[font=\scriptsize,text=Amber!75!black,above] at (4.20,1.12) {Town Hall $G$};
+    \node[font=\scriptsize,text=Forest,below right,align=left] at (0.62,2.42) {Household\\average};
+    \node[font=\scriptsize\bfseries,text=Farmer,above] at (4.05,3.36) {All 5 at $12$ (Day~6)};
+  \end{scope}
+\end{tikzpicture}
+\caption{The Town Hall breaks the slump. (a) Public spending injects demand
+directly into every stall, while stimulus checks split between immediate spending
+at subsistence and debt paydown above it. (b) Exact live-engine trajectory (seed
+\texttt{424242}) showing AI fiscal expansion lifting a $s=4$ slump (Day~0) to universal
+prosperity ($12$ goods/day) in six days.}
+\label{fig:fiscal}
+\end{figure}
+
+%% ===========================================================================
+\section{Key assumptions, scope, and limitations}
+\label{sec:assumptions}
+
+Every illuminating model leaves things out on purpose. Three design choices in
+\emph{Keynesian Thrift} deserve explicit scrutiny, followed by a brief catalogue of
+secondary simplifications.
+
+\subsection{Fixed prices ($1\coin = 1$ good)}
+
+In the valley, every stall sells its good at a permanently fixed price of $1\coin$.
+When demand falls short of capacity ($17$ goods/day), output contracts one-for-one
+with spending; when demand ever exceeds capacity, stalls ration buyers
+proportionally and hand back unspent coins rather than raising prices.
+
+Fixed short-run prices isolate the core
+Keynesian mechanism of \emph{quantity adjustment} and are a simplifying assumption helping to keep the game focused and simple without having strong qualitative implications for the results und messeges the game tries to convey.
+
+\paragraph{What flexible prices would change.} Allowing prices to move freely
+would cut in two very different directions:
+\begin{itemize}
+\item \textbf{In an overheating boom} (above capacity $M = 17$), flexible prices
+would produce \emph{inflation} instead of coin refunds, eroding real purchasing
+power and signalling scarcity. As a result more coins would flow to the seller, but these coin would be "worth" less in terms of the goods they can buy. The effects roughly cancel out.
+\item \textbf{In a slump}, classical theory argues that falling prices could revive
+real spending (the Pigou real-balance effect). Yet in a credit economy where bank
+loans are denominated in \emph{nominal coins}, Irving Fisher's~\cite{Fisher1933}
+\textbf{debt-deflation} works the opposite way: if stall prices fall
+while nominal debts $D_{i,t}$ stay fixed, every family's real debt burden would
+increase, triggering faster solvency defaults and deeper banking collapse. In reality, the spending patterns of asset owners (creditors) vs debtors determines which effect would prevail.
+\end{itemize}
+
+\subsection{Asymmetric copying: saving is copied, borrowing is not}
+
+The computer neighbours copy a peer who
+cuts spending and pays down debt, but do \emph{not} copy a peer who borrows more to
+raise spending.
+
+\paragraph{Behavioural and economic rationale.} This asymmetry is not arbitrary; it reflects two real-world forces:
+\begin{enumerate}
+\item \textbf{Long-term cost reduction.} Successfuly paying down debt by spending less reduces interest payments immediately potentially allowing for more future consumption, whereas accumulating debt is associated with higher long-term costs.
+\item \textbf{Learning.} The only question is whether the strategy actually works in the changing environment. The computer players abondon the saving strategy if their income starts falling dramatically while they are trying to repay their dept by spending less.
+\end{enumerate}
+
+
+\subsection{Satisficing: bounded wellbeing at $12$ goods per day}
+\label{sec:satisficing}
+
+Every agent in
+the valley---families, bankers, and the governor alike---reaches maximum daily
+wellbeing at $\bar s = 12$ goods per day. Beyond $12$ goods, additional consumption
+yields no further wellbeing, so agents stop raising their spending once they reach
+that level even if they are debt-free with cash to spare or see higher takings at
+their stall. In Herbert Simon's~\cite{Simon1955} terminology, households
+\emph{satisfice} once their needs are comfortably met rather than chasing unbounded
+consumption---an echo as well of Keynes's vision of satiable ``absolute needs''
+in \emph{Economic Possibilities for our Grandchildren}~\cite{Keynes1930}.
+
+\paragraph{Why this assumption is important.}
+Standard neoclassical theory assumes \emph{local non-satiation} (more consumption
+is always strictly better). Replacing non-satiation with a satisficing ceiling
+$\bar s = 12$ strictly below physical stall capacity ($M = 17$) plays three decisive
+roles in the model:
+\begin{enumerate}
+\item \textbf{A calm, non-overheating prosperity plateau.} Because all five
+families, the banker, and the Town Hall can simultaneously enjoy $12$ goods per day
+while demanding only $12 + 12/5 + 12/5 = 16.8 < 17$ goods per stall, prosperity
+settles into a clean equilibrium free of bottlenecks. Once households hit $12$,
+their marginal propensity to consume out of extra income drops to zero, mirroring
+Keynes's declining MPC at high income and guaranteeing that fiscal expansion does
+not ignite an explosive spending spiral.
+\item \textbf{Voluntary saving, peer lending, and fiscal headroom.} Because a
+debt-free household earning more than $12\coin$/day stops spending at $12\coin$,
+surplus income naturally accumulates as liquid savings. Those surpluses fund $9\%$
+peer-to-peer lending, supply buyers for Town Hall bonds, and give the Town Hall
+room to levy sales taxes at prosperity to stabilize public debt without pushing
+families below maximum wellbeing.
+\item \textbf{Idle capacity without forced labour disutility.} With fixed prices
+and no labour-leisure choice in the model, insatiable spenders would always push
+spending upward whenever they had income, stopping only when colliding with the
+physical capacity wall $M = 17$. Satisficing separates \emph{full wellbeing}
+($12$) from \emph{physical rationing} ($17$), so the valley has a well-defined
+prosperity target that does not require perpetual scarcity.
+\end{enumerate}
+
+\subsection{Other simplifying assumptions}
+
+\begin{itemize}
+\item \textbf{Equal spending across all other stalls.} Every family divides its
+spending identically across the remaining $K-1$ trades. This removes sectoral
+mismatches and relative-price shocks so that every disturbance is purely aggregate.
+\item \textbf{No inventories, durable goods, or capital investment.} Goods are
+perishable services consumed the day they are bought. There is no physical capital
+accumulation or productivity growth, so $12$ goods per day represents a fixed
+full-employment plateau rather than a growing frontier.
+\item \textbf{Single flat household rate per bank and no central bank.} Each bank
+charges one uniform daily rate to all its household borrowers regardless of leverage
+(with a separate sovereign rate for the Town Hall under computer banking), and there
+is no lender of last resort or central-bank policy rate---precisely so players can
+experience why private banking fragility historically motivated both central banks
+and fiscal stabilizers.
+\item \textbf{Small scale and myopic automata.} Five families and backward-looking
+exponential smoothing are chosen for clarity and playable pace. The parameters in Appendix~\ref{app:params} are calibrated
+for clear economic intuition.
+\end{itemize}
+
+
+%% ===========================================================================
+\clearpage
+\appendix
+
+\section{Authoritative default parameters}
+\label{app:params}
+
+Table~\ref{tab:params} records the exact default values in force in the live game
+(\texttt{SET\_ORIGINAL} and \texttt{GOAL} in \texttt{market\_body.html}, together
+with \texttt{RIVAL} and \texttt{STATE\_TEMP} in \texttt{thrift-amounts.js}).
+
+\begin{table}[H]
+\centering
+\caption{Complete parameter values of \emph{Keynesian Thrift} (default game).}
+\label{tab:params}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}llcY@{}}
+\toprule
+Group & Parameter & Default & Meaning \\
+\midrule
+\multirow{6}{*}{Core economy}
+ & $N$ & $5$ & Starting families (five distinct trades) \\
+ & \texttt{startDebt} ($D_0$) & $20\coin$ & Opening bank loan per family ($100\coin$ total) \\
+ & \texttt{rate} ($r_0$) & $10\%$/day & Bank~1 opening daily interest rate \\
+ & \texttt{usual} ($s_0$) & $8\coin$/day & Opening uniform spending ($Y_0 = 10\coin$) \\
+ & \texttt{floor} / \texttt{satisficeCap} & $4\coin$ / $12\coin$ & Subsistence floor / wellbeing ceiling \\
+ & \texttt{make} ($M$) / \texttt{GOAL} & $17$ / $>11$ (25d) & Daily stall capacity / win goal (gov.: $+5$d steady debt) \\
+\midrule
+\multirow{6}{*}{Automata (\texttt{trust})}
+ & \texttt{learn} ($\lambda_i$) & $[0.65, 0.60, 0.25, 0.15, 0.30]$ & Learning speeds (Aggie, Barnaby, Cosima, Dottie, Gideon) \\
+ & \texttt{window} / \texttt{gap} & $5$ days / $3\coin$ & Moving-average window / min repayment ($0.6\coin$/day) \\
+ & \texttt{start} / \texttt{stop} & $0.60$ / $0.40$ & Confidence hysteresis thresholds to copy / stop \\
+ & \texttt{base} / \texttt{share} & $0\coin$ / $1.0$ & Indebted spending formula weights \\
+ & \texttt{copyRaise} (\texttt{raise}, \texttt{step}) & $0$ ($2\coin$, $1\coin$) & Copy raising off by default (toggleable) \\
+ & \texttt{lendRate} / \texttt{backAvg}, \texttt{backMin} & $9\%$ / $11$, $9$ & Peer lending rate / departed-family return bar \\
+\midrule
+\multirow{5}{*}{Bank~1 \& defaults}
+ & \texttt{limit} / \texttt{flexLimit} / \texttt{margin} & $70\coin$ / $0$ / $5\coin$ & Fixed limit / flexible limit off / its buffer (fixed limit: $1\coin$) \\
+ & \texttt{startEquity} ($E_0$) & $25\coin$ & Bank~1 opening equity ($25\%$ of $100\coin$ loans) \\
+ & \texttt{bandLow} / \texttt{bandHigh} & $22\%$ / $27\%$ & AI Bank~1 equity-to-loans calm band \\
+ & \texttt{keep} / \texttt{need} & $5\coin$ / $1\coin$ & Max daily retained interest / takeover cushion \\
+ & \texttt{quietDays} / \texttt{BAIL\_FATIGUE} & $5$ / $3$ days & Post-default quiet period / bail-in fatigue \\
+\midrule
+\multirow{5}{*}{Rival (Clara)}
+ & \texttt{rivalThreshold} / \texttt{rivalFloor} & $15\coin$ / $10\coin$ & Daily interest threshold at $\le 10\%$ / floor at $\ge 15\%$ \\
+ & \texttt{warn} / \texttt{rivalEnter} / \texttt{reenter} & $5$ / $12$ / $6$ & Rumour / entry / re-entry heat ($\coin$-days above $8\coin$) \\
+ & \texttt{cool} / \texttt{rivalMatch} (\texttt{Least}) & $3$/day / $1$ ($8\coin$) & Daily heat cooling / matches Bank~1 equity ($\ge 8\coin$) \\
+ & \texttt{truce} / \texttt{floor} / \texttt{step}, \texttt{stepDown} & $12\%$ / $1\%$ / $2$, $8\text{ pp}$ & Duopoly truce cap / war floor / max rate moves \\
+ & \texttt{switchGap} / \texttt{fastGap} / \texttt{Cool} & $0.8$ / $6\text{ pp}$ / $2$d & Perceived switching gap / 2-switch gap / cooldown \\
+\midrule
+\multirow{5}{*}{Town Hall}
+ & \texttt{stateRate} & $5\%$/day & Computer bank's sovereign rate (1 bank open) \\
+ & \texttt{stateSlump} / \texttt{stateSlumpDays} & $6$ / $2$ days & Slump wellbeing trigger and base streak \\
+ & \texttt{stateStag} / \texttt{stateBankLoss} & $10$ days / $40\%$ & Stagnation trigger / banker write-off trigger \\
+ & \texttt{STATE\_TEMP} & $[-.4, .6, .3, -.2, 0, .8, .8]$ & Voting temperaments (Aggie\ldots Gideon, Mort., Clara) \\
+ & \texttt{stateGrace} / max $\tau$ / max check & $5$ days / $50\%$ / $12\coin$ & Grace period / max sales tax / max stimulus check \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Exact sequence of a market day}
+\label{app:sequence}
+
+Every call to \texttt{playRound} executes the following deterministic order of operations:
+\begin{enumerate}
+\item \textbf{Morning credit and spending plans.} Any pending bank rate or sales-tax
+changes take effect (restating automaton moving averages). Debt-free savers execute
+$9\%$ peer-to-peer lending (Town Hall bonds first, then requests, then automatic
+refinancing). Each active family's spending is clamped to $[4, \text{limit}]$ (or
+spendable cash in receivership). Bankers and the Town Hall set their spending (and
+any equal stimulus checks).
+\item \textbf{Shopping and stall rationing.} Families divide spending equally across
+the other $K-1$ active stalls; bankers and the Town Hall divide spending across all
+$K$ stalls. Any stall facing demand above $M = 17$ rations proportionally and
+returns unspent coins. If the Town Hall is active, sales tax $\tau$ is deducted
+from gross stall takings.
+\item \textbf{Evening settlement and interbank clearing.} Each household settles
+today's spending and interest against yesterday's waiting takings via
+\eqref{eq:debt-law}; today's after-tax stall takings become tomorrow's waiting
+deposits. If Clara's Bank~2 is open, net interbank inflows transfer reserves
+between \texttt{B.res} and \texttt{R.res}.
+\item \textbf{Solvency write-offs and bank equity check.} For every active borrower
+failing \eqref{eq:insolvent}, debt is written down in whole coins per
+\eqref{eq:writeoff}, reducing the lending bank's equity and starting a $5$-day
+quiet period. Parallel solvency checks run on peer-to-peer loans and closed-bank
+Town Hall bonds. Bank~1 updates its equity-ratio stance; if $E_1 < 0$,
+\texttt{bankFailed} triggers resolution (Section~\ref{sec:defaults}).
+\item \textbf{Rival bank update.} If Clara is open and $E_2 < 0$, she exits cleanly.
+Otherwise rate reputations update, eligible borrowers switch (up to $1\text{--}2$
+per evening), and both banks adjust duopoly rates. If Clara is closed, entry heat
+updates via \eqref{eq:heat} and Clara opens if $h_t \ge 12$.
+\item \textbf{Automaton learning and next-day planning.} Automata update spending
+forecasts \eqref{eq:forecast}, moving averages, thrift effectiveness
+\eqref{eq:effectiveness}, and confidence \eqref{eq:conf}, then compute and
+probabilistically round tomorrow's spending wish \eqref{eq:wish}.
+\item \textbf{Return check, democratic votes, and win condition.} Departed families
+return if average wellbeing $> 11$ and minimum $\ge 9$. If Town Hall is active past
+its $5$-day grace period, the daily approval vote runs. Finally, the game checks
+whether the player's $25$-day trailing average wellbeing exceeds $11$ (and, if
+governing the Town Hall, that gross public debt did not increase over the last $5$
+turns).
+\end{enumerate}
+
+%% ===========================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{Bryant1983}
+J.~Bryant, ``A simple rational expectations Keynes-type model,''
+\emph{Quarterly Journal of Economics}, 98(3):525--528, 1983.
+
+\bibitem{Clower1965}
+R.~W.~Clower, ``The Keynesian counter-revolution: a theoretical appraisal,''
+in F.~H.~Hahn and F.~P.~R.~Brechling (eds.), \emph{The Theory of Interest Rates},
+Macmillan, pp.~103--125, 1965.
+
+\bibitem{CooperJohn1988}
+R.~Cooper and A.~John, ``Coordinating coordination failures in Keynesian models,''
+\emph{Quarterly Journal of Economics}, 103(3):441--463, 1988.
+
+\bibitem{Diamond1982}
+P.~A.~Diamond, ``Aggregate demand management in search equilibrium,''
+\emph{Journal of Political Economy}, 90(5):881--894, 1982.
+
+\bibitem{DiamondDybvig1983}
+D.~W.~Diamond and P.~H.~Dybvig, ``Bank runs, deposit insurance, and liquidity,''
+\emph{Journal of Political Economy}, 91(3):401--419, 1983.
+
+\bibitem{Fisher1933}
+I.~Fisher, ``The debt-deflation theory of great depressions,''
+\emph{Econometrica}, 1(4):337--357, 1933.
+
+\bibitem{FudenbergLevine1998}
+D.~Fudenberg and D.~K.~Levine, \emph{The Theory of Learning in Games},
+MIT Press, 1998.
+
+\bibitem{GodleyLavoie2007}
+W.~Godley and M.~Lavoie, \emph{Monetary Economics: An Integrated Approach to
+Credit, Money, Income, Production and Wealth}, Palgrave Macmillan, 2007.
+
+\bibitem{Graziani2003}
+A.~Graziani, \emph{The Monetary Theory of Production},
+Cambridge University Press, 2003.
+
+\bibitem{Kalecki1943}
+M.~Kalecki, \emph{Studies in Economic Dynamics}, Allen \& Unwin, 1943.
+
+\bibitem{Kalecki1971}
+M.~Kalecki, \emph{Selected Essays on the Dynamics of the Capitalist Economy},
+Cambridge University Press, 1971.
+
+\bibitem{Keynes1930}
+J.~M.~Keynes, ``Economic possibilities for our grandchildren,''
+in \emph{Essays in Persuasion}, Macmillan, pp.~358--373, 1931 (first published 1930).
+
+\bibitem{Keynes1936}
+J.~M.~Keynes, \emph{The General Theory of Employment, Interest and Money},
+Macmillan, 1936.
+
+\bibitem{Koo2008}
+R.~C.~Koo, \emph{The Holy Grail of Macroeconomics: Lessons from Japan's Great
+Recession}, Wiley, 2008.
+
+\bibitem{Leijonhufvud1968}
+A.~Leijonhufvud, \emph{On Keynesian Economics and the Economics of Keynes},
+Oxford University Press, 1968.
+
+\bibitem{McLeayRadiaThomas2014}
+M.~McLeay, A.~Radia, and R.~Thomas, ``Money creation in the modern economy,''
+\emph{Bank of England Quarterly Bulletin}, 2014 Q1, pp.~14--27.
+
+\bibitem{Minsky1986}
+H.~P.~Minsky, \emph{Stabilizing an Unstable Economy},
+Yale University Press, 1986.
+
+\bibitem{Samuelson1948}
+P.~A.~Samuelson, \emph{Economics: An Introductory Analysis},
+McGraw-Hill, 1948.
+
+\bibitem{Schlag1998}
+K.~H.~Schlag, ``Why imitate, and if so, how? A boundedly rational approach to
+multi-armed bandits,'' \emph{Journal of Economic Theory}, 78(1):130--156, 1998.
+
+\bibitem{Schumpeter1934}
+J.~A.~Schumpeter, \emph{The Theory of Economic Development},
+Harvard University Press, 1934.
+
+\bibitem{Simon1955}
+H.~A.~Simon, ``A behavioral model of rational choice,''
+\emph{Quarterly Journal of Economics}, 69(1):99--118, 1955.
+
+\bibitem{VegaRedondo1997}
+F.~Vega-Redondo, ``The evolution of Walrasian behavior,''
+\emph{Econometrica}, 65(2):375--384, 1997.
+
+\bibitem{Werner2014}
+R.~A.~Werner, ``Can banks individually create money out of nothing? --- The
+theories and the empirical evidence,'' \emph{International Review of Financial
+Analysis}, 36:1--19, 2014.
+
+\bibitem{Yanovski2026Part1}
+B.~Yanovski (with the help of AI/SI friends), \emph{Prosper Together: A Tale of
+Specialization, Coordination and Cooperation (Market Mysteries, Part~1)},
+Companion paper, October 2026.
+
+\end{thebibliography}
+
+\end{document}
