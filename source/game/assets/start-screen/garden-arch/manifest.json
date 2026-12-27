@@ -11,12 +11,12 @@
     0.052941176470588235
    ],
    "crop_y": 0.15,
-   "sha256": "5f7e451d1b941e490e926db717a40075b2a67d02d5ce1e15ee24d306d2e38514",
+   "sha256": "59d971d1c27f7030db5147800f3ab98c88c4d6d29efe9ac3c1023358234cee6c",
    "media": "(max-aspect-ratio:52/100)",
    "loading": {
     "width": 841,
     "height": 1870,
-    "sha256": "c6dd5637e49b0e72f338a85be211594981c6e8360a292e82159fd65d9fbd1306",
+    "sha256": "52191a2d074874262581fe4626c48786d8fcc3f04659867d92cccc2eda9e2488",
     "file": "loading-2026-11-01/phone-tall.png"
    }
   },
@@ -31,12 +31,12 @@
     0.06279904306220095
    ],
    "crop_y": 0,
-   "sha256": "b3a8fcc34c98349082be57dda584a4d6cd9e0dfc860d8d7846d5885bb824ccb5",
+   "sha256": "3cda8a00b25f723fb80bf82c0fc1b1fb422e30a1a2f6cc43bccde405959c0356",
    "media": "(max-aspect-ratio:65/100)",
    "loading": {
     "width": 941,
     "height": 1672,
-    "sha256": "46030e121ba86162782f58244cf6e5468fc3f9ceb1adfe84a3bd9618d5514f64",
+    "sha256": "937d07de1bb447c66f3ce3e4b23a15cb3c6441b661b4b9f4f677b6e3d990a173",
     "file": "loading-2026-11-01/portrait.png"
    }
   },
@@ -51,12 +51,12 @@
     0.06219765031098825
    ],
    "crop_y": 0.15,
-   "sha256": "f821e96d062455073200e3c477f26184374b8354f0c9f52ae1ba1ee205b3f1a3",
+   "sha256": "b41acba3fa8fce3f13ed21bc5814d7ff3da627a01efb70d6966fcf86f29adc33",
    "media": "(max-aspect-ratio:87/100)",
    "loading": {
     "width": 1087,
     "height": 1447,
-    "sha256": "1992e26bfbf52aa38eccdd5d525627e49e73c94d94e16826c35f886e4055a811",
+    "sha256": "a2bae6e387fd747c466c267fb2aa4c7f13a9d1a14e5f03c8f422c94ecca7f5d5",
     "file": "loading-2026-11-01/tablet-portrait.png"
    }
   },
@@ -71,12 +71,12 @@
     0.07974481658692185
    ],
    "crop_y": 0.15,
-   "sha256": "092d9f076066166299108ee9da4c2e0f5130c37a438acaf069722e3ce6a5b760",
+   "sha256": "cee5147e8f365fe656217397043081e82e1f7d0f00e62b0bf628a048c17c9016",
    "media": "(max-aspect-ratio:116/100)",
    "loading": {
     "width": 1254,
     "height": 1254,
-    "sha256": "9f57896ad4793fdd3f9f409cfbc37c4537ea46a1aff696691b69b2a0d4f34aed",
+    "sha256": "a012fe1cc36a9db4297c9bc2cdd3498bd1f8f3988276d2f3897b7930747b0d0a",
     "file": "loading-2026-11-01/square.png"
    }
   },
@@ -91,12 +91,12 @@
     0.08747697974217311
    ],
    "crop_y": 0.15,
-   "sha256": "456812aae1274e7d4fb69e411c1d87e41b417f636121e79b8f75e60189449ef4",
+   "sha256": "cc7da61cc2ba67c3be7d59a08c1f4a4d42f745fe6dd54ab4698080ce8e6c3828",
    "media": "(max-aspect-ratio:154/100)",
    "loading": {
     "width": 1448,
     "height": 1086,
-    "sha256": "9356dd6a5801682d0d5220db0f0cf6ca721fc6cdb1a37bf3d0a3292c195c7b64",
+    "sha256": "fdd313e84d7beabddbdb7192e7d343b87e11964754330be1134adbaca84e8d65",
     "file": "loading-2026-11-01/tablet-landscape.png"
    }
   },
@@ -111,12 +111,12 @@
     0.1030818278427205
    ],
    "crop_y": 0,
-   "sha256": "89d08fbbb4b766767b4dd27e1fb5ba42ad69eceaef01688c6c07ff9255102256",
+   "sha256": "de1d4b9763f59ecb2ec0e265e33bb01c27344e1529cb93aeacff2bb17d670d0a",
    "media": "(max-aspect-ratio:204/100)",
    "loading": {
     "width": 1670,
     "height": 941,
-    "sha256": "6b9ff26419c50ad631cae452fbaa3b30c682c2e5a510d242f98d8a049d9b91d5",
+    "sha256": "eb1e589b6aa50cfff587ffa684523798e5fdc8a98628b3debb94449db72e291c",
     "file": "loading-2026-11-01/landscape.png"
    }
   },
@@ -131,12 +131,12 @@
     0.12545676004872108
    ],
    "crop_y": 0,
-   "sha256": "530ee59d89503cde67354a0dcdc73174115ff4b295686ab4f8f3759b01d56965",
+   "sha256": "82c650084cc2b496131721608d19dbc09b61569445eb96125cc361ff322bd103",
    "media": "(max-aspect-ratio:288/100)",
    "loading": {
     "width": 1915,
     "height": 821,
-    "sha256": "a1f2aae180959c95bbf49b03b873f2f3c06124666a4fc845c7f793d12c72e302",
+    "sha256": "7d39ba27fcbd4684a74e71371d60df7821ac2c22116f37ae77b8c60c69794e0b",
     "file": "loading-2026-11-01/wide.png"
    }
   },
@@ -151,11 +151,11 @@
     0.11067708333333333
    ],
    "crop_y": 0.125,
-   "sha256": "040734bde852aa04f0172f6db4775fde70ea3aedb9aa4ef85a61ce45a44c4a09",
+   "sha256": "8da363adf5a7ab2adf6bf5c65201df6c6e03b168519a060903961a4e43af43cd",
    "loading": {
     "width": 2048,
     "height": 768,
-    "sha256": "d8ececb6fe0e028a3000aef67e02d42c3a30bebc00fe894342a8711de2cf4614",
+    "sha256": "e7f689184138fd3878e41040a59f1a0ff64bdddf60b31847371781879113cdc6",
     "file": "loading-2026-11-01/ultrawide.png"
    }
   }
