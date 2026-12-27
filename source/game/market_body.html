@@ -11978,9 +11978,8 @@ function stateAccountsHTML(o, ap) {
     : `<p class="note">${ap && ap.oppose > ap.total / 2 ? `<span class="bad">${winHTML('state', 'graceOppose')}</span>` : winHTML('state', 'graceEnded')}</p>`;
   const rOpen = rivalOpen(), stAtRival = rOpen && TC.stateBankOf(S) === 1;
   const rAG = TC.stateRateFor(S, 0), rBG = TC.stateRateFor(S, 1), stRate = TC.stateRateOf(S);
-  const oweLab = !rOpen
-    ? (o.closed ? winHTML('state', 'stateOwes') : winHTML('state', 'stateOwesRate', { rate: num(stRate * 100) }))
-    : winHTML('state', 'stateOwesBank', { bank: stAtRival ? `${S.bank.rival.name}’s bank` : `${BANKER.name}’s bank`, rate: num(stRate * 100) });
+
+  const oweLab = !rOpen ? winHTML('state', 'stateOwes') : winHTML('state', 'stateOwesName', { bank: stAtRival ? `${S.bank.rival.name}’s bank` : `${BANKER.name}’s bank` });
   const switchBankBtn = rOpen && !turn && gd > 1e-9
     ? `<div style="margin:5px 0"><button type="button" class="linkbtn" id="stateSwitchBankBtn">${stAtRival
       ? winHTML('bankCard', 'rivalMoveStateBack', { banker: BANKER.name, rate: num(rAG * 100) })
@@ -11992,7 +11991,7 @@ function stateAccountsHTML(o, ap) {
     + row(winHTML('state', 'taxRate'), `${num(tau * 100)}%`)
     + row(winHTML('state', 'taxYesterday'), `${f1(G.lastTax || 0)}¤`)
     + row(gd >= -0.05 ? oweLab : winHTML('state', 'stateHolds'), `${f1(Math.abs(gd))}¤`)
-    + (si > 0.005 ? row(winHTML('state', 'stateInterest'), `${f1(si)}¤`) : '')
+    + (si > 0.005 || (!o.closed && gd >= -0.05) ? row(winHTML('state', 'stateInterest', { rate: num(stRate * 100) }), `${f1(si)}¤`) : '')
     + switchBankBtn
 
     + (TC.bondTotal(S) > 0.05 ? row(winHTML('state', 'bondsRow', { rate: num(TC.bondRate(S) * 100) }), `${f1(TC.bondTotal(S))}¤`) + row(winHTML('state', 'bondInterest'), `${f1(TC.bondDue(S))}¤`) : '')

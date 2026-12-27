@@ -86,9 +86,9 @@
 .bank-options button { touch-action:manipulation }
 
 @media (min-width:1000px), (min-width:760px) and (max-height:460px) {
-  .pop.bank-options { width:min(801px, calc(100% - 12px)); max-width:min(801px, calc(100% - 12px)); }
+  .pop.bank-options { width:min(859px, calc(100% - 12px)); max-width:min(859px, calc(100% - 12px)); }
   .pop.bank-options .split { gap:12px; }
-  .pop.bank-options .acct { flex:0 0 206px; }
+  .pop.bank-options .acct { flex:0 0 264px; }
   .pop.bank-options .act { flex:1 1 auto; padding-left:12px; }
   .bank-options .bank-terms .instrument { display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:16px; align-items:center;
     padding-top:20px; }   /* (room above for the tag: the card's padding above is only 10 px) */
@@ -97,7 +97,15 @@
   .bank-options .bank-terms .drum-hint { grid-column:2; margin-top:.25rem; }
 }
 @media (min-width:760px) and (max-height:460px) {
-  .pop.bank-options .acct { flex-basis:200px; }
+  .pop.bank-options .acct { flex-basis:258px; }
+}
+@media (min-width:600px) and (max-width:759px) and (max-height:460px) {
+  .pop.bank-options .acct { flex:0 0 232px; }
+  .pop.bank-options .acct .gorow { gap:4px; }
+  .pop.bank-options .acct .gobtn { font-size:.98rem; letter-spacing:.02em; padding-inline:3px; }
+}
+@media (min-width:600px) and (max-height:460px) {
+  .pop.mine.bank-options .acct .gorow { position:sticky; bottom:0; }
 }
 .pop.bank-options .acct { display:flex; flex-direction:column; align-self:stretch; }
 .pop.bank-options .acct-rows { margin-bottom:10px; }
