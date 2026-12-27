@@ -46,6 +46,7 @@ APP_FILES = {
     '/assets/app-icon-180.png': 'image/png',
     '/assets/app-icon-192.png': 'image/png',
     '/assets/app-icon-512.png': 'image/png',
+    '/assets/app-icon-maskable-512.png': 'image/png',
 }
 MARK = 'Keynesian thrift'
 NAME = re.compile(r'^[A-Za-z0-9_-]{1,100}\.json$')

@@ -504,7 +504,7 @@ def main(web=False):
     out = (WEB if web else HERE) / 'index.html'
     if web:
         page = page_plain(page)
-        for name in ('manifest.webmanifest', 'impressum.html', PAPER.name, 'assets/app-icon-180.png', 'assets/app-icon-192.png', 'assets/app-icon-512.png',
+        for name in ('manifest.webmanifest', 'impressum.html', PAPER.name, 'assets/app-icon-180.png', 'assets/app-icon-192.png', 'assets/app-icon-512.png', 'assets/app-icon-maskable-512.png',
                      'assets/fonts/GUST-FONT-LICENSE.txt', 'assets/fonts/README.txt'):
             source = PAPER if name == PAPER.name else HERE / ('web-pages/impressum.html' if name == 'impressum.html' else name)
             copy = WEB / name

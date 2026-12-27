@@ -1993,7 +1993,7 @@ function rememberedTrade() {
   if (stored != null && /^[0-5]$/.test(stored)) return Number(stored);
   const role = gameWindow.location.protocol === 'file:' ? gameWindow.history.state?.thriftTrade : null;
   if (Number.isInteger(role) && role >= 0 && role <= N) { rememberTrade(role); return role; }
-  return 4;
+  return 0;
 }
 let startRole = rememberedTrade();
 const initialStall = () => startRole === N ? 0 : startRole;
@@ -14029,11 +14029,12 @@ function tutorSay(k) {
   if (k === 'go') return [tutorText('go', 'line'), $('go5Btn') ? tutorText('go', 'five', { days: RUN_DAYS }) : ''].filter(t => t.trim()).join(' ');
   return tutorText(k, 'line');
 }
-// little drawings in the notes: a mouse and its wheel, two fingers apart, or a point with an arrow each way
+
 const TUTOR_PICS = {
   move: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="3"/><path d="M17 12V3M17 3l-3.5 3.5M17 3l3.5 3.5M17 22v9M17 31l-3.5-3.5M17 31l3.5-3.5M12 17H3M3 17l3.5-3.5M3 17l3.5 3.5M22 17h9M31 17l-3.5-3.5M31 17l-3.5 3.5"/></svg>',
   wheel: '<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="10" y="5" width="14" height="23" rx="7"/><path d="M17 5v8M17 9.2v1.6M5 11l-2.5 3M5 11l2.5 3M5 11v12M5 23l-2.5-3M5 23l2.5-3"/></svg>',
   pinch: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="21" r="3.2"/><circle cx="23" cy="13" r="3.2"/><path d="M8 24l-5 5M3 29h4.5M3 29v-4.5M26 10l5-5M31 5h-4.5M31 5v4.5"/></svg>',
+  pinchIn: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="27" r="3.2"/><circle cx="27" cy="7" r="3.2"/><path d="M10 24l5-5M15 19h-4.5M15 19v4.5M24 10l-5 5M19 15h4.5M19 15v-4.5"/></svg>',
 };
 
 function tutorStart() {
@@ -14227,7 +14228,7 @@ function tutorBeside(r, w, h, gap = 14, sides = ['below', 'above', 'right', 'lef
 function tutorBuild(v, el) {
   const look = TUTOR_LOOK.includes(v.k);
   const words = kc(richHTML(tutorSay(v.k)));
-  const pic = !look ? '' : v.k === 'pan' || v.k === 'panZoom' ? TUTOR_PICS.move : TUTOR_PICS[tutorInput() === 'touch' ? 'pinch' : 'wheel'];
+  const pic = !look ? '' : v.k === 'pan' || v.k === 'panZoom' ? TUTOR_PICS.move : TUTOR_PICS[tutorInput() !== 'touch' ? 'wheel' : v.k === 'zoomOut' ? 'pinchIn' : 'pinch'];
   el.innerHTML = `<svg class="ink" aria-hidden="true">`
     + `<path class="halo ring draw"></path><path class="line ring draw"></path><path class="halo arrow draw"></path><path class="line arrow draw"></path>`
     + `<path class="halo ring2 draw"></path><path class="line ring2 draw"></path><path class="halo arrow2 draw"></path><path class="line arrow2 draw"></path></svg>`
