@@ -1148,7 +1148,8 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 #speedBtn .audstate { border-color:#5C4114; background:var(--brass); color:#2B2010; text-align:center; }
 .loadgame svg { display:none; }
 @media (max-width:760px) { .cbtn.loadgame { width:44px; padding:0; border-radius:50%; } .loadgame svg { display:block; } .loadgame .cw { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
-@media (max-width:620px) { #introOv:has(.loadgame) .corner { gap:5px; } .loadgame ~ .contbtn { padding-inline:12px; } #introOv[data-shift]:has(.loadgame) .ovcard h2 { padding-left:10px; letter-spacing:.06em; } }
+@media (max-width:700px) { #introOv .corner { gap:5px; } #introOv .contbtn:not(.loadgame) { padding-inline:12px; } #introOv[data-shift] .ovcard h2 { padding-left:10px; letter-spacing:.06em; } }
+@media (max-width:620px) { #introOv .contbtn:not(.loadgame) { padding-inline:10px; } #introOv[data-shift] .ovcard h2 { font-size:1rem; padding-block:10px 9px; } }
 #introNote { z-index:60; }
 /* the same room at both sides (--ab: the button's width), so that the objective stays in the middle of the window */
 .goalrow { --ab:172px; display:grid; grid-template-columns:minmax(var(--ab), 1fr) minmax(0, auto) minmax(var(--ab), 1fr); align-items:center; column-gap:10px; }
@@ -1188,7 +1189,8 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .contbtn .cw { font-size:1.02rem; font-variant:small-caps; letter-spacing:.05em; }
 .contbtn small { font-size:.7rem; font-weight:400; font-style:italic; letter-spacing:0; text-shadow:none; }
 /* where it would cover the title (a phone held sideways), the title moves to the left */
-#introOv[data-shift] .ovcard h2 { text-align:left; padding-left:18px; }
+#introOv[data-shift] .ovcard h2 { text-align:left; }
+@media (min-width:701px) { #introOv[data-shift] .ovcard h2 { padding-left:18px; } }
 @media (prefers-reduced-motion: reduce) {
   .cbtn, .pop .gobtn, .bigbtn { transition:none; }
 }
@@ -1339,8 +1341,6 @@ html[data-install] .first-foot {
   #firstPage .install span { display:block; }
 }
 /* The final seconds dissolve into the live Garden Arch while the film audio finishes. */
-.cbtn.introbtn[hidden] { display:none; }
-.cbtn.introbtn svg { width:19px; height:19px; transform:translateX(1px); }
 .intro-film {
   position:fixed; inset:0; z-index:65; overflow:hidden;
   background:#0F1D16; opacity:1;
@@ -1673,6 +1673,7 @@ html[data-install] .first-foot {
       <button class="cbtn contbtn loadgame" id="introLoadGame" title="Open a game you saved as a file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19V5.5h6l2 2.5h9V19z"/><path d="M12 16.5v-5.5M9.5 13.3L12 10.8l2.5 2.5"/></svg><span class="cw" id="introLoadLab">Load game</span></button>
 <!--[/web]-->
       <button class="cbtn contbtn" id="contBtn" hidden title="Continue the game you saved last"><span class="cw" id="contLab">Continue</span><small id="contWhat"></small></button>
+      <button class="cbtn contbtn introbtn" id="setupIntro" title="Watch the intro again" hidden><span class="cw" id="setupIntroLab">Intro</span></button>
       <button class="cbtn" id="introSound" aria-pressed="false" aria-label="Music on or off" title="Music on or off">♪</button>
       <button class="cbtn" id="introQuit" aria-label="Quit game" title="Quit game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v7.7"/><path d="M7.4 6.9a7.3 7.3 0 1 0 9.2 0"/></svg></button>
     </div>
@@ -1864,8 +1865,7 @@ html[data-install] .first-foot {
       <button id="firstPlay" class="first-play" type="button" aria-describedby="playNext" aria-label="Loading..." disabled><span id="playNext"></span></button>
     </div>
     <div class="corner">
-      <button class="cbtn introbtn" id="firstIntro" aria-label="Watch intro video" title="Watch intro video" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 5.4c-.6-.4-1.2 0-1.2.7v11.8c0 .7.6 1.1 1.2.7l9.8-5.9c.6-.3.6-1.1 0-1.4z"/></svg></button>
-
+      <button class="cbtn contbtn introbtn" id="firstIntro" title="Watch the intro again" hidden><span class="cw" id="firstIntroLab">Intro</span></button>
       <button class="cbtn" id="firstQuit" aria-label="Quit game" title="Quit game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8v7.7"/><path d="M7.4 6.9a7.3 7.3 0 1 0 9.2 0"/></svg></button>
     </div>
     <div class="first-foot">
@@ -9770,10 +9770,12 @@ function applyWindowLines() {
   put('startFs', 'setup', 'fsNote');
   put('introHow', 'setup', 'howBtn');
   put('contLab', 'setup', 'continueBtn');
+  for (const id of ['firstIntroLab', 'setupIntroLab']) put(id, 'setup', 'introBtn');
 
   const tip = (key, ids, label) => { const v = winRaw('setup', key).replace(/\*\*/g, '').trim(); if (!v) return;
     for (const id of ids) { const el = $(id); if (!el) continue; if (id !== 'soundBtn') el.title = v; if (label) el.setAttribute('aria-label', v); } };
   tip('continueTip', ['contBtn'], false);
+  tip('introTip', ['firstIntro', 'setupIntro'], false);
   tip('musicTip', ['introSound', 'soundBtn'], true);
   tip('quitTip', ['introQuit'], true);
   put('introLoad', 'setup', 'loading');
@@ -13676,7 +13678,7 @@ function showContinue() {
 function fitContinue() {
   const ov = $('introOv'), b = $('contBtn'), h = ov.querySelector('.ovcard h2');
   ov.removeAttribute('data-shift');
-  const first = [$('introLoadGame'), b].find(x => x && !x.hidden);   // the leftmost of the two (the web version has Load game)
+  const first = [$('introLoadGame'), b, $('setupIntro')].find(x => x && !x.hidden);   // the leftmost of these (the web version has Load game)
   if (!first || ov.hidden) return;
   const words = document.createRange(); words.selectNodeContents(h);
   const t = words.getBoundingClientRect(), c = first.getBoundingClientRect();
@@ -14566,9 +14568,8 @@ async function finishFirstLoading() {
   });
 }
 
-// The sign, the intro film and character selection. Keep the existing seen
-// flag, so players who have already seen the film can still replay it on demand.
-let filmNext = false;
+
+let filmNext = false, filmBack = false;
 function describePlay() {
   $('playNext').textContent = filmNext ? 'Watch the intro' : 'Choose a character';
 }
@@ -14582,9 +14583,22 @@ function openCharacters() {
   $('introOv').hidden = false;
   $('tutorBtn').focus({preventScroll:true});
 }
-function playOpening(showFilm) {
+function leaveFilm() {
+  if (!filmBack) { openCharacters(); return; }
+  if (introActive) stopIntroFilm();
+  $('firstPage').setAttribute('data-finale', '');
+  describePlay();
+  $('firstPlay').focus({preventScroll:true});
+}
+function playIntroAgain() {
+  if (!firstScreenReady || (introActive && !introDissolved)) return;
+  $('introOv').hidden = true; $('firstPage').hidden = false;
+  playOpening(true, true);
+}
+function playOpening(showFilm, back = false) {
   if (!firstScreenReady || (introActive && !introDissolved)) return;
   if (introActive) stopIntroFilm();
+  filmBack = showFilm && back;
   if (showFilm) {
     filmNext = false;
     startIntroFilm();
@@ -14716,15 +14730,16 @@ function startIntroFilm() {
   vid.muted = false;
   vid.play().catch(async () => {
     if (attempt !== introAttempt || !introActive) return;
-    if (vid.error) { openCharacters(); return; }
+    if (vid.error) { leaveFilm(); return; }
     vid.muted = true;
     $('introSoundBtn').hidden = false;
     try { await vid.play(); }
-    catch { if (attempt === introAttempt && introActive) openCharacters(); }
+    catch { if (attempt === introAttempt && introActive) leaveFilm(); }
   });
 }
 (function initIntroFilm() {
-  const vid = $('introVideo'), skipBtn = $('introSkipBtn'), soundBtn = $('introSoundBtn'), replayBtn = $('firstIntro');
+  const vid = $('introVideo'), skipBtn = $('introSkipBtn'), soundBtn = $('introSoundBtn'), again = [$('firstIntro'), $('setupIntro')];
+  const offerAgain = on => { for (const b of again) b.hidden = !on; fitContinue(); };   // both, once there is a film to show
   const forced = PARAMS.get('intro') === '1';
   const blocked = PARAMS.get('test') === '1' || PARAMS.get('nointro') === '1' || (navigator.webdriver && !forced);
   let seen = false;
@@ -14735,7 +14750,7 @@ function startIntroFilm() {
   vid.addEventListener('playing', () => {
     if (!introActive) return;
     try { localStorage.setItem(INTRO_SEEN_KEY, '1'); } catch { /* storage disabled */ }
-    replayBtn.hidden = false;
+    offerAgain(true);
     prebakeDusk();  // the first frame is on screen, use spare time for the valley
   });
   vid.addEventListener('timeupdate', () => {
@@ -14749,8 +14764,8 @@ function startIntroFilm() {
     stopIntroFilm();
   });
   vid.addEventListener('error', () => {
-    replayBtn.hidden = true;
-    if (introActive) openCharacters();
+    offerAgain(false);
+    if (introActive) leaveFilm();
   });
 
   const unmute = () => {
@@ -14761,13 +14776,13 @@ function startIntroFilm() {
   };
   soundBtn.addEventListener('click', e => { e.stopPropagation(); unmute(); });
   vid.addEventListener('click', () => { if (vid.muted && introActive && !introDissolved) unmute(); });
-  skipBtn.addEventListener('click', e => { e.stopPropagation(); openCharacters(); });
-  replayBtn.addEventListener('click', () => playOpening(true));
+  skipBtn.addEventListener('click', e => { e.stopPropagation(); leaveFilm(); });
+  for (const b of again) b.addEventListener('click', playIntroAgain);
 
   document.addEventListener('keydown', e => {
     if (!introActive || introDissolved) return;
     if ((e.key === 'Escape' && !inFullscreen()) || (e.key === ' ' && e.target !== soundBtn)) {
-      e.preventDefault(); openCharacters();
+      e.preventDefault(); leaveFilm();
     }
   });
 
@@ -14779,13 +14794,14 @@ function startIntroFilm() {
     dissolveAt: INTRO_DISSOLVE_AT,
     seek(t) { vid.currentTime = t; if (introActive && !introDissolved) introSyncOverlays(t); },
     start: () => playOpening(true),
-    skip: openCharacters,
+    skip: leaveFilm,
+    offer: offerAgain,
   };
 
   if (!blocked && !filmNext) {
     if (gameWindow.location.protocol.startsWith('http')) {
-      fetch(INTRO_SRC, {method:'HEAD'}).then(r => { if (r.ok) replayBtn.hidden = false; }).catch(() => {});
-    } else replayBtn.hidden = false;
+      fetch(INTRO_SRC, {method:'HEAD'}).then(r => { if (r.ok) offerAgain(true); }).catch(() => {});
+    } else offerAgain(true);
   }
 })();
 // Wait once for embedded fonts and images before the first bake so startup never bakes 3-4 times

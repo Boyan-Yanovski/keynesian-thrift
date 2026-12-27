@@ -414,6 +414,8 @@ window.WINDOW_LINES = {
     "continueBtn": "Continue",
     "continueWhat": "{name} · day {day}",
     "continueTip": "Continue the game you saved last",
+    "introBtn": "Intro",
+    "introTip": "Watch the intro again",
     "musicTip": "Music on or off",
     "quitTip": "Quit game",
     "loading": "Loading...",
