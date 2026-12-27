@@ -833,6 +833,17 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .newsbox .nday { color:var(--red); }
 .newsbox li { border-top:0; border-bottom:1px solid rgba(74,112,140,.22); }
 .newsbox li:last-child { border-bottom:0; }
+.newsbox .ngoal { position:relative; display:flex; align-items:center; justify-content:center; padding:2px 42px 0 36px; min-height:36px; }
+.newsbox .ngoal .nclose { position:absolute; right:0; top:2px; margin:0; }
+.newsbox .goalline { margin:0; padding:3px 5px 3px 14px; font-size:.98rem; line-height:1.25; display:inline-flex; align-items:center; gap:9px; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.newsbox .goalinfo-btn { width:26px; height:26px; font-size:.94rem; }
+.newsbox .goalline:hover .goalinfo-btn { filter:brightness(1.06); }
+.newsbox .ngoalinfo { margin:6px 6px 0 0; padding:7px 12px 8px; line-height:1.42; border:1px solid #C9A55A; border-radius:4px; background:linear-gradient(180deg, #FFFBF0, #F5E7C4); }
+.newsbox .ngoalinfo[hidden] { display:none; }
+.newsbox .nhead { margin-top:6px; }
+.newsbox .ngoalinfo p { margin:0; }
+.newsbox .ngoalinfo p + p { margin-top:4px; }
+.newsbox .ngoalinfo b, .newsbox .ngoalinfo strong { color:var(--red); font-weight:700; }
 .newsbtn .badge { background:var(--red); color:#FBF7EA; border:1px solid #5E1A12; box-shadow:0 1px 2px rgba(0,0,0,.35); text-shadow:none; }
 
 /* ---- the hints: a paper slip held by a brass clip ---- */
@@ -1640,8 +1651,10 @@ html[data-install] .first-foot {
       <button class="cbtn" id="soundBtn" aria-pressed="false" aria-label="Music on or off">♪</button>
       <button class="cbtn" id="menuBtn" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="gameMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
       <section class="newsbox" id="newsBox" aria-labelledby="newsHead" hidden>
-        <div class="nhead"><h2 id="newsHead">The morning’s news</h2><span class="nday" id="newsDay"></span>
+        <div class="ngoal"><p class="goalline" id="newsGoal"><span id="newsGoalText"><b>Objective:</b> Attain enduring prosperity</span><button type="button" class="goalinfo-btn" id="newsGoalBtn" aria-expanded="false" aria-controls="newsGoalInfo" aria-label="Objective details" title="Objective details">i</button></p>
           <button class="nclose" id="newsClose" aria-label="Fold the news away"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
+        <div class="ngoalinfo" id="newsGoalInfo" role="region" aria-label="Objective details" hidden><p id="newsGoalDetail"></p><p id="newsGoalNow"></p></div>
+        <div class="nhead"><h2 id="newsHead">The morning’s news</h2><span class="nday" id="newsDay"></span></div>
         <ul id="newsList" aria-live="polite"></ul>
       </section>
       <div class="gmenu" id="gameMenu" role="menu" aria-label="Menu" hidden>
@@ -9513,9 +9526,19 @@ function addNews(msg, markUnread = true) {
   setNews(items);
   if (markUnread && todayNews.length) newsWaiting(true);
 }
+
+function newsGoal(open) {
+  const now = S ? mineLate() : null, line = $('newsGoalNow');
+  line.hidden = now == null;
+  if (now != null) line.innerHTML = kc(winHTML('setup', 'newsGoalNow', { now: now > GOAL.avg + 1e-9 ? goalNum(now) : f1(now) }));
+  $('newsGoalInfo').hidden = !open;
+  $('newsGoalBtn').setAttribute('aria-expanded', String(open));
+}
+$('newsGoal').addEventListener('click', () => newsGoal($('newsGoalInfo').hidden));
 function openNews(on) {
   const box = $('newsBox'), co = $('corner');
   box.hidden = !on;
+  newsGoal(false);
   $('newsBtn').setAttribute('aria-expanded', on ? 'true' : 'false');
   if (!on) return;
   newsWaiting(false);
@@ -9763,7 +9786,7 @@ function applyWindowLines() {
   put('introTitle', 'setup', 'introTitle');
   put('introPick', 'setup', 'introPick');
   { const v = { goal: GOAL.avg, days: GOAL.days, debtDays: GOAL.stateDebtDays };
-    for (const [id, sec, key] of [['introGoalText', 'setup', 'introGoal'], ['goalInfoPop', 'setup', 'introGoalDetail'], ['helpGoal', 'help', 'goal']]) { const h = winHTML(sec, key, v); if ($(id) && h) $(id).innerHTML = kc(h); }
+    for (const [id, sec, key] of [['introGoalText', 'setup', 'introGoal'], ['goalInfoPop', 'setup', 'introGoalDetail'], ['newsGoalText', 'setup', 'introGoal'], ['newsGoalDetail', 'setup', 'introGoalDetail'], ['helpGoal', 'help', 'goal']]) { const h = winHTML(sec, key, v); if ($(id) && h) $(id).innerHTML = kc(h); }
     if (typeof fitGoalBand === 'function') fitGoalBand(); }
   const tw = $('tutorWord'), tv = winRaw('setup', 'tutorBtn');
   if (tw && tv) tw.innerHTML = kc(fmtBold(escWin(tv)).replace(/in-game/g, '<span class="nw">in-game</span>'));

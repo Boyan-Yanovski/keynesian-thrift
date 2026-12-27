@@ -421,6 +421,7 @@ window.WINDOW_LINES = {
     "quitTip": "Quit game",
     "loading": "Loading...",
     "newsTitle": "The morning’s news",
+    "newsGoalNow": "You are at **{now}¤** now.",
     "newsDay": "day {day}",
     "menuHelp": "How the game works",
     "menuAccounts": "Accounts",
