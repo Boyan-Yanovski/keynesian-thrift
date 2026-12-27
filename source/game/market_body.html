@@ -1151,6 +1151,7 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 @media (max-width:700px) { #introOv .corner { gap:5px; } #introOv .contbtn:not(.loadgame) { padding-inline:12px; } #introOv[data-shift] .ovcard h2 { padding-left:10px; letter-spacing:.06em; } }
 @media (max-width:620px) { #introOv .contbtn:not(.loadgame) { padding-inline:10px; } #introOv[data-shift] .ovcard h2 { font-size:1rem; padding-block:10px 9px; } }
 #introNote { z-index:60; }
+#backNote { position:fixed; z-index:80; }   /* over every screen, the film too (holdBack) */
 /* the same room at both sides (--ab: the button's width), so that the objective stays in the middle of the window */
 .goalrow { --ab:172px; display:grid; grid-template-columns:minmax(var(--ab), 1fr) minmax(0, auto) minmax(var(--ab), 1fr); align-items:center; column-gap:10px; }
 .goalrow > .goalwrap { grid-column:2; }
@@ -1848,6 +1849,7 @@ html[data-install] .first-foot {
     </div>
   </div>
 
+  <div class="toast" id="backNote" role="status"></div>
   <!-- Play starts the film once, then leads to character selection. -->
   <section class="first" id="firstPage" aria-labelledby="firstTitle" data-loading aria-busy="true">
     <h1 id="firstTitle" class="first-title">Keynesian Thrift</h1>
@@ -12956,6 +12958,7 @@ function openHelp(opener) {
   close.setAttribute('aria-label', close.title);
   panel.hidden = false;
   showGuide(false);
+  holdBack(false);
   panel.showModal();
   close.focus({ preventScroll: true });
 }
@@ -12965,9 +12968,12 @@ function closeHelp(restoreFocus = true) {
   townGuide.hide();
   panel.close();
   panel.hidden = true;
+  holdBack(true);
   if (restoreFocus) helpOpener?.focus({ preventScroll: true });
   helpOpener = null;
 }
+// a second Escape or Back without a tap in between: the browser closes the dialog itself, whatever 'cancel' says below
+$('helpOv').addEventListener('close', () => closeHelp());
 $('helpBtn').addEventListener('click', () => { openMenu(false); hidePop(); openHelp($('menuBtn')); });
 $('helpClose').addEventListener('click', () => closeHelp());
 $('helpBackGuide').addEventListener('click', () => showGuide(true));
@@ -13996,6 +14002,28 @@ document.addEventListener('visibilitychange', () => {
 for (const type of ['pageshow', 'focus', 'resize']) addEventListener(type, noteFullscreen, { passive: true });
 $('fsBtn').addEventListener('click', () => goFullscreen());
 noteFullscreen();
+
+const HOLD_BACK = INSTALLED && /Android/i.test(navigator.userAgent) && 'CloseWatcher' in window;
+let backWatch = null, backNoteTimer = 0;
+function holdBack(on) {
+  if (!HOLD_BACK) return;
+  if (!on) { const w = backWatch; backWatch = null; w?.destroy(); return; }
+  if (backWatch) return;
+  const w = backWatch = new CloseWatcher();
+  w.onclose = () => { if (backWatch !== w) return; backWatch = null; holdBack(true); steppedBack(); };
+}
+function steppedBack() {
+  const open = () => ['pop', 'gameMenu', 'newsBox', 'aboutOv', 'audioOv', 'goalInfoPop'].filter(id => $(id) && !$(id).hidden).length + (meet ? 1 : 0) + (tipFor ? 1 : 0);
+  const before = open();
+  if (before) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  if (open() < before) return;
+  const el = $('backNote');
+  el.textContent = winRaw('setup', 'backNote').replace(/\*\*/g, '');
+  el.classList.add('show');
+  clearTimeout(backNoteTimer); backNoteTimer = setTimeout(() => el.classList.remove('show'), 5000);
+}
+$('backNote').addEventListener('click', () => $('backNote').classList.remove('show'));
+holdBack(true);
 
 // ------------------------- start -------------------------
 new ResizeObserver(resize).observe(wrap);

@@ -416,6 +416,7 @@ window.WINDOW_LINES = {
     "continueTip": "Continue the game you saved last",
     "introBtn": "Intro",
     "introTip": "Watch the intro again",
+    "backNote": "The game stays open. To put it in the background, go to your home screen.",
     "musicTip": "Music on or off",
     "quitTip": "Quit game",
     "loading": "Loading...",
