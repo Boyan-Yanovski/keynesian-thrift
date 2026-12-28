@@ -306,7 +306,7 @@ Each market day $t = 1, 2, \dots$, every active family $i \in \{1,\dots,K\}$ (wi
 $K=5$ initially) chooses a whole-coin spending amount $s_{i,t} \in \{4, 5, \dots, 12\}$:
 at least the \emph{subsistence floor} $f = 4$ goods per day, and at most the
 \emph{satisficing wellbeing ceiling} $\bar s = 12$ goods per day (beyond which
-additional consumption adds no further wellbeing). The player's goal in the game is to attain lasting prosperity and is operationalized as a trailing $25$-day average wellbeing strictly greater than $11$ goods per day; when playing as governor at the Town Hall, total gross public debt must additionally not have increased over the last $5$ turns.
+additional consumption adds no further wellbeing). The player's goal in the game is to attain lasting prosperity and is operationalized as a trailing $25$-day average wellbeing strictly greater than $11$ goods per day; when playing as governor at the Town Hall, total gross public debt must additionally not have increased on any of the last $5$ turns.
 
 Crucially, \emph{nobody buys from their own stall}. Each family splits its daily
 spending $s_{i,t}$ equally across the other $K-1$ active stalls, handing over
@@ -1528,7 +1528,7 @@ probabilistically round tomorrow's spending wish \eqref{eq:wish}.
 return if average wellbeing $> 11$ and minimum $\ge 9$. If Town Hall is active past
 its $5$-day grace period, the daily approval vote runs. Finally, the game checks
 whether the player's $25$-day trailing average wellbeing exceeds $11$ (and, if
-governing the Town Hall, that gross public debt did not increase over the last $5$
+governing the Town Hall, that gross public debt did not increase on any of the last $5$
 turns).
 \end{enumerate}
 

@@ -1006,6 +1006,7 @@
     if (B) ensureRivalState(game);
     const R = rivalOpen(game) ? B.rival : null;
     const G = stateOn(game) ? game.state : null;
+    const startGross = G ? Math.max(0, G.debt || 0) + bondTotal(game) : 0;
     const sCap = spendCap();
 
     if (G && G.human) {
@@ -1188,7 +1189,7 @@
       stateSummary = { spend: govSpend, paid: govPaid, back: govBack, tax: taxTotal, taxRate: tau, interest: govInt, rate: stateRateOf(game),
         stimEach, stimulus: stimTotal, stimTotal: G.stimTotal,
         bonds: bondTotal(game), bondRate: br, bondPaid, bondUnpaid, bondRepaid, borrowedTown: morning.took,
-        debt: G.debt, delta: G.debt - startGovDebt, paidDown: paidDownGov, human: !!G.human, treats: G.treats };
+        debt: G.debt, delta: G.debt - startGovDebt, start: startGross, paidDown: paidDownGov, human: !!G.human, treats: G.treats };
     }
     game.round += 1;
 
