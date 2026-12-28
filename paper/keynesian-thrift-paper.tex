@@ -878,7 +878,8 @@ Two further household behaviours round out the automata:
 \item \textbf{Peer-to-peer lending ($9\%$ a day).} A debt-free family with spare
 cash above its planned spending and healthy confidence automatically offers to lend
 at $\texttt{lendRate} = 9\%$/day (one percentage point below Bank~1's opening rate).
-Lending flows in strict priority: first to the Town Hall if it needs bond funding,
+Lending flows in strict priority: first to the Town Hall if it needs bond funding
+(its bonds pay less, one percentage point below the lowest sovereign bank rate),
 next to explicit neighbour borrowing requests, and finally to automatically refinance
 any neighbour's bank debt carrying a higher rate than $9\%$.
 \item \textbf{Leaving and returning.} If a bank fails into receivership and a
@@ -1206,9 +1207,11 @@ When Bank~1 is the sole open bank and is run by the computer, it lends to the To
 Hall at a dedicated sovereign rate ($\texttt{stateRate} = 5\%$/day by default, half
 the private household rate); a human banker sets their own rate directly, and if
 Clara enters, both banks compete on sovereign rates. If the bank is closed in
-receivership (or if private lending is strictly cheaper than the bank's sovereign
-rate), the Town Hall borrows via voluntary $9\%$ Town Hall bonds bought by debt-free
-savers.
+receivership (or if bonds are strictly cheaper than the bank's sovereign
+rate), the Town Hall borrows via voluntary Town Hall bonds bought by debt-free
+savers. Bonds pay one percentage point less than the lowest sovereign rate, so
+$4\%$/day by default; while the bank is closed, the last sovereign rate before the
+closure counts.
 \item \textbf{Equal stimulus checks ($0\text{--}12\coin$ per family).} Paid
 equally to all active families, with sharply differentiated transmission: families
 trapped at or below subsistence ($s \le 4$) spend the check immediately at the
@@ -1492,8 +1495,8 @@ Group & Parameter & Default & Meaning \\
 Every call to \texttt{playRound} executes the following deterministic order of operations:
 \begin{enumerate}
 \item \textbf{Morning credit and spending plans.} Any pending bank rate or sales-tax
-changes take effect (restating automaton moving averages). Debt-free savers execute
-$9\%$ peer-to-peer lending (Town Hall bonds first, then requests, then automatic
+changes take effect (restating automaton moving averages). Debt-free savers lend
+(Town Hall bonds first, then $9\%$ peer-to-peer loans on request, then automatic
 refinancing). Each active family's spending is clamped to $[4, \text{limit}]$ (or
 spendable cash in receivership). Bankers and the Town Hall set their spending (and
 any equal stimulus checks).

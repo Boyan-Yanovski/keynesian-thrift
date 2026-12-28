@@ -161,7 +161,12 @@ window.WINDOW_LINES = {
     "owesRow": "you owe neighbours",
     "nbInterestRow": "interest to neighbours",
     "bondsRow": "Town Hall bonds",
-    "bondInterestRow": "interest from bonds"
+    "bondInterestRow": "interest from bonds",
+    "peerWhy": "Just below {banks} {rate}%. If neighbours asked for more, people would borrow from the bank instead. For the lender, it’s still better than coins lying idle.",
+    "peerWhyFar": "Below {banks} {rate}%. If neighbours asked for more than that, people would borrow from the bank instead. For the lender, it’s still better than coins lying idle.",
+    "stateWhy": "Lower than the {rate}% families pay. The bank sees the Town Hall as the safer borrower.",
+    "bondWhy": "Just below the {rate}% the Town Hall {pays}. If families asked for more, it would borrow from the bank instead.",
+    "bondWhyClosed": "Just below the {rate}% the Town Hall paid at the bank before it closed. While the bank is closed, only families can lend to the Town Hall."
   },
   "bankCard": {
     "titleSolo": "The bank",

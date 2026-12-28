@@ -626,6 +626,12 @@ html[data-fullscreen-able]:not([data-fullscreen]) .bigbtn .fsnote { display:bloc
   .pop.mine .acct .gorow { position:static; }
   .pop.mine .acct .gobtn { padding-block:5px; }
 }
+@media (min-width:600px) and (max-width:759px) {
+  .pop.mine .acct { min-width:clamp(170px, calc(100vw - 449px), 206px); }
+}
+@media (min-width:600px) and (max-width:659px) {
+  .pop.mine .acct .row::after { margin:0 3px; min-width:4px; }
+}
 /* where both columns have room: your accounts wide enough for "can
    manufacture at most … 12 goods/day" on one line (the choice's long line
    wraps instead; the coins keep their size) */
@@ -924,8 +930,9 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .pop .row.frag { align-items:center; }
 .pop .row.frag .bar { position:relative; display:block; flex:0 0 74px; width:74px; height:9px; margin:0; padding:0; }
 .pop .row.frag::after { transform:none; }
-.pop .row.frag { cursor:pointer; }
-.pop .row.frag:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
+.pop .row.why { cursor:pointer; -webkit-tap-highlight-color:rgba(160,72,44,.16); }
+.pop .row.why > span:first-child { text-decoration:underline dotted #A0482C 1.5px; text-underline-offset:2.5px; text-decoration-skip-ink:none; }
+.pop .row.why:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
 .scoretip.cardtip { z-index:41; }
 .pop .ask, .pop .pl { border-top:1px solid rgba(163,50,42,.5); }
 .pop.mine .act { border-left:1px solid rgba(163,50,42,.5); box-shadow:inset 3px 0 0 -2px rgba(163,50,42,.35); }
@@ -10170,6 +10177,29 @@ function placeCardTip() {
   }
 }
 function hideCardTip() { const t = $('cardTip'); if (t) t.hidden = true; cardTipFor = null; cardTipRow = null; }
+
+function rateWhy(kind, b = 0) {
+  const pct = x => num(x * 100), open = !bankOn() || S.bank.open, two = rivalOpen(), below = (x, y) => x < y - 1e-9;
+  const fam = two ? [RULES.rate, S.bank.rival.rate] : [RULES.rate];
+  if (kind === 'peerWhy') {
+    const lo = Math.min(...fam), lr = TC.lendRate(S);
+    if (!open || !below(lr, lo)) return '';
+    const banks = !two ? 'the bank’s' : Math.abs(fam[0] - fam[1]) < 1e-9 ? 'both banks’' : 'the cheaper bank’s';
+    return winHTML('lend', lo - lr < 0.0101 ? 'peerWhy' : 'peerWhyFar', { banks, rate: pct(lo) });
+  }
+  if (kind === 'stateWhy') return open && stateOn() && below(TC.stateRateFor(S, b), fam[b]) ? winHTML('lend', 'stateWhy', { rate: pct(fam[b]) }) : '';
+  const lo = TC.minBankStateRate(S);
+  if (!stateOn() || !below(TC.bondRate(S), lo)) return '';
+  if (!open) return winHTML('lend', 'bondWhyClosed', { rate: pct(lo) });
+  const pays = !two ? 'pays at the bank' : below(lo, TC.stateRateOf(S)) ? 'would pay at the cheaper bank' : 'pays at its bank';
+  return winHTML('lend', 'bondWhy', { rate: pct(lo), pays });
+}
+// a card's row, with that note when there is one
+function whyRow(label, value, kind, b = 0) {
+  const why = !!rateWhy(kind, b);
+  if (why) cardTips[kind] = () => rateWhy(kind, b);
+  return `<div class="row${why ? ' why' : ''}"${why ? ` role="button" tabindex="0" data-ctip="${kind}"` : ''}><span>${label}</span><b>${value}</b></div>`;
+}
 $('pop').addEventListener('click', e => {
   const r = e.target.closest('[data-ctip]');
   if (!r) return;
@@ -10256,8 +10286,8 @@ function stallAccountsHTML(i, d) {
     <div class="bank-rule"></div>
     ${bankIsOpen ? `<div class="row"><span>${winHTML('stall', 'bankRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.rateOf(S, 0) * 100) })}</b></div>`
       : d > 1e-9 ? `<div class="row"><span>${winHTML('stall', 'runoffRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.runoffRate(S) * 100) })}</b></div>` : ''}
-    <div class="row"><span>${winHTML('stall', 'peerRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(lr * 100) })}</b></div>
-    ${stateOn() ? `<div class="row"><span>${winHTML('stall', 'bondRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(br * 100) })}</b></div>` : ''}
+    ${whyRow(winHTML('stall', 'peerRate'), winHTML('stall', 'ratePerDay', { rate: num(lr * 100) }), 'peerWhy')}
+    ${stateOn() ? whyRow(winHTML('stall', 'bondRate'), winHTML('stall', 'ratePerDay', { rate: num(br * 100) }), 'bondWhy') : ''}
     ${hasBal ? `<div class="bank-rule"></div>`
       + (lf.lent > 0.05 ? `<div class="row peer-bal"><span>${winHTML('lend', 'lentRow')}</span><b>${f1(lf.lent)}¤</b></div><div class="row peer-bal"><span>${winHTML('lend', 'lentInterestRow')}</span><b>${f1(lr * lf.lent)}¤</b></div>` : '')
       + (lf.owes > 0.05 ? `<div class="row peer-owe"><span>${winHTML('lend', 'owesRow')}</span><b>${f1(lf.owes)}¤</b></div><div class="row peer-owe"><span>${winHTML('lend', 'nbInterestRow')}</span><b>${f1(lr * lf.owes)}¤</b></div>` : '')
@@ -10894,7 +10924,7 @@ function popHouse(i) {
     cloud: num(Math.round(CRAG_AT.cloud * 100)), pct: num(Math.round(frag * 100)) });
   const owe = d > 1e-9
     ? `<div class="row"><span>${winHTML('house', mine ? 'youOwe' : 'owes', { bank: bankLabel })}</span><b>${f1(d)}¤</b></div>
-       <div class="row frag" role="button" tabindex="0" data-ctip="fragility"><span>${winHTML('house', 'fragility')}</span><b class="bar${cloud ? ' hot' : ''}"><i style="width:${(frag * 100).toFixed(1)}%"></i></b></div>`
+       <div class="row frag why" role="button" tabindex="0" data-ctip="fragility"><span>${winHTML('house', 'fragility')}</span><b class="bar${cloud ? ' hot' : ''}"><i style="width:${(frag * 100).toFixed(1)}%"></i></b></div>`
     : `<div class="row"><span>${winHTML('house', 'outOfDebt')}</span><b>${f1(-d)}¤</b></div>`;
   const rows = mine ? `
     ${owe}
@@ -10992,7 +11022,7 @@ function popRivalBank() {
     ? `<div style="margin-top:8px"><button type="button" class="bigbtn" id="rivalSwitchStateBtn" style="width:100%;padding:6px 10px;font-size:.86rem">${stBank === 1 ? winHTML('bankCard', 'rivalMoveStateBack', { banker: BANKER.name, rate: num(rAG * 100) }) : winHTML('bankCard', 'rivalMoveStateTo', { rival: R.name, rate: num(rBG * 100) })}</button></div>` : '';
   showPop(`<div class="nm" style="color:${RIVAL_COL}">${winHTML('bankCard', 'rivalTitle', { rival: R.full })}</div>
     <div class="row"><span>${winHTML('bankCard', 'interestRate')}</span><b>${num(rB * 100)}%</b></div>
-    ${stateOn() && Math.abs(rBG - rB) > 1e-9 ? `<div class="row"><span>${winHTML('bankCard', 'stateRate')}</span><b>${num(rBG * 100)}%</b></div>` : ''}
+    ${stateOn() && Math.abs(rBG - rB) > 1e-9 ? whyRow(winHTML('bankCard', 'stateRate'), `${num(rBG * 100)}%`, 'stateWhy', 1) : ''}
     <div class="row"><span>${winHTML('bankCard', 'rivalLoans')}</span><b>${f1(Math.max(0, b.loans - (b.govLoans || 0)))}¤</b></div>
     ${(b.govLoans || 0) > 0.05 ? `<div class="row"><span>${winHTML('bankCard', 'owedByState')}</span><b>${f1(b.govLoans)}¤</b></div>` : ''}
     ${Math.abs(b.reserves) > 0.05 ? `<div class="row"><span>${b.reserves > 0 ? winHTML('banker', 'vaultReserves') : winHTML('bankCard', 'rivalOwedMain')}</span><b>${f1(Math.abs(b.reserves))}¤</b></div>` : ''}
@@ -11056,7 +11086,7 @@ function popBankFail() {
     <div class="row"><span>${winHTML('bankCard', 'equity')}</span><b>${f1(f.own)}¤</b></div>
     ${f.loans > 0.05 ? `<div class="row"><span>${winHTML('bankCard', 'equityRatio')}</span><b>${ratioStr}%</b></div>` : ''}
     <div class="row"><span>${winHTML('bankCard', 'interestRate')}</span><b>${num(RULES.rate * 100)}%</b></div>
-    ${stateOn() && Math.abs(TC.stateRateFor(S, 0) - RULES.rate) > 1e-9 ? `<div class="row"><span>${winHTML('bankCard', 'stateRate')}</span><b>${num(TC.stateRateFor(S, 0) * 100)}%</b></div>` : ''}
+    ${stateOn() && Math.abs(TC.stateRateFor(S, 0) - RULES.rate) > 1e-9 ? whyRow(winHTML('bankCard', 'stateRate'), `${num(TC.stateRateFor(S, 0) * 100)}%`, 'stateWhy', 0) : ''}
     <div class="row"><span>${winHTML('bankCard', 'todayInterest')}</span><b>${f1(f.interest - S.held)}¤</b></div>
     ${rivalOpen() ? `<div class="row"><span>${winHTML('bankCard', 'borrowers')}</span><b>${f.borrowers.length ? newsList(f.borrowers.map(s => NAMES[famOf(s)])) : winHTML('bankCard', 'borrowersNone')}</b></div>` : ''}
     ${B.written > 0 ? `<div class="row"><span>${winHTML('bankCard', 'writtenOff')}</span><b>${f1(B.written)}¤</b></div>` : ''}
@@ -11991,10 +12021,10 @@ function stateAccountsHTML(o, ap) {
     + row(winHTML('state', 'taxRate'), `${num(tau * 100)}%`)
     + row(winHTML('state', 'taxYesterday'), `${f1(G.lastTax || 0)}¤`)
     + row(gd >= -0.05 ? oweLab : winHTML('state', 'stateHolds'), `${f1(Math.abs(gd))}¤`)
-    + (si > 0.005 || (!o.closed && gd >= -0.05) ? row(winHTML('state', 'stateInterest', { rate: num(stRate * 100) }), `${f1(si)}¤`) : '')
+    + (si > 0.005 || (!o.closed && gd >= -0.05) ? whyRow(winHTML('state', 'stateInterest', { rate: num(stRate * 100) }), `${f1(si)}¤`, 'stateWhy', stAtRival ? 1 : 0) : '')
     + switchBankBtn
 
-    + (TC.bondTotal(S) > 0.05 ? row(winHTML('state', 'bondsRow', { rate: num(TC.bondRate(S) * 100) }), `${f1(TC.bondTotal(S))}¤`) + row(winHTML('state', 'bondInterest'), `${f1(TC.bondDue(S))}¤`) : '')
+    + (TC.bondTotal(S) > 0.05 ? whyRow(winHTML('state', 'bondsRow', { rate: num(TC.bondRate(S) * 100) }), `${f1(TC.bondTotal(S))}¤`, 'bondWhy') + row(winHTML('state', 'bondInterest'), `${f1(TC.bondDue(S))}¤`) : '')
     + (o.closed ? `<p class="note">${winHTML('state', 'closedNote', { offer: f1(o.town || 0) })}</p>` : '')
     + `<div class="bank-rule"></div>`
     + steadyRow
@@ -12203,8 +12233,8 @@ function popStateInfo() {
     <div class="row"><span>${winHTML('state', 'taxYesterday')}</span><b>${f1(G.lastTax || 0)}¤</b></div>
     <div class="row"><span>${winHTML('state', 'spentYesterday')}</span><b>${num(G.lastSpend || 0)}¤</b></div>
     ${(G.lastStim || 0) > 0.05 ? `<div class="row"><span>${winHTML('state', 'stimYesterday')}</span><b>${winHTML('state', 'stimEachTotal', { each: num(G.lastStim), total: num(G.lastStimTotal || 0) })}</b></div>` : ''}
-    <div class="row"><span>${gd >= -0.05 ? oweLab : winHTML('state', 'stateHolds')}</span><b>${f1(Math.abs(gd))}¤</b></div>
-    ${TC.bondTotal(S) > 0.05 ? `<div class="row"><span>${winHTML('state', 'bondsRow', { rate: num(TC.bondRate(S) * 100) })}</span><b>${f1(TC.bondTotal(S))}¤</b></div>` : ''}
+    ${gd >= -0.05 ? whyRow(oweLab, `${f1(Math.abs(gd))}¤`, 'stateWhy', stAtRival ? 1 : 0) : `<div class="row"><span>${winHTML('state', 'stateHolds')}</span><b>${f1(Math.abs(gd))}¤</b></div>`}
+    ${TC.bondTotal(S) > 0.05 ? whyRow(winHTML('state', 'bondsRow', { rate: num(TC.bondRate(S) * 100) }), `${f1(TC.bondTotal(S))}¤`, 'bondWhy') : ''}
     ${ap ? `<div class="row"><span>${winHTML('state', 'approval')}</span><b>${winHTML('state', 'approvalValue', { support: ap.support, total: ap.total })}</b></div>` : ''}
     <p class="note">${winHTML('state', 'otherNote', { name: STATE_LEADER.name, target: num(TC.targetWellbeing(S)) })}</p>
     <div style="margin-top:8px"><button type="button" class="bigbtn" id="hallChallengeBtn" style="width:100%;padding:7px 12px;font-size:.9rem"${turn ? ' disabled' : ''}>${btnText}</button></div>`,
