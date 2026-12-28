@@ -6400,6 +6400,8 @@ function homeShot() {
   };
 }
 let autoCam = false, camGoal = null;
+
+let camAtHall = false;
 let meet = null;              // a chat on the square, while one goes on
 function shotView(box) {
   const k0 = baseK(), f = freeBox();
@@ -6419,6 +6421,7 @@ function stepCam(dt) {
     clampView();
   }
   if (!autoCam || !camGoal) return;
+  if (camGoal === 'valley') camAtHall = false;
   const gathering = camGoal === 'hill' && typeof HILL_MEET !== 'undefined' && HILL_MEET.phase === 'gather';
   const holdAuto = (!!turn && dayZoomOn()) || gathering;
   const goal = shotView(SHOTS[camGoal]);
@@ -6435,7 +6438,7 @@ function stepCam(dt) {
   clampView();
   if (!holdAuto && roomFold === foldTo && Math.abs(view.z - goal.z) < 0.004 && Math.hypot(view.cx - goal.cx, view.cy - goal.cy) < 0.5) autoCam = false;
 }
-function manualCam() { autoCam = false; if (meet) meet.keepCam = true; }
+function manualCam() { autoCam = false; if (view.z <= 1.001) camAtHall = false; if (meet) meet.keepCam = true; }
 function resize() {
   const r = wrap.getBoundingClientRect();
   cw = Math.max(1, r.width); ch = Math.max(1, r.height);
@@ -8001,6 +8004,7 @@ function moveFolk(dt) {
 // (who: 0-4 a family, N the banker, RIVAL_ROLE the rival banker, -1 a departing former banker)
 const folkOf = who => folk.find(v => v.who === who);
 function placeFolk(leaving = null, coming = null) {
+  if (HILL_MEET.calling) camAtHall = true;
   HILL_MEET.stop();
   meet = null; hideChat(); talked = {};
   folk.length = 0; spots.clear();
@@ -8832,6 +8836,7 @@ function startTurn(fast) {
   mtAmountsGo();
   HILL_MEET.finishNow();
   hidePop(); endMeet(true);
+  if (camAtHall) { autoCam = true; camGoal = 'valley'; }
   { const o = TC.options(S); youSpend = o.uncapped ? Math.max(o.min || 0, Math.round(youSpend)) : Math.max(o.min || 0, Math.min(o.max, Math.round(youSpend))); }
   if (youState()) {
     const maxSt = TC.stateStimMax(S, youSpend);
@@ -13458,7 +13463,7 @@ const SET_ORIGINAL = Object.freeze({
   spiritRiver: 90,
   spiritYou: 90,
   spiritSupport: 70,
-  stateRate: 5,
+  stateRate: 6,
   stateHold: 50,
   stateStop: 100,
   lendRate: 9,
@@ -14092,7 +14097,7 @@ function newGame() {
   EQUIL = RULES.usual;
   const bank = setNow.fail || startRole === N ? { keep: setNow.keep, ratioTarget: !!setNow.ratioTarget, bandLow: setNow.bandLow, bandHigh: setNow.bandHigh, buffer: setNow.fail && setNow.flexLimit ? setNow.margin : FIXED_MARGIN,
     need: setNow.need, flex: !!(setNow.fail && setNow.flexLimit), canFail: !!setNow.fail,
-    stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 5) / 100,
+    stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 6) / 100,
     ...(setNow.fail ? { startEquity: setNow.startEquity, rivalMatch: !!setNow.rivalMatch, rivalEquity: setNow.rivalEquity, rivalLeast: setNow.rivalLeast, rivalThreshold: setNow.rivalThreshold, rivalFloor: setNow.rivalFloor, rivalEnter: setNow.rivalEnter } : {}) } : null;
   S = TC.newGame({ bots: BOTRULE, limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
     gov: { hold: (Number.isFinite(+setNow.stateHold) ? +setNow.stateHold : 50) / 100, stop: (Number.isFinite(+setNow.stateStop) ? +setNow.stateStop : 100) / 100 } });
