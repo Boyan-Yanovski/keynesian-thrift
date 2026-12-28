@@ -150,6 +150,14 @@ window.NEWS_LINES = {
     "one": "from {was}¤ to {now}¤",
     "each": "{pair} each"
   },
+  "withCheck": {
+    "own": "their own spending",
+    "you": "With your stimulus check they spent {amounts}.",
+    "youSome": "With your stimulus check, {who} spent {amounts}.",
+    "leader": "With the stimulus check they spent {amounts}.",
+    "leaderSome": "With the stimulus check, {who} spent {amounts}.",
+    "before": "(not counting the stimulus check of the day before)"
+  },
   "list": {
     "and": "and",
     "all": "all four neighbours"

@@ -9171,7 +9171,19 @@ function morningNews(res, serve = true) {
     const names = list.map(e => NAMES[famOf(e.seat)]);
 
     const neighbours = hereSeats().filter(s => !youFam() || s !== 0).length;
-    out.push(say(list.length === 4 && neighbours === 4 ? newsText('list', 'all') : newsList(names), list));
+    out.push(tellCheck(say(list.length === 4 && neighbours === 4 ? newsText('list', 'all') : newsList(names), list), list));
+  };
+
+  const checkOf = s => s && s.stimSpent > 0.005 ? s.stimSpent : 0;
+  const ownOf = s => checkOf(s) ? Math.max(0, +(s.paid - checkOf(s)).toFixed(2)) : s.paid;
+  const tellCheck = (line, list) => {
+    const now = list.filter(e => checkOf(res.seats[e.seat])), was = list.filter(e => checkOf(S.history[S.history.length - 2].seats[e.seat]));
+    if (!line || !(now.length || was.length)) return line;
+    const own = line.replace('their spending', newsText('withCheck', 'own')), end = /\.$/.test(own) ? '.' : '', body = end ? own.slice(0, -1) : own;
+    if (!now.length) return `${body} ${newsText('withCheck', 'before')}${end}`;
+    const sums = now.map(e => `${paid(e.seat)}¤`), same = sums.every(x => x === sums[0]);
+    const amounts = same ? (now.length > 1 ? newsText('pair', 'each', { pair: sums[0] }) : sums[0]) : newsList(sums);
+    return `${body}. ${newsText('withCheck', (youState() ? 'you' : 'leader') + (now.length < list.length ? 'Some' : ''), { who: newsList(now.map(e => NAMES[famOf(e.seat)])), amounts })}`;
   };
 
   const BECAUSE = { income: 'spendIncome', interest: 'spendInterest', rate: 'spendRate', tax: 'spendTax', both: 'spendBoth', limit: 'spendLimit',
@@ -9179,11 +9191,11 @@ function morningNews(res, serve = true) {
   const ratesOf = list => { const r = list.find(e => e.rates)?.rates; return r ? `from ${num(r[0] * 100)}% to ${num(r[1] * 100)}%` : ''; };
   const taxesOf = list => { const t = list.find(e => e.taxes)?.taxes; return t ? `from ${num(t[0] * 100)}% to ${num(t[1] * 100)}%` : ''; };
   const because = e => e.why || (e.aside > 0 && e.now < e.was ? 'aside' : 'last');
-  // what each handed over the day before and yesterday: "from 7 to 5 each",
-  // or "from 7 to 5 and from 6 to 4"
-  const before = seat => S.history[S.history.length - 2].seats[seat].paid;
+  // what each handed over the day before and yesterday, of their own coins (without what a stimulus check
+  // paid for): "from 7 to 5 each", or "from 7 to 5 and from 6 to 4"
+  const before = seat => ownOf(S.history[S.history.length - 2].seats[seat]);
   const fromTo = list => {
-    const pairs = list.map(e => newsText('pair', 'one', { was: before(e.seat), now: paid(e.seat) }));
+    const pairs = list.map(e => newsText('pair', 'one', { was: before(e.seat), now: ownOf(res.seats[e.seat]) }));
     return pairs.every(p => p === pairs[0]) ? (list.length > 1 ? newsText('pair', 'each', { pair: pairs[0] }) : pairs[0]) : newsList(pairs);
   };
 
