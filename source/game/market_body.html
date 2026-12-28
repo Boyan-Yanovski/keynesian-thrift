@@ -938,6 +938,15 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .debtarr.up { color:#C0271B; }
 .debtarr.dn { color:#2E7D3A; }
 .debtparts { margin-left:1px; padding-left:8px; border-left:1.5px solid rgba(30,65,112,.35); }
+.pop .act .debtahead, .pop .acct .debtahead { color:#1E4170; }
+.pop .goline { display:none; }
+.pop .morebelow { position:sticky; bottom:0; height:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .2s; }
+.pop .morebelow.on { opacity:1; }
+.pop .morebelow::before { content:''; position:absolute; left:0; right:0; bottom:-9px; height:54px; background:linear-gradient(180deg, #F3ECD700, #F3ECD7 70%); }   /* (over the card's padding below too) */
+.pop .morebelow.overgo::before { bottom:-3px; height:40px; }
+.pop .morebelow button { position:absolute; left:50%; bottom:-6px; width:56px; height:38px; margin-left:-28px; padding:0 0 3px; border:0; background:none; display:flex; align-items:flex-end; justify-content:center; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pop .morebelow.on button { pointer-events:auto; }
+.pop .morebelow span { display:flex; align-items:center; justify-content:center; width:28px; height:20px; border-radius:10px; background:#1F4A38; color:#F1D58B; box-shadow:0 1px 3px rgba(0,0,0,.35); }
 .pop .row.pubdebt > span:first-child::after { content:''; display:inline-block; margin-left:7px; border:solid transparent; border-width:4px 0 4px 5.5px; border-left-color:currentColor; vertical-align:.5px; transition:transform .15s; }
 .pop .row.pubdebt[aria-expanded="true"] > span:first-child::after { transform:rotate(90deg); }
 .pop .row.why:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
@@ -10156,7 +10165,29 @@ function showPop(html, anchor, key, prefs = ['above', 'below', 'right', 'left'],
   popFit(el);
   popFor = key; popAt = { anchor, prefs };
   placePop(anchor, prefs);
+  addPopMore(el);
 }
+
+let popSizes = null;
+function popMoreNow() {
+  const el = $('pop'), more = el.querySelector('.morebelow');
+  if (!more) return;
+  more.classList.toggle('on', el.scrollHeight - el.clientHeight - el.scrollTop > 8);   // (its padding below is 9 px: nothing to read there)
+  // where the card has one column and Go shopping keeps to its foot, the sign stands over the buttons
+  const go = el.querySelector('.gorow'), a = go && go.getBoundingClientRect(), b = more.getBoundingClientRect();
+  const over = !!a && a.left < b.right - 1 && a.right > b.left + 1 && a.bottom > el.getBoundingClientRect().bottom - 24;
+  more.classList.toggle('overgo', over); more.style.bottom = over ? go.offsetHeight + 3 + 'px' : '';
+}
+function addPopMore(el) {
+  if (popSizes) { popSizes.disconnect(); popSizes = null; }
+  const act = el.querySelector('.act');
+  if (!act) return;
+  act.insertAdjacentHTML('beforeend', '<div class="morebelow" aria-hidden="true"><button type="button" tabindex="-1"><span><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>');
+  act.querySelector('.morebelow button').addEventListener('click', () => el.scrollBy({ top: Math.round(el.clientHeight * .7), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  popMoreNow();
+  if (window.ResizeObserver) { popSizes = new ResizeObserver(popMoreNow); popSizes.observe(el); popSizes.observe(act); }
+}
+$('pop').addEventListener('scroll', popMoreNow, { passive: true });
 
 function popFit(el) {
   // how far its widest row (or the card itself) runs past the room it has: rows are measured themselves, as content
@@ -10330,11 +10361,11 @@ function makesHTML(s) {
 }
 
 
-const goBtnHTML = (sec = 'stall') => {
+const goBtnHTML = (sec = 'stall', above = '') => {   // `above`: a line over the buttons, on phones (the governor's forecast)
   const sp = { speed: runSpeedNow(), days: RUN_DAYS }, w = k => winHTML(sec, k, sp) || winHTML('stall', k, sp);
   const five = `<button type="button" class="gobtn go5" id="go5Btn" title="${escWin(winRaw(sec, 'go5Tip', sp) || winRaw('stall', 'go5Tip', sp))}">`
     + `<span class="g5a">${w('go5Btn')}<small>${w('go5Sub')}</small></span><span class="g5b">${w('go5Again')}<small>${w('go5AgainSub')}</small></span></button>`;
-  return `<div class="gorow"><button type="button" class="gobtn" id="goBtn">${winHTML(sec, 'goBtn') || winHTML('stall', 'goBtn')}<small>${winHTML(sec, 'goSub') || winHTML('stall', 'goSub')}</small></button>${five}</div>`;
+  return `<div class="gorow${above ? ' hasline' : ''}">${above}<button type="button" class="gobtn" id="goBtn">${winHTML(sec, 'goBtn') || winHTML('stall', 'goBtn')}<small>${winHTML(sec, 'goSub') || winHTML('stall', 'goSub')}</small></button>${five}</div>`;
 };
 let coinsTrayMode = 'spend', borrowTrayMode = 'bank', peerOpenRoll = { offer: 0, ask: 0 };
 
@@ -12117,19 +12148,42 @@ function stateStimTray(o, stimMax) {
   const head = `<b>${winHTML('state', 'stimTrayHead', { count: K })}</b> · ${winHTML('state', 'stimTrayHint', { floor: num(subsist()) })}`;
   return `<div class="tray stim"><div class="cap">${kc(head)}</div><div class="stim-coins" role="radiogroup" aria-label="Equal stimulus check per family">${coins}</div></div>`;
 }
-function stateOutlookText(tau, spend, stim = 0) {
-  const G = S.state, K = Math.max(1, TC.hereCount(S)), cap = S.cap || RULES.make;
+
+function stateTonight(tau, spend, stim = 0) {
+  const K = Math.max(1, TC.hereCount(S)), cap = S.cap || RULES.make, top = TC.spendCap();
   const L = S.history.length ? S.history[S.history.length - 1] : null;
   const estFamPaid = L ? L.seats.reduce((a, x, s) => a + (TC.gone(S, s) ? 0 : x.paid), 0) : K * RULES.usual;
-  const estBanker = bankOn() && !S.bank.open ? 0 : Math.min(TC.spendCap(), TC.bankDue(S)) + (rivalOpen() ? Math.min(TC.spendCap(), TC.bankBooks(S, 1).due) : 0);
-  const askedPer = (estFamPaid * (K > 1 ? 1 : 0) + estBanker + spend) / K;
-  const estSold = Math.min(cap, askedPer);
-  const estTax = tau * estSold * K;
-  const netStall = estSold * (1 - tau);
-  let out = winHTML('state', 'outlookTax', { rate: num(tau * 100), net: f1(netStall), tax: f1(estTax) });
+  const estStim = L && stim > 0 ? L.seats.reduce((a, x, s) => a + (TC.gone(S, s) ? 0 : Math.max(0, Math.min(x.paid <= subsist() + 1e-9 ? stim : stim - Math.max(0, S.debt[s]), top - x.paid))), 0) : 0;
+  const estBanker = bankOn() && !S.bank.open ? 0 : Math.min(top, TC.bankDue(S)) + (rivalOpen() ? Math.min(top, TC.bankBooks(S, 1).due) : 0);
+  const askedPer = ((estFamPaid + estStim) * (K > 1 ? 1 : 0) + estBanker + spend) / K, estSold = Math.min(cap, askedPer);
+  return { cap, askedPer, tax: tau * estSold * K, net: estSold * (1 - tau) };
+}
+function stateOutlookText(tau, spend, stim = 0) {
+  const K = Math.max(1, TC.hereCount(S)), e = stateTonight(tau, spend, stim);
+  let out = winHTML('state', 'outlookTax', { rate: num(tau * 100), net: f1(e.net), tax: f1(e.tax) });
   if (stim > 0) out += ` ${winHTML('state', 'stimOutlook', { each: num(stim), total: num(stim * K) })}`;
-  if (askedPer > cap + 0.05) out += ` <span class="bad">${winHTML('state', 'outlookCrowd', { asked: f1(askedPer), cap })}</span>`;
+  if (e.askedPer > e.cap + 0.05) out += ` <span class="bad">${winHTML('state', 'outlookCrowd', { asked: f1(e.askedPer), cap: e.cap })}</span>`;
   return out;
+}
+
+function stateDebtAhead(tau, spend, stim = 0, offer = 0) {
+  const G = S.state, shut = bankOn() && !S.bank.open, K = Math.max(1, TC.hereCount(S)), rB = TC.bondRate(S), rG = shut ? 0 : TC.stateRateOf(S);
+  const due = (bank, bonds) => rG * Math.max(0, bank) + rB * bonds;
+  const day = (bank, bonds, tax, out) => {
+    const from = Math.max(0, bank), left = tax - out - due(bank, bonds), repaid = left > 0 && bonds > 0 ? Math.min(bonds, left * bonds / (bonds + from)) : 0;
+    return { bank: bank - left + repaid, bonds: bonds - repaid };
+  };
+  const bank0 = G.debt || 0, bonds0 = TC.bondTotal(S), out = spend + K * stim, need = out + due(bank0, bonds0) - TC.tillOf(S);
+
+  const refi = !shut && rB < rG - 1e-9 ? Math.max(0, Math.max(0, bank0) - Math.max(0, -need)) : 0, town = Math.min(offer, Math.max(0, need) + refi);
+  const a = day(bank0 - town, bonds0 + town, G.lastTax || 0, out), tax = stateTonight(tau, spend, stim).tax;
+  const cash = tax + Math.max(0, -a.bank), b = day(a.bank, a.bonds, tax, shut ? Math.min(spend, Math.max(Math.min(subsist(), cash), cash - rB * a.bonds)) : spend);
+  const total = x => Math.max(0, x.bank) + x.bonds;
+  return { town, today: total(a), held: Math.max(0, -a.bank), tomorrow: total(b) };
+}
+function stateAheadText(tau, spend, stim, offer) {
+  const d = stateDebtAhead(tau, spend, stim, offer), v = { today: f1(d.today), held: f1(d.held), tomorrow: f1(d.tomorrow) };
+  return (d.town > 0.05 ? winHTML('state', 'projTown', { town: f1(d.town) }) + ' ' : '') + winHTML('state', d.held > 0.05 ? 'debtAheadHeld' : 'debtAhead', v);
 }
 function popStateCard() {
   const at = HALL_ANCHOR();
@@ -12148,7 +12202,8 @@ function popStateCard() {
       const el = $('stateOutlook'); if (!el) return;
       el.classList.toggle('pending', !!held);
       const t = v / 100;
-      el.innerHTML = kc((held ? `<b>${winHTML('state', 'outlookPending', { rate: num(v) })}</b> ` : '') + stateOutlookText(t, youSpend, youStim));
+      el.innerHTML = kc(stateOutlookText(t, youSpend, youStim));
+      showAhead(t);
     },
   };
   const controls = `<div class="bank-cols"><div class="bank-terms"><div class="instrument"><div class="drum-head"><span id="stateDrumName" class="setting-name"></span><span class="ends"></span></div>
@@ -12161,19 +12216,20 @@ function popStateCard() {
     <div class="bank-trays" role="radiogroup" aria-label="State spending"></div>
     <div class="stim-head"><span>${winHTML('state', 'stimLabel')}:</span><b id="stStimAmt"></b><em id="stStimTotal"></em></div>
     <div class="stim-trays"></div></div></div>
-    <div class="bank-impact"><b id="stateProjection"></b><p id="stateOutlook"></p></div>`;
-  showPop(`<div class="split"><div class="acct"><div class="acct-rows">${stateAccountsHTML(o, ap)}</div>${turn ? '' : goBtnHTML('state')}</div>
+    <div class="bank-impact"><b id="stateProjection" class="debtahead"></b><p id="stateOutlook"></p></div>`;
+  showPop(`<div class="split"><div class="acct"><div class="acct-rows">${stateAccountsHTML(o, ap)}</div>${turn ? '' : goBtnHTML('state', '<b class="debtahead goline"></b>')}</div>
     <div class="act">${turn ? `<div class="note">${winHTML('stall', 'dayPlaying')}</div>` : controls}</div></div>`,
     at, 'stateme', BANK_SIDES, 'mine bank-options' + (turn ? ' bank-busy' : ''));
   if (turn) return;
   const root = $('pop'), trays = root.querySelector('.bank-trays'), stimWrap = root.querySelector('.stim-trays');
+
+  function showAhead(tau) { const h = kc(stateAheadText(tau, youSpend, youStim, o.town || 0)); for (const e of root.querySelectorAll('.debtahead')) e.innerHTML = h; }
   function updateSpending() {
     const K = Math.max(1, TC.hereCount(S));
     youSpend = spendIn(youSpend);
     const sMax = stimMaxNow();
     youStim = stimIn(youStim);
     const tau = taxNext != null ? taxNext : TC.stateTaxRate(S);
-    const G = S.state, si = TC.stateInterest(S);
     $('stAmt').textContent = num(youSpend);
     $('stPerStall').innerHTML = kc(winHTML('banker', 'perStall', { each: num(youSpend / K) }));
     for (const b of trays.querySelectorAll('[data-n]')) {
@@ -12191,20 +12247,7 @@ function popStateCard() {
       b.setAttribute('aria-checked', String(n === youStim));
       b.tabIndex = n === youStim ? 0 : -1;
     }
-
-    const totalOut = youSpend + K * youStim;
-    const due = si + TC.bondDue(S);
-    const needNow = Math.max(0, totalOut + due - TC.tillOf(S));
-    const refiCap = !o.closed && TC.bondRate(S) < TC.stateRateOf(S) - 1e-9
-      ? Math.max(0, Math.max(0, G.debt || 0) - Math.max(0, TC.tillOf(S) - totalOut - due)) : 0;
-    const town = Math.min(o.town || 0, needNow + refiCap);
-    const d0 = Math.max(0, G.debt || 0), d1 = Math.max(0, d0 - town);
-    const intDelta = TC.bondRate(S) * town - (o.closed ? 0 : TC.stateRateOf(S) * (d0 - d1));
-    const projDebt = (G.debt || 0) + totalOut + due + intDelta - (G.lastTax || 0) - town;
-    $('stateProjection').innerHTML = kc((town > 0.05 ? winHTML('state', 'projTown', { town: f1(town) }) + ' ' : '') + (projDebt > 0.05
-      ? winHTML('state', 'projDebt', { debt: f1(projDebt) })
-      : projDebt < -0.05 ? winHTML('state', 'projHolds', { held: f1(-projDebt) })
-      : winHTML('state', 'projZero')));
+    showAhead(tau);
     $('stateOutlook').innerHTML = kc(stateOutlookText(tau, youSpend, youStim));
   }
   function refreshStateCard() {
