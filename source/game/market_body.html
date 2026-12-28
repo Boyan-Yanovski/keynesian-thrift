@@ -931,12 +931,21 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .pop .row.frag .bar { position:relative; display:block; flex:0 0 74px; width:74px; height:9px; margin:0; padding:0; }
 .pop .row.frag::after { transform:none; }
 .pop .row.why { cursor:pointer; -webkit-tap-highlight-color:rgba(160,72,44,.16); }
+.pop .acct .row.why::after { flex-basis:14px; flex-shrink:1; margin:0 3px; min-width:0; }
 .pop .row.why > span:first-child { text-decoration:underline dotted #A0482C 1.5px; text-underline-offset:2.5px; text-decoration-skip-ink:none; }
 .pop .row.pubdebt > span:first-child, .pop .row.pubdebt b { color:#1E4170; font-weight:700; }
+@media (min-width:540px) and (max-height:460px) {
+  .pop.hallinfo { width:min(580px, calc(100% - 12px)); max-width:none; }   /* (a width of its own: by its words alone it came out too narrow) */
+  .pop.hallinfo .hallcols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:0 13px; }
+  .pop.hallinfo .hallcols > div + div { border-left:1px solid rgba(163,50,42,.5); padding-left:13px; }
+}
 .debtarr { display:inline-block; margin-right:5px; line-height:0; vertical-align:middle; }
 .debtarr svg { display:block; width:.92em; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
 .debtarr.up { color:#C0271B; }
 .debtarr.dn { color:#2E7D3A; }
+.pop .debtwarn { position:relative; display:inline-block; width:1.18em; height:1.18em; margin-right:6px; border-radius:50%; background:#C0271B; color:#FFF6E4; font:700 .84em/1.2em var(--sans, system-ui, sans-serif); text-align:center; cursor:pointer; -webkit-tap-highlight-color:rgba(160,72,44,.16); }
+.pop .debtwarn::after { content:""; position:absolute; inset:-9px -7px -9px -14px; }   /* a finger's width around it */
+.pop .debtwarn:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
 .debtparts { margin-left:1px; padding-left:8px; border-left:1.5px solid rgba(30,65,112,.35); }
 .pop .act .debtahead, .pop .acct .debtahead { color:#1E4170; }
 .pop .goline { display:none; }
@@ -949,6 +958,9 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .pop .morebelow span { display:flex; align-items:center; justify-content:center; width:28px; height:20px; border-radius:10px; background:#1F4A38; color:#F1D58B; box-shadow:0 1px 3px rgba(0,0,0,.35); }
 .pop .row.pubdebt > span:first-child::after { content:''; display:inline-block; margin-left:7px; border:solid transparent; border-width:4px 0 4px 5.5px; border-left-color:currentColor; vertical-align:.5px; transition:transform .15s; }
 .pop .row.pubdebt[aria-expanded="true"] > span:first-child::after { transform:rotate(90deg); }
+.pop .capwhy { cursor:pointer; -webkit-tap-highlight-color:rgba(160,72,44,.16); text-decoration:underline dotted #A0482C 1.5px; text-underline-offset:2.5px; text-decoration-skip-ink:none; position:relative; }
+.pop .capwhy::after { content:""; position:absolute; inset:-8px -6px -5px; }
+.pop .capwhy:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
 .pop .row.why:focus-visible { outline:2px solid var(--ochre); outline-offset:1px; }
 .scoretip.cardtip { z-index:41; }
 .pop .ask, .pop .pl { border-top:1px solid rgba(163,50,42,.5); }
@@ -8980,6 +8992,7 @@ function finishTurn(res, fast) {
   const r = turnDone; turnDone = null;
   if (r) r();
   if (bankOn() && S.bank.failed && !bankEnd) bankFailed();
+  else if (debtTooLarge()) debtEnd();
   else if (youState() && !bankEnd && !stateEnd) checkStateOust();
   showGoalIfDue();
 }
@@ -9647,7 +9660,11 @@ function debtTotalRow() {
   const arrows = !k ? '' : `<span class="debtarr ${k > 0 ? 'up' : 'dn'}" role="img" aria-label="${k > 0 ? 'higher' : 'lower'} than the turn before"><svg viewBox="0 0 12 ${h.toFixed(1)}" style="height:${(h / 13).toFixed(3)}em" aria-hidden="true">${
     Array.from({ length: n }, (_, i) => { const y = 1.2 + i * 4.4; return `<path d="${k > 0 ? `M1.4 ${(y + 4.2).toFixed(1)}L6 ${y.toFixed(1)}l4.6 4.2` : `M1.4 ${y.toFixed(1)}l4.6 4.2 4.6-4.2`}"/>`; }).join('')}</svg></span>`;
   cardTips.debtWhy = () => winHTML('state', 'debtWhy');
-  return `<div class="row pubdebt why" role="button" tabindex="0" data-ctip="debtWhy" aria-expanded="${debtOpen}"><span>${winHTML('state', 'debtTotal')}</span><b>${arrows}${f1(publicDebt())}¤</b></div>`;
+
+  const load = TC.stateBurden(S);
+  cardTips.debtWarn = () => winHTML('state', 'debtWarn', { most: num(load.most), low: num(load.low * 100) });
+  const warn = load && load.heavy ? `<span class="debtwarn" role="button" tabindex="0" data-ctip="debtWarn" aria-label="${winRaw('state', 'debtWarnLabel')}">!</span>` : '';
+  return `<div class="row pubdebt why" role="button" tabindex="0" data-ctip="debtWhy" aria-expanded="${debtOpen}"><span>${winHTML('state', 'debtTotal')}</span><b>${warn}${arrows}${f1(publicDebt())}¤</b></div>`;
 }
 
 let debtOpen = false;
@@ -9671,13 +9688,13 @@ function tapCardTip(r) {
   keepPopIn();
   if (debtOpen) showCardTip(r); else if (cardTipFor) placeCardTip();
 }
-// consecutive trailing turns as governor in which total gross public debt did not increase (capped at GOAL.stateDebtDays)
+
 function stateDebtStreak() {
-  if (!S || !youState() || !S.history.length) return 0;
+  if (!S || !stateOn() || !S.history.length) return 0;
   let streak = 0;
   for (let k = S.history.length - 1; k >= 0 && streak < GOAL.stateDebtDays; k--) {
     const r = S.history[k], st = r && r.town && r.town.state;
-    if (!st || !st.human) break;
+    if (!st) break;
     const curr = stateGrossDebtOf(r);
     const prevRow = k > 0 ? S.history[k - 1] : null;
     const prev = prevRow && prevRow.town && prevRow.town.state
@@ -9710,8 +9727,8 @@ function checkGoal() {
   if (!S || S.goal || S.over) return false;
   const g = goalFigures();
   if (!g || !(g.avg > GOAL.avg + 1e-9)) return false;
-  if (youState() && stateDebtStreak() < GOAL.stateDebtDays) return false;
-  S.goal = { day: g.day, avg: g.avg, town: g.town, state: youState(), seen: false };
+  if (stateOn() && stateDebtStreak() < GOAL.stateDebtDays) return false;
+  S.goal = { day: g.day, avg: g.avg, town: g.town, state: stateOn(), gov: youState(), seen: false };
   return true;
 }
 // a figure that is above 11 never shown as "11.0"
@@ -9733,7 +9750,7 @@ function showGoalIfDue() {
   const G = S.goal, v = { day: G.day, days: GOAL.days, goal: GOAL.avg, debtDays: GOAL.stateDebtDays };
   const word = key => winHTML('goal', key, v);
   hidePop(); openNews(false); openMenu(false);
-  showTownSeal({win:true, day:G.day, portrait:playerPortrait(), reason:word(G.state ? 'textState' : 'text'), figures:[
+  showTownSeal({win:true, day:G.day, portrait:playerPortrait(), reason:word(!G.state ? 'text' : G.gov === false ? 'textStateOther' : 'textState'), figures:[
     [word('tileYou'), goalNum(G.avg), word('tileYouNote')],
     [word('tileTown'), f1(G.town), word('tileTownNote')]
   ]});
@@ -10263,12 +10280,19 @@ function showCardTip(row) {
   placeCardTip();
 }
 function placeCardTip() {
-  const tip = $('cardTip'), box = $('pop'), row = cardTipRow, m = 6;
+  const tip = $('cardTip'), box = $('pop'), m = 6;
+  const row = cardTipRow && cardTipRow.classList.contains('debtwarn') ? cardTipRow.closest('.row') : cardTipRow;
   if (!row || box.hidden) { hideCardTip(); return; }
   const right = box.offsetLeft + box.offsetWidth + 6, room = cw - right - m, roomL = box.offsetLeft - 6 - m;
   const top = row.getBoundingClientRect().top - box.getBoundingClientRect().top + box.offsetTop;
   const last = row.classList.contains('pubdebt') && debtOpen ? row.nextElementSibling : row, foot = last.getBoundingClientRect().bottom - row.getBoundingClientRect().top;
-  if (room >= 170 || roomL >= 170) {           // beside the card, on the side with room (the right first)
+  if (row.classList.contains('capwhy')) {
+    const w = Math.min(290, cw - 2 * m), q = row.getBoundingClientRect(), x = q.left - box.getBoundingClientRect().left + box.offsetLeft;
+    tip.style.width = w + 'px';
+    tip.style.left = Math.max(m, Math.min(box.offsetLeft + box.offsetWidth - w - 10, x - 12)) + 'px';
+    const h = tip.offsetHeight, over = top - h - 4, under = top + foot + 4;
+    tip.style.top = (over >= m ? over : under + h <= ch - m ? under : Math.max(m, ch - h - m)) + 'px';
+  } else if (room >= 170 || roomL >= 170) {    // beside the card, on the side with room (the right first)
     const w = Math.min(250, room >= 170 ? room : roomL);
     tip.style.width = w + 'px';
     tip.style.left = (room >= 170 ? right : box.offsetLeft - 6 - w) + 'px';
@@ -10278,8 +10302,10 @@ function placeCardTip() {
     tip.style.width = w + 'px';
     tip.style.left = Math.max(m, Math.min(cw - w - m, box.offsetLeft)) + 'px';
     const below = box.offsetTop + box.offsetHeight + 6, above = box.offsetTop - 6 - tip.offsetHeight;
-    tip.style.top = (below + tip.offsetHeight <= ch - m ? below : above >= m ? above
-      : Math.max(m, Math.min(ch - tip.offsetHeight - m, top + foot + 4))) + 'px';
+
+    const h = tip.offsetHeight, under = top + foot + 4, over = top - h - 4;
+    tip.style.top = (below + h <= ch - m ? below : above >= m ? above : under + h <= ch - m ? under : over >= m ? over
+      : Math.max(m, ch - h - m)) + 'px';
   }
 }
 function hideCardTip() { const t = $('cardTip'); if (t) t.hidden = true; cardTipFor = null; cardTipRow = null; }
@@ -10294,8 +10320,9 @@ function rateWhy(kind, b = 0) {
     return winHTML('lend', lo - lr < 0.0101 ? 'peerWhy' : 'peerWhyFar', { banks, rate: pct(lo) });
   }
   if (kind === 'stateWhy') return open && stateOn() && below(TC.stateRateFor(S, b), fam[b]) ? winHTML('lend', 'stateWhy', { rate: pct(fam[b]) }) : '';
-  const lo = TC.minBankStateRate(S);
-  if (!stateOn() || !below(TC.bondRate(S), lo)) return '';
+  const lo = TC.minBankStateRate(S), br = TC.bondRate(S);
+  if (!stateOn()) return '';
+  if (!below(br, lo)) return winHTML('lend', open ? 'bondWhyLeast' : 'bondWhyLeastClosed', { rate: pct(br) });
   if (!open) return winHTML('lend', 'bondWhyClosed', { rate: pct(lo) });
   const pays = !two ? 'pays at the bank' : below(lo, TC.stateRateOf(S)) ? 'would pay at the cheaper bank' : 'pays at its bank';
   return winHTML('lend', 'bondWhy', { rate: pct(lo), pays });
@@ -10791,7 +10818,7 @@ function traysUpdate(root, x, o) {
       if (inLend) {
         const to = stateOn() ? `<div class="lto"><button type="button" class="lto-b" data-to="state" aria-pressed="${m.to !== 'nb'}">${winHTML('lend', 'toState')}</button>`
           + `<button type="button" class="lto-b" data-to="nb" aria-pressed="${m.to === 'nb'}">${winHTML('lend', 'toNb')}</button></div>` : '';
-        const lendNote = winHTML('lend', !stateOn() ? 'lendNoteNoState' : m.to === 'nb' ? 'lendNoteNb' : 'lendNote', { rate: lf.rate, bondRate: lf.bondRate });
+        const lendNote = winHTML('lend', !stateOn() ? 'lendNoteNoState' : m.to === 'nb' ? 'lendNoteNb' : TC.stateUsesTown(S) ? 'lendNote' : 'lendNoteLeast', { rate: lf.rate, bondRate: lf.bondRate });
         hlend.innerHTML = kc(to + peerCoinsHTML('offer', offer, lendMax) + `<p class="peer-note">${lendNote}</p>`);
       } else {
         hlend.innerHTML = '';
@@ -11959,6 +11986,19 @@ function failEnd(kind, c) {
       <p>${cap1(cutWords(c, true, true))}; the bank entered receivership and no new bank loans are made.</p>`)});
 }
 
+function debtTooLarge() { const x = S && !S.over ? TC.stateBurden(S) : null; return !!(x && x.lost); }
+function debtEnd(o = null) {
+  if (!o) {
+    const x = TC.stateBurden(S);
+    o = S.over = { kind: 'debt', day: S.round, debt: x.debt, most: x.most, low: x.low };   // a game saved now shows this again (resumeRun)
+    saveRun();
+  }
+  const low = num(o.low * 100), word = key => winHTML('fail', key, { low });
+  hidePop();
+  showTownSeal({ day: o.day, portrait: playerPortrait(), reason: word('debtOverText'),
+    figures: [[word('debtOwed'), f1(o.debt), word('coinUnit')], [word('debtMost'), num(Math.round(o.most)), word('coinUnit')]] });
+}
+
 function failSwitch() {
   ensureCast();
   const e = bankEnd, theirs = S.cast[e.fam], k = e.fam;
@@ -12105,6 +12145,12 @@ function popHall() {
   const b = $('hallFoundBtn');
   if (b) b.addEventListener('click', () => { hidePop(); openStateVoteModal('found'); });
 }
+
+function debtSteadyHTML() {
+  const streak = stateDebtStreak(), gf = goalFigures(), v = { days: streak, need: GOAL.stateDebtDays };
+  return `<div class="row"><span>${winHTML('state', 'debtSteady')}</span><b>${winHTML('state', 'debtSteadyValue', v)}</b></div>`
+    + (!S.goal && gf && gf.avg > GOAL.avg + 1e-9 && streak < GOAL.stateDebtDays ? `<p class="note"><span class="bad">${winHTML('state', 'debtSteadyNeed', v)}</span></p>` : '');
+}
 function stateAccountsHTML(o, ap) {
   const G = S.state, tau = taxNext != null ? taxNext : TC.stateTaxRate(S);
   const gd = G.debt || 0;
@@ -12118,16 +12164,13 @@ function stateAccountsHTML(o, ap) {
     ? `<div style="margin:5px 0"><button type="button" class="linkbtn" id="stateSwitchBankBtn">${stAtRival
       ? winHTML('bankCard', 'rivalMoveStateBack', { banker: BANKER.name, rate: num(rAG * 100) })
       : winHTML('bankCard', 'rivalMoveStateTo', { rival: S.bank.rival.name, rate: num(rBG * 100) })}</button></div>` : '';
-  const streak = stateDebtStreak(), gf = goalFigures(), needSteady = !S.goal && gf && gf.avg > GOAL.avg + 1e-9 && streak < GOAL.stateDebtDays;
-  const steadyRow = row(winHTML('state', 'debtSteady'), winHTML('state', 'debtSteadyValue', { days: streak, need: GOAL.stateDebtDays }))
-    + (needSteady ? `<p class="note"><span class="bad">${winHTML('state', 'debtSteadyNeed', { days: streak, need: GOAL.stateDebtDays })}</span></p>` : '');
   return `<div class="nm">${winHTML('state', 'yoursTitle')}</div>`
     + row(winHTML('state', 'taxRate'), `${num(tau * 100)}%`)
     + row(winHTML('state', 'taxYesterday'), `${f1(G.lastTax || 0)}¤`)
     + publicDebtHTML(o.closed, switchBankBtn)
     + (o.closed ? `<p class="note">${winHTML('state', 'closedNote', { offer: f1(o.town || 0) })}</p>` : '')
     + `<div class="bank-rule"></div>`
-    + steadyRow
+    + debtSteadyHTML()
     + (ap ? row(winHTML('state', 'approval'), winHTML('state', 'approvalValue', { support: ap.support, total: ap.total })) : '')
     + graceRow;
 }
@@ -12157,7 +12200,9 @@ function stateStimTray(o, stimMax) {
     coins += `<button type="button" class="pc" data-stim="${n}" role="radio"${off ? ' disabled' : ''} aria-label="${n} coins stimulus check to each family (${n * K} total)">`
       + `<img class="coin" src="${COIN_IMG}" width="32" height="34" alt="" draggable="false"></button>`;
   }
-  const head = `<b>${winHTML('state', 'stimTrayHead', { count: K })}</b> · ${winHTML('state', 'stimTrayHint', { floor: num(subsist()) })}`;
+
+  cardTips.stimWhy = () => winHTML('state', 'stimWhy', { floor: num(subsist()), upTo: TC.spendCap() < Infinity ? winRaw('state', 'stimWhyUpTo', { most: num(TC.spendCap()) }) : '' });
+  const head = `<b>${winHTML('state', 'stimTrayHead', { count: K })}</b> · <span class="capwhy" role="button" tabindex="0" data-ctip="stimWhy">${winHTML('state', 'stimTrayHint')}</span>`;
   return `<div class="tray stim"><div class="cap">${kc(head)}</div><div class="stim-coins" role="radiogroup" aria-label="Equal stimulus check per family">${coins}</div></div>`;
 }
 
@@ -12336,15 +12381,17 @@ function popStateInfo() {
   const closedB = bankOn() && !S.bank.open;
   const btnText = voted ? winHTML('state', 'votedToday') : winHTML('state', 'challengeBtn');
   showPop(`<div class="nm">${winHTML('state', 'otherTitle', { name: STATE_LEADER.full })}</div>
+    <div class="hallcols"><div>
     <div class="row"><span>${winHTML('state', 'taxRate')}</span><b>${num(TC.stateTaxRate(S) * 100)}%</b></div>
     <div class="row"><span>${winHTML('state', 'taxYesterday')}</span><b>${f1(G.lastTax || 0)}¤</b></div>
     <div class="row"><span>${winHTML('state', 'spentYesterday')}</span><b>${num(G.lastSpend || 0)}¤</b></div>
     ${(G.lastStim || 0) > 0.05 ? `<div class="row"><span>${winHTML('state', 'stimYesterday')}</span><b>${winHTML('state', 'stimEachTotal', { each: num(G.lastStim), total: num(G.lastStimTotal || 0) })}</b></div>` : ''}
     ${publicDebtHTML(closedB)}
+    ${debtSteadyHTML()}</div><div>
     ${ap ? `<div class="row"><span>${winHTML('state', 'approval')}</span><b>${winHTML('state', 'approvalValue', { support: ap.support, total: ap.total })}</b></div>` : ''}
     <p class="note">${winHTML('state', 'otherNote', { name: STATE_LEADER.name, target: num(TC.targetWellbeing(S)) })}</p>
-    <div style="margin-top:8px"><button type="button" class="bigbtn" id="hallChallengeBtn" style="width:100%;padding:7px 12px;font-size:.9rem"${turn ? ' disabled' : ''}>${btnText}</button></div>`,
-    HALL_ANCHOR(), 'stateinfo', ['left', 'below', 'right']);
+    <div style="margin-top:8px"><button type="button" class="bigbtn" id="hallChallengeBtn" style="width:100%;padding:7px 12px;font-size:.9rem"${turn ? ' disabled' : ''}>${btnText}</button></div></div></div>`,
+    HALL_ANCHOR(), 'stateinfo', ['left', 'below', 'right'], 'hallinfo');
   const b = $('hallChallengeBtn');
   if (b) b.addEventListener('click', () => { hidePop(); openStateVoteModal('challenge'); });
 }
@@ -13329,6 +13376,9 @@ const SET_ROWS = {
 
     { k: 'stateRate', label: 'The computer bank lends to the Town Hall at', unit: '% a day', min: 0, max: 50, step: 1, int: true },
 
+    { k: 'stateHold', label: 'A computer governor borrows less once interest passes', unit: '% of what a banker can spend a day', min: 0, max: 1000, step: 5, int: true },
+    { k: 'stateStop', label: 'and only taxes from', unit: '%', min: 0, max: 1000, step: 5, int: true },
+
     { k: 'lendRate', label: 'Families lend to each other at', unit: '% a day', min: 0, max: 50, step: 1, int: true },
 
     { k: 'backAvg', label: 'A family that left comes back above', unit: 'goods/day on average', min: 0, max: 40, step: 0.5 },
@@ -13409,12 +13459,14 @@ const SET_ORIGINAL = Object.freeze({
   spiritYou: 90,
   spiritSupport: 70,
   stateRate: 5,
+  stateHold: 50,
+  stateStop: 100,
   lendRate: 9,
   backAvg: 11,
   backMin: 9,
 });
 // the settings that are the page's own, which the engine's configure does not take
-const SET_PAGE = ['cragAt', 'cragFull', 'riverLow', 'flexLimit', 'fail', 'opulent', 'keep', 'ratioTarget', 'bandLow', 'bandHigh', 'margin', 'scoreDebt', 'dayZoom', 'runSpeed', 'need', 'startEquity', 'rivalMatch', 'rivalEquity', 'rivalLeast', 'rivalThreshold', 'rivalFloor', 'rivalEnter', 'copyRaise', 'satisficeCap', 'stateGrace', 'stateSlump', 'stateSlumpDays', 'stateStag', 'stateBankLoss', 'spiritRiver', 'spiritYou', 'spiritSupport', 'stateRate', 'lendRate', 'backAvg', 'backMin'];
+const SET_PAGE = ['cragAt', 'cragFull', 'riverLow', 'flexLimit', 'fail', 'opulent', 'keep', 'ratioTarget', 'bandLow', 'bandHigh', 'margin', 'scoreDebt', 'dayZoom', 'runSpeed', 'need', 'startEquity', 'rivalMatch', 'rivalEquity', 'rivalLeast', 'rivalThreshold', 'rivalFloor', 'rivalEnter', 'copyRaise', 'satisficeCap', 'stateGrace', 'stateSlump', 'stateSlumpDays', 'stateStag', 'stateBankLoss', 'spiritRiver', 'spiritYou', 'spiritSupport', 'stateRate', 'stateHold', 'stateStop', 'lendRate', 'backAvg', 'backMin'];
 //[full]
 
 const SET_SPEND_KEY = 'thrift-settings-spend', SET_SPEND_NOW = '2026-11-07';
@@ -13931,6 +13983,7 @@ function resumeRun(d) {
   morningNews(S.history[S.history.length - 1], true);
   updateHUD();
   if (bankOn() && S.bank.failed) bankFailed();
+  else if (S.over && S.over.kind === 'debt') debtEnd(S.over);
   else if (S.over) failEnd(S.over.kind, { first: [], firstShare: 0, restShare: S.over.cut, ...S.over });
   else if (youState()) checkStateOust();
 }
@@ -14041,7 +14094,8 @@ function newGame() {
     need: setNow.need, flex: !!(setNow.fail && setNow.flexLimit), canFail: !!setNow.fail,
     stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 5) / 100,
     ...(setNow.fail ? { startEquity: setNow.startEquity, rivalMatch: !!setNow.rivalMatch, rivalEquity: setNow.rivalEquity, rivalLeast: setNow.rivalLeast, rivalThreshold: setNow.rivalThreshold, rivalFloor: setNow.rivalFloor, rivalEnter: setNow.rivalEnter } : {}) } : null;
-  S = TC.newGame({ bots: BOTRULE, limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 } });
+  S = TC.newGame({ bots: BOTRULE, limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
+    gov: { hold: (Number.isFinite(+setNow.stateHold) ? +setNow.stateHold : 50) / 100, stop: (Number.isFinite(+setNow.stateStop) ? +setNow.stateStop : 100) / 100 } });
   S.startRole = startRole;
   S.cast = [0, 1, 2, 3, 4, N]; S.jr = Array(N).fill(false); S.gen = Array(N + 1).fill(0);
   if (startRole === N) {

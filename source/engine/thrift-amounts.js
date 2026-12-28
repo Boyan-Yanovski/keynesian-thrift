@@ -95,7 +95,7 @@
     return rivalOpen(game) ? Math.min(stateRateFor(game, 0), stateRateFor(game, 1)) : stateRateFor(game, 0);
   }
 
-  const bondRate = game => Math.max(0, Math.round((minBankStateRate(game) - 0.01) * 10000) / 10000);
+  const bondRate = game => Math.max(RIVAL.floor, Math.round((minBankStateRate(game) - 0.01) * 10000) / 10000);
   const rateOf = (game, i) => {
     if (runoffOn(game)) return runoffRate(game);
     return i != null && bankOf(game, i) === 1 ? game.bank.rival.rate : RULES.rate;
@@ -166,6 +166,9 @@
 
 
   const LEND = { rate: 0.09 };
+
+  const GOV = { hold: 0.5, stop: 1 };
+  const newGov = (o = {}) => ({ hold: Number.isFinite(o.hold) ? Math.max(0, o.hold) : GOV.hold, stop: Number.isFinite(o.stop) ? Math.max(0, o.stop) : GOV.stop });
   function newLend(o = {}) {
     return { rate: Number.isFinite(+o.rate) && o.rate !== null ? Math.max(0, +o.rate) : LEND.rate, owed: Array.from({ length: N }, () => Array(N).fill(0)),
       offer: Array(N).fill(0), ask: Array(N).fill(0), mine: { offer: 0, ask: 0, to: 'state' }, fcPrev: Array(N).fill(null), spentPrev: null };
@@ -184,7 +187,19 @@
   const bondsOf = game => stateOn(game) && Array.isArray(game.state.bonds) ? game.state.bonds : Array(N).fill(0);
   const bondTotal = game => bondsOf(game).reduce((a, b) => a + b, 0);
   const bondDue = game => bondRate(game) * bondTotal(game);                      // the Town Hall's interest to its bondholders
-  const stateDue = game => stateInterest(game) + bondDue(game);                  // all the interest the Town Hall owes a day
+  const stateDue = game => stateInterest(game) + bondDue(game);
+  const TAX_MAX = 0.5;
+  function stateCanPay(game) {
+    const K = hereCount(game), make = game.cap || RULES.make, least = nearStep(TRUST.floor), most = Math.min(spendCap(), make);
+    const bankers = !bankOn(game) ? 0 : !game.bank.open ? 0 : rivalOpen(game) ? 2 : 1;
+    return Math.max(0, TAX_MAX * Math.min(K * make, (K + bankers) * most + least) - least);
+  }
+  function stateBurden(game) {
+    if (!stateOn(game)) return null;
+    const debt = Math.max(0, game.state.debt || 0), bonds = bondTotal(game), can = stateCanPay(game), due = stateDue(game);
+    const low = Math.min(RIVAL.floor, stateRateOf(game)), dueLow = low * debt + RIVAL.floor * bonds, open = !bankOn(game) || game.bank.open;
+    return { debt: debt + bonds, due, can, dueLow, low: RIVAL.floor, most: can / RIVAL.floor, heavy: open && due > can + EPS, lost: open && dueLow > can + EPS };
+  }
   const owesNb = (game, j) => game.lend ? game.lend.owed.reduce((a, row) => a + row[j], 0) : 0;   // what family j owes neighbours
   const lentNb = (game, i) => game.lend ? game.lend.owed[i].reduce((a, x) => a + x, 0) : 0;      // what neighbours owe family i
   // the coins family i can spare: what it holds beyond tomorrow's spending, never keeping less than the subsistence level
@@ -891,7 +906,8 @@
       usual: Array.from({ length: N }, () => usualStart()), cutFrom: Array(N).fill(null), upFrom: Array(N).fill(null),
       seat0: 'you',
       ...(opts.bank ? { bank: newBank(opts.bank) } : {}),
-      lend: newLend(opts.lend || {})
+      lend: newLend(opts.lend || {}),
+      gov: newGov(opts.gov)
     };
   }
 
@@ -2198,6 +2214,7 @@
     game.state.choice = null;
     game.state.stimChoice = 0;
     game.state.bondLost = Array(N).fill(0);
+    game.state.lift = null;
     if (human) {
       if (bankOn(game)) { game.bank.human = false; game.bank.choice = null; clampAiBank1Rate(game); updateBankerStance(game, 0); }
       initSeat0Bot(game, s0);
@@ -2267,11 +2284,7 @@
     updateBankerStance(game, 0);
     return { seat, contrib, folded, bond, equity: equity(game, 0), wasClosed };
   }
-  // Counter-cyclical Keynesian AI statesman:
-  // - Uses planned/handed-over household spending (never confuses stall sell-outs/overheating with a slump!);
-  // - In a slump or stagnation below target (12), sets sales tax to 0% and borrows to stimulate stalls safely below capacity;
-  // - Once households plan/spend near target wellbeing (or if banker interest is crowding capacity), tapers public spending
-  //   inside capacity headroom and sets sales tax to balance (or gently pay down) state debt so stalls never sell out.
+
   function aiStateStep(game) {
     const active = [], bots = [];
     for (let i = 0; i < N; i++) {
@@ -2283,6 +2296,7 @@
     const meas = bots.length ? bots : active;
     const cap = game.cap || RULES.make;
     const goal = targetWellbeing(game);
+    const G = game.state;
     const B_exp = bankerExpect(game);
     const govInt = stateDue(game);
     const last = game.history.length ? game.history[game.history.length - 1] : null;
@@ -2292,7 +2306,10 @@
     const soldOut = !!(last && last.stalls.some(st => st.share < 1 - EPS));
     const headroom = K * (cap - goal) - B_exp;
     const avgPrivInt = meas.reduce((a, i) => a + interestOf(game, game.debt[i], i), 0) / meas.length;
-    const sCap = spendCap();
+    const sCap = spendCap(), least = stateLeast(game);
+    const care = game.gov || GOV, load = govInt / Math.max(1, Math.min(sCap, cap));
+    const room = load <= care.hold + EPS ? 1 : load >= care.stop - EPS ? 0 : (care.stop - load) / (care.stop - care.hold);
+    const low = (Math.min(TRUST.floor, goal - 2) + goal) / 2, keep = low + (goal - 1 - low) * room, top = low + 1 + (goal - 0.35 - low - 1) * room;
     if (soldOut || headroom < 1) {
       // Overheating / banker interest squeezing capacity: cut G to 0 (clamped to least) and tax enough to retire govDebt without crashing below goal
       const grossPer = Math.min(cap, Math.max(allPaidAvg, goal) + B_exp / K);
@@ -2300,14 +2317,19 @@
       const tauNeed = (govInt + Math.max(3, 2 - headroom)) / Math.max(1, K * grossPer);
       const tau = Math.round(Math.min(0.45, Math.max(tauSafe, Math.min(tauNeed, tauSafe + 0.08))) * 100) / 100;
       setStateTax(game, tau);
+      G.lift = false;
       return { spend: 0, stim: 0 };
     }
-    if (avgPaid < goal - 0.35) {
-      setStateTax(game, 0);
+    if (G.lift == null) G.lift = avgPaid < top - EPS;                    // on taking office: anything under the lift's end
+    else if (G.lift ? avgPaid >= top - EPS : avgPaid < keep - EPS) G.lift = !G.lift;
+    const grossFor = g => allPaidAvg + (B_exp + g) / K;
+    const balTau = (least + govInt) / Math.max(1, K * grossFor(least));   // the tax that leaves the debt where it is
+    if (G.lift) {
+      setStateTax(game, Math.round(Math.min(0.45, balTau * (1 - room)) * 100) / 100);
       const maxSafe = Math.max(0, Math.floor(K * (cap - 0.6 - allPaidAvg) - B_exp));
       const wantPerStall = Math.max(0, (goal + 1.5 + avgPrivInt) - (allPaidAvg + B_exp / K));
-      const spend = nearStep(Math.min(sCap, maxSafe, Math.max(3, Math.min(12, K * wantPerStall))));
-      const paidEff = Math.min(stateMay(game), sCap, Math.max(stateLeast(game), spend));
+      const spend = nearStep(Math.min(sCap, maxSafe, Math.max(3, Math.min(12, K * wantPerStall))) * Math.max(0.34, room));
+      const paidEff = Math.min(stateMay(game), sCap, Math.max(least, spend));
       const stimRoom = stateStimMax(game, paidEff);
       const fl = nearStep(TRUST.floor);
       const atFloor = active.filter(i => (game.plan[i] || 0) <= fl + EPS).length;
@@ -2317,17 +2339,12 @@
         if (atFloor > 0) stim = Math.min(stimRoom, Math.max(2, Math.min(6, Math.ceil(goal - avgPaid))));
         else if (avgPaid < goal - 1.0 && avgDebt > 6) stim = Math.min(stimRoom, Math.max(1, Math.min(4, Math.floor(avgDebt / 5))));
       }
-      return { spend, stim };
+      return { spend, stim: Math.floor(stim * room + EPS) };
     }
-    // At full wellbeing: pick a sustainable G that balances the budget while keeping net household disposable income >= goal
-    let wantG = Math.max(0, Math.min(sCap, 4, Math.floor(headroom - 2)));
-    const grossFor = g => allPaidAvg + (B_exp + g) / K;
-    const safeTauFor = g => Math.max(0, 1 - (goal + avgPrivInt + 0.02) / Math.max(1, grossFor(g)));
-    const balTauFor = g => Math.max(0, (g + govInt) / Math.max(1, K * grossFor(g)));
-    while (wantG > 0 && balTauFor(wantG) > safeTauFor(wantG) + 0.015) wantG--;
-    const tau = Math.round(Math.min(0.45, Math.min(safeTauFor(wantG) + 0.005, balTauFor(wantG))) * 100) / 100;
-    setStateTax(game, tau);
-    return { spend: wantG, stim: 0 };
+    // holding: the least spending and the balancing tax, rounded up, as long as that leaves the town above what it defends
+    const safe = Math.max(0, 1 - keep / Math.max(1, grossFor(least)));
+    setStateTax(game, Math.ceil(Math.min(0.45, balTau, safe) * 100 - 1e-6) / 100);
+    return { spend: least, stim: 0 };
   }
   // Helper: rolling wellbeing series for a family seat (`kind === 'fam'`) or banker (`kind === 'bank1' | 'bank2'`)
   function wellbeingSeries(game, kind, seat) {
@@ -2511,7 +2528,8 @@
 
     rivalOpen, rivalThresholdOf, bankOf, stateBankOf, stateRateFor, stateRateOf, minBankStateRate, rateOf, bankBooks, switchBank, switchStateBank, bankRatioSpec, canRivalAbsorb, rivalAbsorb, rivalAbsorbPreview,
 
-    stateOn, stateTaxRate, stateInterest, tillOf, stateMay, stateGoodsMax, stateLeast, stateStimMax, spendCap, STIM_MAX, liftTill, LEND, newLend, ensureLend, lendMorning, lendEvening, lendRate, bondRate, bondTotal, bondDue, stateDue, owesNb, lentNb, spareOf, townOffer, roomOf, refiRoomOf, stateRoom, stateTown, targetWellbeing, foundState, setStateLeader, setStateTax, reinstateBank, richestSaver, foundVote, approvalVote };
+    stateOn, stateTaxRate, stateInterest, tillOf, stateMay, stateGoodsMax, stateLeast, stateStimMax, spendCap, STIM_MAX, liftTill, LEND, newLend, ensureLend, lendMorning, lendEvening, lendRate, bondRate, bondTotal, bondDue, stateDue, stateUsesTown, stateCanPay, stateBurden,
+    GOV, owesNb, lentNb, spareOf, townOffer, roomOf, refiRoomOf, stateRoom, stateTown, targetWellbeing, foundState, setStateLeader, setStateTax, reinstateBank, richestSaver, foundVote, approvalVote };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.ThriftAmounts = api;
 })(typeof window !== 'undefined' ? window : globalThis);

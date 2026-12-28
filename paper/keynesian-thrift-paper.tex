@@ -306,7 +306,7 @@ Each market day $t = 1, 2, \dots$, every active family $i \in \{1,\dots,K\}$ (wi
 $K=5$ initially) chooses a whole-coin spending amount $s_{i,t} \in \{4, 5, \dots, 12\}$:
 at least the \emph{subsistence floor} $f = 4$ goods per day, and at most the
 \emph{satisficing wellbeing ceiling} $\bar s = 12$ goods per day (beyond which
-additional consumption adds no further wellbeing). The player's goal in the game is to attain lasting prosperity and is operationalized as a trailing $25$-day average wellbeing strictly greater than $11$ goods per day; when playing as governor at the Town Hall, total gross public debt must additionally not have increased on any of the last $5$ turns.
+additional consumption adds no further wellbeing). The player's goal in the game is to attain lasting prosperity and is operationalized as a trailing $25$-day average wellbeing strictly greater than $11$ goods per day; once there is a Town Hall, total gross public debt must additionally not have increased on any of the last $5$ turns, whoever governs.
 
 Crucially, \emph{nobody buys from their own stall}. Each family splits its daily
 spending $s_{i,t}$ equally across the other $K-1$ active stalls, handing over
@@ -1211,7 +1211,9 @@ receivership (or if bonds are strictly cheaper than the bank's sovereign
 rate), the Town Hall borrows via voluntary Town Hall bonds bought by debt-free
 savers. Bonds pay one percentage point less than the lowest sovereign rate, so
 $4\%$/day by default; while the bank is closed, the last sovereign rate before the
-closure counts.
+closure counts. They never pay less than $1\%$ a day: below that, families prefer to
+hold on to their coins (Keynes's liquidity preference). So once the bank itself asks no
+more than $1\%$, no new bonds are sold, and the Town Hall borrows from the bank.
 \item \textbf{Equal stimulus checks ($0\text{--}12\coin$ per family).} Paid
 equally to all active families, with sharply differentiated transmission: families
 trapped at or below subsistence ($s \le 4$) spend the check immediately at the
@@ -1234,10 +1236,11 @@ $11$ \emph{or} rising by more than $0.08$ over the preceding $3$-day window, unl
 they lost $1\coin$ or more to a Town Hall bond write-off. A strict majority against
 ousts the leader (or elects a challenger).
 
-When playing as governor, winning requires not only averaging strictly above $11$
-goods per day over the last $25$ days, but also keeping total gross public debt
-(bank loans plus Town Hall bonds, with cash surpluses counted as zero debt) from
-increasing on each of the last $5$ turns. This prevents endless $0\%$-tax borrowing
+Once there is a Town Hall, winning requires not only averaging strictly above $11$
+goods per day over the last $25$ days, but also that total gross public debt
+(bank loans plus Town Hall bonds, with cash surpluses counted as zero debt) has not
+increased on any of the last $5$ turns. This holds whoever governs, so a player who
+leaves an exploding debt behind cannot win on it after losing office. It prevents endless $0\%$-tax borrowing
 and enforces both halves of counter-cyclical Keynesian policy: borrowing to lift the
 valley out of a slump, then raising sales taxes once prosperity arrives so debt
 stabilizes. Because the single-banker primary surplus that keeps all five debt-free
@@ -1247,12 +1250,40 @@ $240\coin$, allowing a governor who rescues a $s = 4$ slump to stabilize and pay
 down public debt cleanly (for instance, raising sales tax to $26\%$ once families
 reach $12$ shrinks debt from a peak of $132.3\coin$ to $123.4\coin$ and wins on Day~25).
 
+Public debt also has a point of no return. The most the Town Hall could ever pay in
+interest is the highest tax ($50\%$) on the best market the town can have, less the
+$4\coin$ it must spend itself. With five families and one banker,
+\begin{equation}
+  I_{\max} \;=\; 0.5\,(5 \cdot 12 + 12 + 4) - 4 \;=\; 34\coin\text{ a day}.
+  \label{eq:imax}
+\end{equation}
+Once the interest due exceeds $I_{\max}$ (from a debt of $680\coin$ at $5\%$, or $850\coin$
+if all of it is held as $4\%$ bonds), the Town Hall's card shows a warning: only a lower
+rate can still save it. Once even $1\%$ a day would exceed $I_{\max}$, which is at a debt of
+$3{,}400\coin$, no policy can contain the debt any more and the game is over, whoever
+governs.
+
 When controlled by the AI, the statesman acts as a textbook counter-cyclical
 Keynesian controller: setting $\tau = 0\%$ and borrowing to ramp public spending
 $G$ upward (plus targeted stimulus when families are pinned at $4\coin$) while
 average household spending remains below $11.65$, lifting all five families from
-$s = 4$ to $12$ by Day~6 and then introducing sales taxes to cool debt once
-prosperity arrives. Figure~\ref{fig:fiscal} illustrates both the transmission
+$s = 4$ to $12$ by Day~6. It then spends the least it may and sets the tax that pays for
+its spending and all the interest, so that debt stops rising (at $150\coin$ here), while the
+town settles a little below $12$.
+
+How far it goes depends on the interest load $\ell$: all the interest due (to the bank and
+to bondholders) as a share of the $12\coin$ a banker can spend in a day. Interest up to that
+amount can return to the stalls; anything beyond it is put aside, and the debt grows by as
+much for good. The statesman's room to borrow is
+\begin{equation}
+  \rho \;=\; \min\!\left(1,\; \max\!\left(0,\; \frac{\texttt{stateStop} - \ell}{\texttt{stateStop} - \texttt{stateHold}}\right)\right),
+  \label{eq:room}
+\end{equation}
+where $\texttt{stateHold} = 50\%$ and $\texttt{stateStop} = 100\%$ by default.
+With full room ($\rho = 1$) it defends an average of $11$ by borrowing and ends a lift at
+$11.65$; without any ($\rho = 0$) it defends only $8$ and ends a lift at $9$, with straight
+lines in between. As $\rho$ falls, its spending and checks shrink, and it collects more of
+the tax that balances the budget even during a lift. Figure~\ref{fig:fiscal} illustrates both the transmission
 channels and the AI's fiscal expansion from the $s = 4$ slump to universal
 prosperity ($12$ goods/day).
 
@@ -1300,10 +1331,10 @@ prosperity ($12$ goods/day).
     \draw[Amber!85!black,line width=1.8pt,dashed]
       (0.45,3.3) -- (1.8,3.3) -- (2.25,2.75) -- (2.7,1.1) -- (5.85,1.1);
 
-    % Household avg spending: d=0 (slump):4, 1:8.8, 2:9.2, 3:9.8, 4:10.6, 5:11.8, 6..13:12
+    % Household avg spending: d=0 (slump):4, 1:8.8, 2:9.2, 3:9.8, 4:10.6, 5:11.8, 6:12, 7:11.8, 8,9:11.6, 10:11.4, 11:11.6, 12,13:11.2
     \draw[Forest,line width=2pt]
-      (0,1.1) -- (0.45,2.42) -- (0.9,2.53) -- (1.35,2.695) -- (1.8,2.915) -- (2.25,3.245) -- (2.7,3.3) -- (5.85,3.3);
-    \foreach \x/\y in {0/1.1,0.45/2.42,0.9/2.53,1.35/2.695,1.8/2.915,2.25/3.245,2.7/3.3,3.6/3.3,4.5/3.3,5.4/3.3,5.85/3.3}{
+      (0,1.1) -- (0.45,2.42) -- (0.9,2.53) -- (1.35,2.695) -- (1.8,2.915) -- (2.25,3.245) -- (2.7,3.3) -- (3.15,3.245) -- (3.6,3.19) -- (4.05,3.19) -- (4.5,3.135) -- (4.95,3.19) -- (5.4,3.08) -- (5.85,3.08);
+    \foreach \x/\y in {0/1.1,0.45/2.42,0.9/2.53,1.35/2.695,1.8/2.915,2.25/3.245,2.7/3.3,3.15/3.245,3.6/3.19,4.05/3.19,4.5/3.135,4.95/3.19,5.4/3.08,5.85/3.08}{
       \fill[Forest] (\x,\y) circle (0.075);
     }
 
@@ -1316,7 +1347,7 @@ prosperity ($12$ goods/day).
 directly into every stall, while stimulus checks split between immediate spending
 at subsistence and debt paydown above it. (b) Exact live-engine trajectory (seed
 \texttt{424242}) showing AI fiscal expansion lifting a $s=4$ slump (Day~0) to universal
-prosperity ($12$ goods/day) in six days.}
+prosperity ($12$ goods/day) in six days, after which the AI balances the budget.}
 \label{fig:fiscal}
 \end{figure}
 
@@ -1455,7 +1486,7 @@ Group & Parameter & Default & Meaning \\
  & \texttt{rate} ($r_0$) & $10\%$/day & Bank~1 opening daily interest rate \\
  & \texttt{usual} ($s_0$) & $8\coin$/day & Opening uniform spending ($Y_0 = 10\coin$) \\
  & \texttt{floor} / \texttt{satisficeCap} & $4\coin$ / $12\coin$ & Subsistence floor / wellbeing ceiling \\
- & \texttt{make} ($M$) / \texttt{GOAL} & $17$ / $>11$ (25d) & Daily stall capacity / win goal (gov.: $+5$d steady debt) \\
+ & \texttt{make} ($M$) / \texttt{GOAL} & $17$ / $>11$ (25d) & Daily stall capacity / win goal (Town Hall: $+5$d steady debt) \\
 \midrule
 \multirow{6}{*}{Automata (\texttt{trust})}
  & \texttt{learn} ($\lambda_i$) & $[0.65, 0.60, 0.25, 0.15, 0.30]$ & Learning speeds (Aggie, Barnaby, Cosima, Dottie, Gideon) \\
@@ -1479,8 +1510,9 @@ Group & Parameter & Default & Meaning \\
  & \texttt{truce} / \texttt{floor} / \texttt{step}, \texttt{stepDown} & $12\%$ / $1\%$ / $2$, $8\text{ pp}$ & Duopoly truce cap / war floor / max rate moves \\
  & \texttt{switchGap} / \texttt{fastGap} / \texttt{Cool} & $0.8$ / $6\text{ pp}$ / $2$d & Perceived switching gap / 2-switch gap / cooldown \\
 \midrule
-\multirow{5}{*}{Town Hall}
+\multirow{6}{*}{Town Hall}
  & \texttt{stateRate} & $5\%$/day & Computer bank's sovereign rate (1 bank open) \\
+ & \texttt{stateHold} / \texttt{stateStop} & $50\%$ / $100\%$ & Interest load at which the AI statesman borrows less / no more \\
  & \texttt{stateSlump} / \texttt{stateSlumpDays} & $6$ / $2$ days & Slump wellbeing trigger and base streak \\
  & \texttt{stateStag} / \texttt{stateBankLoss} & $10$ days / $40\%$ & Stagnation trigger / banker write-off trigger \\
  & \texttt{STATE\_TEMP} & $[-.4, .6, .3, -.2, 0, .8, .8]$ & Voting temperaments (Aggie\ldots Gideon, Mort., Clara) \\
@@ -1527,8 +1559,8 @@ probabilistically round tomorrow's spending wish \eqref{eq:wish}.
 \item \textbf{Return check, democratic votes, and win condition.} Departed families
 return if average wellbeing $> 11$ and minimum $\ge 9$. If Town Hall is active past
 its $5$-day grace period, the daily approval vote runs. Finally, the game checks
-whether the player's $25$-day trailing average wellbeing exceeds $11$ (and, if
-governing the Town Hall, that gross public debt did not increase on any of the last $5$
+whether the player's $25$-day trailing average wellbeing exceeds $11$ (and, once
+there is a Town Hall, that gross public debt did not increase on any of the last $5$
 turns).
 \end{enumerate}
 
