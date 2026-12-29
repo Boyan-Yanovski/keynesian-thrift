@@ -3338,19 +3338,22 @@ planWithCut(game, i, C, expect, news, plan, events);
 return { plan, events };
 },
 trust(game, res) {
-const C = TRUST, plan = game.plan.slice(), events = [];
+const C = TRUST, plan = game.plan.slice(), events = [], more = !!game.copyMore;
 const banker = bankerExpect(game);
 const quiet = j => bankOn(game) && game.bank.quiet[j] > 0;
 ensureUsual(game);
 const U = game.usual, r = 1 / Math.max(1, C.window);
 noteCuts(game, res.seats);
 const cutOf = j => Math.round(res.seats[j].paid - U[j].paid);
-const fullOf = j => game.cutFrom[j] != null ? Math.min(cutOf(j), Math.round(res.seats[j].paid - game.cutFrom[j])) : cutOf(j);
+const thrift = j => thriftOf(res.seats[j], U[j]);
+const cutSeen = j => !more ? cutOf(j) : thrift(j) > EPS ? -Math.max(1, floorStep(thrift(j))) : 0;
+const fullOf = j => more ? cutSeen(j) : game.cutFrom[j] != null ? Math.min(cutOf(j), Math.round(res.seats[j].paid - game.cutFrom[j])) : cutOf(j);
 const paidDownAll = s => s.income - s.paid - s.interest;
 const seen = res.seats.map((s, j) => {
 if (gone(game, j)) return null;
-const c = cutOf(j);
+const c = cutSeen(j);
 if (c >= 0) return null;
+if (more) return Math.min(1, thrift(j));
 const rose = s.repaid - U[j].repaid, gain = Math.max(0, s.income - U[j].income);
 return (rose - gain) / -c;
 });
@@ -3365,6 +3368,7 @@ return 1 - (fell - loss) / c;
 });
 const owed = j => game.debt[j] + res.seats[j].repaid > EPS;
 const paidOk = j => U[j].repaid + r * (res.seats[j].repaid - U[j].repaid) >= C.gap * r - EPS;
+const paidDay = j => (U[j].thrift || 0) + r * (thrift(j) - (U[j].thrift || 0));
 const k = hereCount(game);
 const taxNow = stateTaxRate(game), govExp = stateExpect(game);
 for (let i = firstBot(game); i < N; i++) {
@@ -3374,7 +3378,9 @@ if (m.up == null) m.up = 0;
 for (let j = 0; j < N; j++) if (j !== i && !gone(game, j)) m.fc[j] += learn * (res.seats[j].spend - m.fc[j]);
 const grossExpect = (k > 1 ? m.fc.reduce((a, f, j) => j === i || gone(game, j) ? a : a + f, 0) / (k - 1) : 0) + (banker + govExp) / k;
 const expect = grossExpect * (1 - taxNow);
-const counts = j => j !== i && seen[j] != null && owed(j) && paidOk(j) && !quiet(j);
+const counts = j => j !== i && seen[j] != null && owed(j)
+&& (more ? paidDay(j) - paidDay(i) >= C.gap * r - EPS
+: paidOk(j) && !quiet(j));
 const countsUp = j => j !== i && back[j] != null && !quiet(j);
 let sum = 0, n = 0, sumU = 0, nU = 0;
 for (let j = 0; j < N; j++) { if (counts(j)) { sum += seen[j]; n += 1; } if (countsUp(j)) { sumU += back[j]; nU += 1; } }
@@ -3398,7 +3404,7 @@ if (mayCut && (!mayUp || m.conf >= m.up)) {
 let model = -1;
 for (let j = 0; j < N; j++) {
 if (!counts(j) || fullOf(j) >= Math.min(m.cut, 0)) continue;
-if (model < 0 || seen[j] > seen[model] + EPS) model = j;
+if (model < 0 || (more ? paidDay(j) > paidDay(model) + EPS : seen[j] > seen[model] + EPS)) model = j;
 }
 if (model >= 0) {
 if (m.cut >= 0) { m.rep0 = res.seats[i].repaid; m.inc0 = res.seats[i].income; m.since = d; m.days = 0; }
@@ -3495,6 +3501,7 @@ return { plan, events };
 }
 function usualStart() { return { paid: RULES.usual, repaid: 0, income: RULES.startIncome, downAll: 0 }; }
 const inTown = s => !!s && s.state !== 'gone';
+const thriftOf = (s, u) => s.repaid - Math.max(0, s.income - u.income);
 const paidOf = s => s.paid != null ? s.paid : s.spend;
 function noteCuts(game, seats) {
 for (let j = 0; j < N; j++) {
@@ -3511,6 +3518,7 @@ const r = 1 / Math.max(1, TRUST.window);
 for (let j = 0; j < N; j++) {
 const s = seats[j], u = game.usual[j];
 if (!inTown(s)) continue;
+if (game.copyMore) u.thrift = (u.thrift || 0) + r * (thriftOf(s, u) - (u.thrift || 0));
 u.paid += r * (paidOf(s) - u.paid);
 u.repaid += r * (s.repaid - u.repaid);
 u.income += r * (s.income - u.income);
@@ -3526,6 +3534,7 @@ function newGame(opts = {}) {
 return {
 round: 0,
 bots: BOTS[opts.bots] ? opts.bots : 'income',
+...(opts.copy === 'paidMore' ? { copyMore: true } : {}),
 limit: opts.limit === 'evening' ? 'evening' : 'morning',
 cap: opts.cap === true ? RULES.make : Math.max(0, +opts.cap || 0),
 held: 0,
@@ -21642,8 +21651,8 @@ score: [
 { k: 'runSpeed', label: 'Five days at once play at', unit: '× speed', min: 1, max: 16, step: 1, int: true },
 ],
 all: [
-{ k: 'window', label: 'A cut is measured against the last', unit: 'days, on average', min: 1, max: 30, step: 1, int: true },
-{ k: 'gap', label: 'They watch those who paid down at least', unit: '¤ in those days', min: 0, max: 30, step: 1, int: true },
+{ k: 'window', label: 'Debt paid down counts over the last', unit: 'days, on average', min: 1, max: 30, step: 1, int: true },
+{ k: 'gap', label: 'They copy whoever paid down at least', unit: '¤ more than they did', min: 0, max: 30, step: 1, int: true },
 { k: 'copyRaise', label: 'Copy spending more', unit: '(1 yes, 0 no)', min: 0, max: 1, step: 1, int: true },
 { k: 'satisfice', label: 'Neighbour spending', unit: '(1 satisficing, 0 all income)', min: 0, max: 1, step: 1, int: true },
 { k: 'satisficeCap', label: 'spend at most', unit: '¤ a day', min: 1, max: 60, step: 1, int: true },
@@ -21666,6 +21675,7 @@ const SET_ORIGINAL = Object.freeze({
 ...TC.ORIGINAL,
 startDebt: 20, rate: 0.10, limit: 70, make: 17,
 window: 8,
+gap: 7,
 satisfice: 1,
 learn: [0.65, 0.6, 0.25, 0.15, 0.3], conf: [0, 0, 0, 0, 0], start: [0.6, 0.6, 0.6, 0.6, 0.6], stop: [0.4, 0.4, 0.4, 0.4, 0.4],
 base: [0, 0, 0, 0, 0], share: [1, 1, 1, 1, 1],
@@ -21830,6 +21840,13 @@ const days = T.window === 1 ? 'the day' : T.window <= 10 ? `${NUMWORD[T.window]}
 const usual = T.window === 1 ? 'than the day before' : `than they usually do (on average over about the last ${days})`;
 const over = T.window === 1 ? 'that day' : 'over those days';
 const paid = T.gap > 0 ? `paid down at least ${num(T.gap)}¤ of their debt ${over} (takings less spending and interest)` : `borrowed no more ${over}`;
+const more = !!(S && S.copyMore);
+const last = T.window === 1 ? 'on the day' : `over about the last ${days}`;
+const watch = more
+? `<p>They watch anyone in debt who has paid down ${T.gap > 0 ? `at least ${num(T.gap)}¤ more` : 'more'} than they have ${last} (takings less spending and interest). They also learn from their own saving.</p>
+    <p>They ignore extra income from higher sales.${T.conf.slice(1).some(c => Math.abs(c) > 1e-9) ? ` They begin expecting ${each('conf', pc)}.` : ''}</p></div>` : '';
+const copies = more ? 'they copy the neighbour who has paid down the most. They cut their spending by what that neighbour pays down a day.'
+: 'they copy the neighbour whose saving worked best. They cut spending by the same amount that neighbour has cut since starting.';
 const conf = [1, 2, 3, 4].some(s => Math.abs(T.conf[s]) > 1e-9) ? ` They begin expecting ${each('conf', pc)}.` : '';
 const plain = [1, 2, 3, 4].every(s => Math.abs(T.base[s]) < 1e-9 && Math.abs(T.share[s] - 1) < 1e-9);
 const satNote = T.satisfice > 1e-9 ? `, up to at most ${num(T.satisfice)}¤ a day (keeping any extra income in the bank)` : '';
@@ -21837,10 +21854,10 @@ const spends = (plain ? 'spends the income they expect, less their interest (out
 : `spends ${each('base', coins)} plus ${each('share', part)} of the income they expect, less their interest. Out of debt, they spend all of the income they expect`) + satNote;
 return `<div><p>Each neighbour guesses what the others will spend, and ${spends}. They also learn how much of each coin saved actually pays off debt.</p>
     <h3>Who do they watch?</h3>
-    <p>They watch anyone who hands over fewer coins ${usual} and ${paid}. They also learn from their own saving.</p>
-    <p>They ignore extra income from higher sales. A refund from a sold-out stall counts as neither savings nor income.${conf}</p></div>
+    ${watch || `<p>They watch anyone who hands over fewer coins ${usual} and ${paid}. They also learn from their own saving.</p>
+    <p>They ignore extra income from higher sales. A refund from a sold-out stall counts as neither savings nor income.${conf}</p></div>`}
     <div><h3>When do they cut back?</h3>
-    <p>Once they expect at least <b>${each('start', pc)}</b> of each coin saved to reduce their debt, they copy the neighbour whose saving worked best. They cut spending by the same amount that neighbour has cut since starting.</p>
+    <p>Once they expect at least <b>${each('start', pc)}</b> of each coin saved to reduce their debt, ${copies}</p>
     <p>They stop when they’re out of debt or expect less than <b>${each('stop', pc)}</b> to go towards repayment.</p>`
 + (T.raise > 1e-9 ? `<h3>When do they spend more?</h3>
       <p>By watching their own purchases and other families’ purchases, they learn how much of each coin spent more comes back as income. When they expect <b>${each('start', pc)}</b> or more back, they copy the most successful increase.</p>
@@ -22241,7 +22258,7 @@ const bank = setNow.fail || startRole === N ? { keep: setNow.keep, ratioTarget: 
 need: setNow.need, flex: !!(setNow.fail && setNow.flexLimit), canFail: !!setNow.fail,
 stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 6) / 100,
 ...(setNow.fail ? { startEquity: setNow.startEquity, rivalMatch: !!setNow.rivalMatch, rivalEquity: setNow.rivalEquity, rivalLeast: setNow.rivalLeast, rivalThreshold: setNow.rivalThreshold, rivalFloor: setNow.rivalFloor, rivalEnter: setNow.rivalEnter } : {}) } : null;
-S = TC.newGame({ bots: BOTRULE, limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
+S = TC.newGame({ bots: BOTRULE, copy: 'paidMore', limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
 gov: { hold: (Number.isFinite(+setNow.stateHold) ? +setNow.stateHold : 50) / 100, stop: (Number.isFinite(+setNow.stateStop) ? +setNow.stateStop : 100) / 100 } });
 S.startRole = startRole;
 S.cast = [0, 1, 2, 3, 4, N]; S.jr = Array(N).fill(false); S.gen = Array(N + 1).fill(0);

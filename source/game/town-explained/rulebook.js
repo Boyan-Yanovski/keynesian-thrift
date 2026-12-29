@@ -97,6 +97,14 @@ function trustWords() {
   const usual = T.window === 1 ? 'than the day before' : `than they usually do (on average over about the last ${days})`;
   const over = T.window === 1 ? 'that day' : 'over those days';
   const paid = T.gap > 0 ? `paid down at least ${num(T.gap)}¤ of their debt ${over} (takings less spending and interest)` : `borrowed no more ${over}`;
+
+  const more = !!(S && S.copyMore);
+  const last = T.window === 1 ? 'on the day' : `over about the last ${days}`;
+  const watch = more
+    ? `<p>They watch anyone in debt who has paid down ${T.gap > 0 ? `at least ${num(T.gap)}¤ more` : 'more'} than they have ${last} (takings less spending and interest). They also learn from their own saving.</p>
+    <p>They ignore extra income from higher sales.${T.conf.slice(1).some(c => Math.abs(c) > 1e-9) ? ` They begin expecting ${each('conf', pc)}.` : ''}</p></div>` : '';
+  const copies = more ? 'they copy the neighbour who has paid down the most. They cut their spending by what that neighbour pays down a day.'
+    : 'they copy the neighbour whose saving worked best. They cut spending by the same amount that neighbour has cut since starting.';
   const conf = [1, 2, 3, 4].some(s => Math.abs(T.conf[s]) > 1e-9) ? ` They begin expecting ${each('conf', pc)}.` : '';
 
   const plain = [1, 2, 3, 4].every(s => Math.abs(T.base[s]) < 1e-9 && Math.abs(T.share[s] - 1) < 1e-9);
@@ -105,10 +113,10 @@ function trustWords() {
     : `spends ${each('base', coins)} plus ${each('share', part)} of the income they expect, less their interest. Out of debt, they spend all of the income they expect`) + satNote;
   return `<div><p>Each neighbour guesses what the others will spend, and ${spends}. They also learn how much of each coin saved actually pays off debt.</p>
     <h3>Who do they watch?</h3>
-    <p>They watch anyone who hands over fewer coins ${usual} and ${paid}. They also learn from their own saving.</p>
-    <p>They ignore extra income from higher sales. A refund from a sold-out stall counts as neither savings nor income.${conf}</p></div>
+    ${watch || `<p>They watch anyone who hands over fewer coins ${usual} and ${paid}. They also learn from their own saving.</p>
+    <p>They ignore extra income from higher sales. A refund from a sold-out stall counts as neither savings nor income.${conf}</p></div>`}
     <div><h3>When do they cut back?</h3>
-    <p>Once they expect at least <b>${each('start', pc)}</b> of each coin saved to reduce their debt, they copy the neighbour whose saving worked best. They cut spending by the same amount that neighbour has cut since starting.</p>
+    <p>Once they expect at least <b>${each('start', pc)}</b> of each coin saved to reduce their debt, ${copies}</p>
     <p>They stop when they’re out of debt or expect less than <b>${each('stop', pc)}</b> to go towards repayment.</p>`
     + (T.raise > 1e-9 ? `<h3>When do they spend more?</h3>
       <p>By watching their own purchases and other families’ purchases, they learn how much of each coin spent more comes back as income. When they expect <b>${each('start', pc)}</b> or more back, they copy the most successful increase.</p>

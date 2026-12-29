@@ -191,7 +191,7 @@ competition, and democratic fiscal policy.
 A textbook diagram can state that ``one person's spending is another person's
 income'' in one line. Playing inside the valley makes the consequence visceral:
 cutting your own spending really \emph{does} shrink your debt on Day~1; watching
-Aggie and Barnaby praise your discipline and copy your cut on Day~2 feels entirely
+Aggie and Barnaby praise your discipline and copy your cut on Day~3 feels entirely
 natural; and discovering by Day~6 that your neighbours' stalls are empty, debt is
 crumbling into defaults, and the bank itself is collapsing reveals---in a way equations or prose struggle to convey---why individually sensible behavior can lead to miserable outcomes and why a democratically controlled centralized coordination entity (like a state) is indispensable for optimal societal outcomes. 
 
@@ -543,15 +543,15 @@ For one family acting alone, thrift is an unqualified financial triumph.
 
 Everything changes once neighbours can copy strategies they see working. When
 family~$i$ cuts from $8$ to $4$ on Day~1, its debt drops from $20\coin$ to $16\coin$
-with zero loss of income. Neighbours watch that repayment, infer that cutting
-spending pays down debt effectively, and copy the cut on Day~2. As soon as others
+with zero loss of income. Neighbours watch that repayment, infer after a second such
+day that cutting spending pays down debt effectively, and copy the cut on Day~3. As soon as others
 cut too, stall incomes collapse across the valley:
 \begin{itemize}
 \item Every coin one saver refuses to spend disappears from a neighbour's stall.
 \item By the conservation law~\eqref{eq:conservation}, cutting spending together
 cannot reduce the town's aggregate net debt $D - Y$ at all.
 \item Worse still, because neighbours learn at different speeds, fast learners
-(Aggie, Barnaby) cut immediately while slow learners (Cosima, Dottie) keep spending
+(Aggie, Barnaby) cut first while slow learners (Cosima, Dottie) keep spending
 for two more days as their takings evaporate---driving the slow learners' debts
 \emph{up} until they hit solvency write-offs and sink the bank!
 \end{itemize}
@@ -650,15 +650,16 @@ into a collective recession when many households adopt it together.
 
 Figure~\ref{fig:pot-sim} plots an exact, reproducible run of the live game engine
 (default settings, fixed RNG seed \texttt{424242}) when the human player (Gideon)
-cuts spending from $8$ to $4$ on Day~1 and holds it there. On Day~1 Gideon's debt
-drops cleanly from $20\coin$ to $16\coin$, pushing fast learners Aggie
-($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) immediately past the $0.60$
-copying threshold. On Day~2 they copy the cut to $4$, plunging town-wide average
-spending to $5.6\coin$. Slow learners Cosima and Dottie continue spending $7\text{--}8\coin$
+cuts spending from $8$ to $4$ on Day~1 and holds it there. Gideon's debt
+drops cleanly from $20\coin$ to $16\coin$ on Day~1 and to $11.6\coin$ on Day~2. By that
+evening Gideon has paid down over $7\coin$ more than any neighbour, which pushes fast
+learners Aggie ($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) at once to the $0.60$
+copying threshold. On Day~3 they copy the cut to $4$, plunging town-wide average
+spending to $5.4\coin$. Slow learners Cosima and Dottie continue spending $7\text{--}8\coin$
 into collapsing stall revenues, watching their debts climb from $20\coin$ to
-$23.2\coin$ by Day~3 before hitting $3\coin$ of solvency write-offs on Day~4,
-$12\coin$ on Day~5 and another $22\coin$ on Day~6---wiping out Bank~1's equity
-($25\coin \to 19.7\coin \to 7.6\coin \to -11.93\coin$) in just six market days.
+$24.1\coin$ by Day~4 before hitting $8\coin$ of solvency write-offs on Day~5
+and another $24\coin$ on Day~6---wiping out Bank~1's equity
+($25\coin \to 23.7\coin \to 14.6\coin \to -6.69\coin$) in just six market days.
 
 \begin{figure}[H]
 \centering
@@ -677,24 +678,24 @@ $12\coin$ on Day~5 and another $22\coin$ on Day~6---wiping out Bank~1's equity
     \foreach \v/\ylab in {-10/-10, 0/0, 10/10, 20/20}{
       \node[left,font=\scriptsize] at (-0.05,{1.5+\v*0.105}) {\ylab};
     }
-    % Bank equity curve: (0,25) (1,25) (2,25) (3,23.76) (4,19.71) (5,7.61) (6,-11.93)
+    % Bank equity curve: (0,25) (1,25) (2,25) (3,25) (4,23.67) (5,14.65) (6,-6.69)
     \draw[Amber!85!black,line width=1.8pt]
-      (0,4.125) -- (0.958,4.125) -- (1.916,4.125) -- (2.874,3.995) -- (3.832,3.57) -- (4.79,2.299) -- (5.748,0.247);
-    \foreach \x/\y in {0/4.125,0.958/4.125,1.916/4.125,2.874/3.995,3.832/3.57,4.79/2.299,5.748/0.247}{
+      (0,4.125) -- (0.958,4.125) -- (1.916,4.125) -- (2.874,4.125) -- (3.832,3.985) -- (4.79,3.038) -- (5.748,0.798);
+    \foreach \x/\y in {0/4.125,0.958/4.125,1.916/4.125,2.874/4.125,3.832/3.985,4.79/3.038,5.748/0.798}{
       \fill[Amber!85!black] (\x,\y) circle (0.075);
     }
-    % Town avg spending: (0,8.0) (1,7.2) (2,5.6) (3,5.2) (4,5.0) (5,4.8) (6,4.4)
+    % Town avg spending: (0,8.0) (1,7.2) (2,7.2) (3,5.4) (4,5.2) (5,4.6) (6,4.4)
     \draw[Forest,line width=1.8pt]
-      (0,2.34) -- (0.958,2.256) -- (1.916,2.088) -- (2.874,2.046) -- (3.832,2.025) -- (4.79,2.004) -- (5.748,1.962);
-    \foreach \x/\y in {0/2.34,0.958/2.256,1.916/2.088,2.874/2.046,3.832/2.025,4.79/2.004,5.748/1.962}{
+      (0,2.34) -- (0.958,2.256) -- (1.916,2.256) -- (2.874,2.067) -- (3.832,2.046) -- (4.79,1.983) -- (5.748,1.962);
+    \foreach \x/\y in {0/2.34,0.958/2.256,1.916/2.256,2.874/2.067,3.832/2.046,4.79/1.983,5.748/1.962}{
       \fill[Forest] (\x,\y) circle (0.075);
     }
     % Annotations
     \node[font=\scriptsize,text=Amber!75!black,above] at (1.45,4.17) {Bank~1 equity (\coin)};
-    \node[font=\scriptsize,text=Forest,above] at (1.95,2.17) {Avg. spending};
-    \node[font=\scriptsize\bfseries,text=Rust,left] at (5.60,0.27) {Fail ($-11.93\coin$)};
-    \draw[Rust,dashed] (3.832,0.55) -- (3.832,4.22);
-    \node[font=\tiny,text=Rust,above] at (3.95,4.22) {Write-offs begin};
+    \node[font=\scriptsize,text=Forest,above] at (1.95,2.27) {Avg. spending};
+    \node[font=\scriptsize\bfseries,text=Rust,left] at (5.60,0.75) {Fail ($-6.69\coin$)};
+    \draw[Rust,dashed] (4.79,1.5) -- (4.79,4.22);
+    \node[font=\tiny,text=Rust,above] at (4.79,4.22) {Write-offs begin};
   \end{scope}
 
   % --- RIGHT PLOT: Individual Debts (Pioneer vs Slow Learners)
@@ -711,33 +712,33 @@ $12\coin$ on Day~5 and another $22\coin$ on Day~6---wiping out Bank~1's equity
     \foreach \v/\ylab in {0/0, 5/5, 10/10, 15/15, 20/20, 25/25}{
       \node[left,font=\scriptsize] at (-0.05,{0.55+\v*0.152}) {\ylab};
     }
-    % Pioneer (You, cuts to 4): (0,20) (1,16) (2,11.6) (3,8.8) (4,6.2) (5,3.7) (6,1.5)
+    % Pioneer (You, cuts to 4): (0,20) (1,16) (2,11.6) (3,6.8) (4,3.9) (5,0.8) (6,0: out of debt, 1.8 saved)
     \draw[Farmer,line width=1.8pt]
-      (0,3.59) -- (0.958,2.982) -- (1.916,2.313) -- (2.874,1.894) -- (3.832,1.495) -- (4.79,1.111) -- (5.748,0.772);
-    \foreach \x/\y in {0/3.59,0.958/2.982,1.916/2.313,2.874/1.894,3.832/1.495,4.79/1.111,5.748/0.772}{
+      (0,3.59) -- (0.958,2.982) -- (1.916,2.313) -- (2.874,1.59) -- (3.832,1.137) -- (4.79,0.664) -- (5.748,0.55);
+    \foreach \x/\y in {0/3.59,0.958/2.982,1.916/2.313,2.874/1.59,3.832/1.137,4.79/0.664,5.748/0.55}{
       \fill[Farmer] (\x,\y) circle (0.075);
     }
-    % Fast copiers (Aggie/Barnaby): (0,20) (1,20) (2,17) (3,14.8) (4,12.8) (5,10.9) (6,9.4)
+    % Fast copiers (Aggie/Barnaby): (0,20) (1,20) (2,21) (3,18.2) (4,16.3) (5,14.5) (6,13.3)
     \draw[Scientist,line width=1.6pt,dashed]
-      (0,3.59) -- (0.958,3.59) -- (1.916,3.134) -- (2.874,2.797) -- (3.832,2.49) -- (4.79,2.204) -- (5.748,1.973);
-    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.134,2.874/2.797,3.832/2.49,4.79/2.204,5.748/1.973}{
+      (0,3.59) -- (0.958,3.59) -- (1.916,3.742) -- (2.874,3.313) -- (3.832,3.034) -- (4.79,2.749) -- (5.748,2.567);
+    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.742,2.874/3.313,3.832/3.034,4.79/2.749,5.748/2.567}{
       \fill[Scientist] (\x,\y) circle (0.065);
     }
-    % Slow learners (average of Cosima/Dottie): (0,20) (1,20) (2,21) (3,23.2) (4,23.8*) (5,19.6*) (6,9.4*)
+    % Slow learners (average of Cosima/Dottie): (0,20) (1,20) (2,21) (3,21.7) (4,24.1) (5,21.2*) (6,10.1*)
     \draw[Rust,line width=1.8pt]
-      (0,3.59) -- (0.958,3.59) -- (1.916,3.742) -- (2.874,4.073) -- (3.832,4.16) -- (4.79,3.529) -- (5.748,1.985);
-    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.742,2.874/4.073,3.832/4.16,4.79/3.529,5.748/1.985}{
+      (0,3.59) -- (0.958,3.59) -- (1.916,3.742) -- (2.874,3.845) -- (3.832,4.207) -- (4.79,3.775) -- (5.748,2.081);
+    \foreach \x/\y in {0/3.59,0.958/3.59,1.916/3.742,2.874/3.845,3.832/4.207,4.79/3.775,5.748/2.081}{
       \fill[Rust] (\x,\y) circle (0.075);
     }
     % Labels
     \node[font=\scriptsize,text=Rust,above] at (3.25,4.27) {Slow learners (surge $\to$ default)};
-    \node[font=\scriptsize,text=Scientist,right] at (2.55,3.12) {Fast copiers};
-    \node[font=\scriptsize,text=Farmer,below left] at (2.45,1.80) {First saver (You)};
+    \node[font=\scriptsize,text=Scientist,right] at (2.55,2.60) {Fast copiers};
+    \node[font=\scriptsize,text=Farmer,right] at (0.10,1.62) {First saver (You)};
   \end{scope}
 \end{tikzpicture}
 \caption{Live-engine simulation of the Paradox of Thrift (default settings, seed
 \texttt{424242}) when the human player cuts from $8\coin$ to $4\coin$ on Day~1.
-The first saver pays down debt smoothly; fast learners copy on Day~2; slow learners
+The first saver is out of debt by Day~6; fast learners copy on Day~3; slow learners
 (shown as the average of Cosima and Dottie) see their stall takings evaporate and debt
 spike until defaults destroy Bank~1 on Day~6.}
 \label{fig:pot-sim}
@@ -779,49 +780,63 @@ the prevailing sales-tax rate $\tau_t$ gives expected after-tax stall income:
 
 To tell whether a neighbour's lower spending is genuinely reducing debt---rather
 than being noise or a lucky sales spike---the engine maintains exponential moving
-averages with window $W = 8$ days (weight $\alpha = 1/W = 0.125$ per day) for each
-family $j$'s handed-over spending $\bar p_{j,t}$, debt repayment $\bar R_{j,t}$,
-and stall income $\bar Y_{j,t}$.
-
-A family $j$ counts as an \emph{observable saver} on day~$t$ if four conditions hold:
-(i) $j$ started the day in debt ($D_{j,t-1} > 0$);
-(ii) $j$ handed over less than its moving average, $c_{j,t} = p_{j,t} - \bar p_{j,t-1} < 0$;
-(iii) $j$'s moving-average debt repayment is meaningfully positive,
-$\bar R_{j,t} \ge \text{gap}/W = 3/8 \approx 0.4\coin$/day; and
-(iv) $j$ is \emph{not} inside the $5$-day post-default quiet period (so a bank
-write-off is never mistaken for successful thrift).
-
-The length of this memory matters. Conditions (ii) and (iii) have to hold on the same
-day. A family that saves a single coin a day stops looking unusual once its new habit
-has become its average. With a memory of only $5$ days, that can happen before it has
-visibly paid down enough. Such a quiet saver goes uncopied and can end up as the
-neighbours' moneylender, prospering on their debts without any Town Hall. With $8$ days,
-even slow saving is almost always noticed and copied, and the paradox of thrift catches up
-with it.
-
-For each qualifying saver~$j$, the automata compute an \emph{effectiveness score}:
+averages with window $W = 8$ days (weight $\alpha = 1/W = 0.125$ per day). For each
+family $j$ it tracks the stall income $\bar Y_{j,t}$ and the \emph{thrift} $T_{j,t}$:
+the debt repayment $R_{j,t}$ of the day (takings less spending and interest), less any
+windfall in takings above $j$'s usual level,
 \begin{equation}
-  e_{j,t} \;=\; \frac{\bigl(R_{j,t} - \bar R_{j,t-1}\bigr)
-                      \;-\; \max\bigl(0,\, Y_{j,t} - \bar Y_{j,t-1}\bigr)}{-c_{j,t}} .
+  T_{j,t} \;=\; R_{j,t} \;-\; \max\bigl(0,\, Y_{j,t} - \bar Y_{j,t-1}\bigr) .
+  \label{eq:thrift}
+\end{equation}
+
+Automaton~$i$ learns from a neighbour~$j$ on day~$t$ if $j$ started the day in debt
+($D_{j,t-1} > 0$), was thrifty that day ($T_{j,t} > 0$), and has paid down at least
+$\texttt{gap} = 7\coin$ more than $i$ itself over about the last $W$ days:
+\begin{equation}
+  W\,\bigl(\bar T_{j,t} - \bar T_{i,t}\bigr) \;\ge\; 7\coin .
+  \label{eq:saver}
+\end{equation}
+A bank write-off is not a repayment, so it is never mistaken for successful thrift.
+
+The comparison with oneself matters. If neighbours instead only noticed a family that
+spends less than it usually does, a family could first overspend and then save a single
+coin a day: its earlier borrowing would hide its repayments until the new habit had become
+its average. Such a quiet saver would go uncopied and could end up as the neighbours'
+moneylender, prospering on their debts without any Town Hall. Condition~\eqref{eq:saver}
+catches even slow saving in almost every game, and the paradox of thrift catches up with the saver.
+
+For each such saver~$j$, the automata compute an \emph{effectiveness score}, and they
+measure the cut worth copying by what $j$ pays down that day in whole coins:
+\begin{equation}
+  e_{j,t} \;=\; \min\bigl(1,\, T_{j,t}\bigr) ,
+  \qquad
+  c_{j,t} \;=\; -\max\bigl(1,\, \lfloor T_{j,t} \rfloor\bigr) .
   \label{eq:effectiveness}
 \end{equation}
-Notice the numerator's second term: any windfall increase in stall income above
-$j$'s usual level is subtracted out before dividing by the size of the spending cut
-$-c_{j,t}$. Thus a neighbour who only paid down debt because everyone else happened
-to buy more at their stall gets no credit for thrift. On Day~1 of
-Figure~\ref{fig:pot-sim}, Gideon cuts by $4\coin$, repays $4\coin$, and experiences
-zero windfall income ($Y = \bar Y = 10\coin$), giving $e_{0,1} = 4/4 = 1.0$.
+An automaton that is already cutting also scores its own cut: how much more it repays than
+on its last day without the cut ($R^0_i$, $Y^0_i$), per coin given up,
+\begin{equation}
+  e_{i,t} \;=\; \frac{\bigl(R_{i,t} - R^0_i\bigr)
+                      \;-\; \max\bigl(0,\, Y_{i,t} - Y^0_i\bigr)}{-\text{cut}_{i,t}} .
+  \label{eq:own-effectiveness}
+\end{equation}
+In both cases windfall takings are subtracted out. Thus a neighbour who only paid down debt
+because everyone else happened to buy more at their stall gets no credit for thrift. In
+Figure~\ref{fig:pot-sim}, Gideon cuts by $4\coin$ and pays down $4\coin$ on Day~1 and
+$4.3\coin$ on Day~2 without any windfall, while each neighbour's debt grows by $1\coin$ on
+Day~2. After Day~1 Gideon is $5\coin$ ahead of each neighbour in \eqref{eq:saver}, and after
+Day~2 $9.8\coin$, so that evening $e_{0,2} = 1.0$ counts and the cut to copy is $c_{0,2} = -4$.
 
 \paragraph{Policy restatements.} Whenever a bank changes its interest rate or the
-Town Hall changes the sales tax $\tau$, the engine immediately restates the moving
-averages $\bar R$ and $\bar Y$ to reflect the mechanical change in interest or tax.
+Town Hall changes the sales tax $\tau$, the engine immediately restates the reference
+levels $R^0$ and (for the tax) $\bar Y$ to reflect the mechanical change in interest or tax.
 This prevents automata from misattributing a tax cut to thrift or a rate hike to
 failed thrift.
 
 \subsection{Confidence hysteresis, spending choice, and rounding}
 
 Each automaton~$i$ holds a confidence score $q_{i,t} \in [0, 1]$ in the strategy of
-cutting spending (starting at $q_{i,0} = 0$). Whenever any qualifying saver exists
+cutting spending (starting at $q_{i,0} = 0$). Whenever $i$ learns from any saver
 (including $i$ itself while cutting), $q_{i,t}$ updates toward the mean observed
 effectiveness $\bar e_{i,t}$ at rate $\lambda_i$:
 \begin{equation}
@@ -831,7 +846,7 @@ effectiveness $\bar e_{i,t}$ at rate $\lambda_i$:
 Behaviour follows a \emph{hysteresis band} $[0.40, 0.60]$:
 \begin{itemize}
 \item Once $q_{i,t} \ge 0.60$ (\texttt{start}) and family~$i$ is in debt, $i$ begins
-copying the whole spending cut of the qualifying saver ($\text{cut}_{i,t} = c_{j,t} < 0$).
+copying the saver who has paid down the most ($\text{cut}_{i,t} = c_{j,t} < 0$).
 Note that Aggie ($\lambda = 0.65$) and Barnaby ($\lambda = 0.60$) reach or exceed
 $0.60$ after a \emph{single} clean $e = 1.0$ observation!
 \item While cutting, $i$ stays committed until confidence falls strictly below
@@ -844,7 +859,7 @@ $0.40$ (\texttt{stop}) or $i$ exits debt completely.
   \node[flowbox,text width=28mm,minimum height=14mm] (obs) at (0,0)
     {\textbf{1. Observe}\\{\scriptsize day $t$ spending,}\\{\scriptsize income \& debt}};
   \node[bluebox,text width=29mm,minimum height=14mm] (eval) at (4.15,0)
-    {\textbf{2. Score thrift $e_{j,t}$}\\{\scriptsize exclude windfalls \&}\\{\scriptsize post-default quiet}};
+    {\textbf{2. Score thrift $e_{j,t}$}\\{\scriptsize $7\coin$ more than $i$,}\\{\scriptsize windfalls excluded}};
   \node[amberbox,text width=32mm,minimum height=14mm] (hyst) at (8.55,0)
     {\textbf{3. Update $q_{i,t}$ ($\lambda_i$)}\\{\scriptsize copy if $q \ge 0.60$;}\\{\scriptsize stop if $q < 0.40$}};
   \node[flowbox,text width=30mm,minimum height=14mm] (plan) at (12.95,0)
@@ -860,7 +875,7 @@ $0.40$ (\texttt{stop}) or $i$ exits debt completely.
 \end{tikzpicture}
 \caption{The automaton decision loop under the \texttt{trust} rule. Confidence
 hysteresis ($0.60$ to start, $0.40$ to abandon) prevents erratic day-to-day
-flickering while allowing fast learners to imitate effective thrift immediately.}
+flickering while allowing fast learners to imitate effective thrift quickly.}
 \label{fig:automaton}
 \end{figure}
 
@@ -931,7 +946,7 @@ the buffer is the setting \texttt{margin} $= 5\coin$):
   \label{eq:writeoff}
 \end{equation}
 Every written-off coin $w_{i,t}$ reduces the lending bank's equity $E$ dollar for
-dollar, and places family~$i$ into a $5$-day \texttt{quiet} period so neighbours
+dollar. It is no repayment, so neighbours
 will not misinterpret the balance-sheet write-down as successful thrift. For example,
 in the slump $s=4$ ($Y = 6\coin$, $r = 10\%$), sustainable debt carry is
 $(6 - 4)/0.10 = 20\coin$, leaving $D^{\text{target}} = 19\coin$; any unilateral
@@ -1001,10 +1016,10 @@ below $4\coin$ must be lifted back to $4\coin$ by a neighbour or the Town Hall
 till, or else leaves town.
 \end{enumerate}
 
-In our Day-6 failure from Figure~\ref{fig:pot-sim} ($E_1 = -11.93\coin$, $H = 11.93\coin$,
-bail-in cushion $3.90\coin$), only defaulting Cosima and Dottie vote \emph{Yes}
-(receivership would take all their deposits, $0\coin < 4\coin$), while Gideon, Aggie, and
-Barnaby would keep $5.06\coin$ each and vote \emph{No} ($2\text{--}3$ defeat),
+In our Day-6 failure from Figure~\ref{fig:pot-sim} ($E_1 = -6.69\coin$, $H = 6.69\coin$,
+bail-in cushion $4.49\coin$), only defaulting Cosima and Dottie vote \emph{Yes}
+(receivership would leave them $1.90\coin$ and $1.73\coin$, below $4\coin$), while Aggie
+and Barnaby would keep $5.41\coin$ each and Gideon $7.23\coin$, and vote \emph{No} ($2\text{--}3$ defeat),
 sending the bank into receivership unless the player intervenes.
 
 \begin{figure}[H]
@@ -1414,7 +1429,7 @@ increase, triggering faster solvency defaults and deeper banking collapse. In re
 \subsection{Asymmetric copying: saving is copied, borrowing is not}
 
 The computer neighbours copy a peer who
-cuts spending and pays down debt, but do \emph{not} copy a peer who borrows more to
+saves and pays down more debt than they do, but do \emph{not} copy a peer who borrows more to
 raise spending.
 
 \paragraph{Behavioural and economic rationale.} This asymmetry is not arbitrary; it reflects two real-world forces:
@@ -1518,7 +1533,7 @@ Group & Parameter & Default & Meaning \\
 \midrule
 \multirow{6}{*}{Automata (\texttt{trust})}
  & \texttt{learn} ($\lambda_i$) & $[0.65, 0.60, 0.25, 0.15, 0.30]$ & Learning speeds (Aggie, Barnaby, Cosima, Dottie, Gideon) \\
- & \texttt{window} / \texttt{gap} & $8$ days / $3\coin$ & Moving-average window / min repayment ($0.375\coin$/day) \\
+ & \texttt{window} / \texttt{gap} & $8$ days / $7\coin$ & Moving-average window / how much more a saver has paid down \\
  & \texttt{start} / \texttt{stop} & $0.60$ / $0.40$ & Confidence hysteresis thresholds to copy / stop \\
  & \texttt{base} / \texttt{share} & $0\coin$ / $1.0$ & Indebted spending formula weights \\
  & \texttt{copyRaise} (\texttt{raise}, \texttt{step}) & $0$ ($2\coin$, $1\coin$) & Copy raising off by default (toggleable) \\
@@ -1529,7 +1544,7 @@ Group & Parameter & Default & Meaning \\
  & \texttt{startEquity} ($E_0$) & $25\coin$ & Bank~1 opening equity ($25\%$ of $100\coin$ loans) \\
  & \texttt{bandLow} / \texttt{bandHigh} & $22\%$ / $27\%$ & AI Bank~1 equity-to-loans calm band \\
  & \texttt{keep} / \texttt{need} & $5\coin$ / $1\coin$ & Max daily retained interest / takeover cushion \\
- & \texttt{quietDays} / \texttt{BAIL\_FATIGUE} & $5$ / $3$ days & Post-default quiet period / bail-in fatigue \\
+ & \texttt{quietDays} / \texttt{BAIL\_FATIGUE} & $5$ / $3$ days & Post-default quiet period (copied raises only) / bail-in fatigue \\
 \midrule
 \multirow{5}{*}{Rival (Clara)}
  & \texttt{rivalThreshold} / \texttt{rivalFloor} & $15\coin$ / $10.5\coin$ & Daily interest threshold at an average rate $\le 8\%$ / $\ge 10\%$ \\
@@ -1572,8 +1587,7 @@ deposits. If Clara's Bank~2 is open, net interbank inflows transfer reserves
 between \texttt{B.res} and \texttt{R.res}.
 \item \textbf{Solvency write-offs and bank equity check.} For every active borrower
 failing \eqref{eq:insolvent}, debt is written down in whole coins per
-\eqref{eq:writeoff}, reducing the lending bank's equity and starting a $5$-day
-quiet period. Parallel solvency checks run on peer-to-peer loans and closed-bank
+\eqref{eq:writeoff}, reducing the lending bank's equity. Parallel solvency checks run on peer-to-peer loans and closed-bank
 Town Hall bonds. Bank~1 updates its equity-ratio stance; if $E_1 < 0$,
 \texttt{bankFailed} triggers resolution (Section~\ref{sec:defaults}).
 \item \textbf{Rival bank update.} If Clara is open and $E_2 < 0$, she exits cleanly.

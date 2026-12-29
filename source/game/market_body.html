@@ -13419,9 +13419,9 @@ const SET_ROWS = {
   ],
   all: [
 
-    { k: 'window', label: 'A cut is measured against the last', unit: 'days, on average', min: 1, max: 30, step: 1, int: true },
+    { k: 'window', label: 'Debt paid down counts over the last', unit: 'days, on average', min: 1, max: 30, step: 1, int: true },
 
-    { k: 'gap', label: 'They watch those who paid down at least', unit: '¤ in those days', min: 0, max: 30, step: 1, int: true },
+    { k: 'gap', label: 'They copy whoever paid down at least', unit: '¤ more than they did', min: 0, max: 30, step: 1, int: true },
 
     { k: 'copyRaise', label: 'Copy spending more', unit: '(1 yes, 0 no)', min: 0, max: 1, step: 1, int: true },
 
@@ -13450,6 +13450,7 @@ const SET_ORIGINAL = Object.freeze({
 
   startDebt: 20, rate: 0.10, limit: 70, make: 17,
   window: 8,
+  gap: 7,
   satisfice: 1,
   learn: [0.65, 0.6, 0.25, 0.15, 0.3], conf: [0, 0, 0, 0, 0], start: [0.6, 0.6, 0.6, 0.6, 0.6], stop: [0.4, 0.4, 0.4, 0.4, 0.4],
   base: [0, 0, 0, 0, 0], share: [1, 1, 1, 1, 1],
@@ -14121,7 +14122,7 @@ function newGame() {
     need: setNow.need, flex: !!(setNow.fail && setNow.flexLimit), canFail: !!setNow.fail,
     stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 6) / 100,
     ...(setNow.fail ? { startEquity: setNow.startEquity, rivalMatch: !!setNow.rivalMatch, rivalEquity: setNow.rivalEquity, rivalLeast: setNow.rivalLeast, rivalThreshold: setNow.rivalThreshold, rivalFloor: setNow.rivalFloor, rivalEnter: setNow.rivalEnter } : {}) } : null;
-  S = TC.newGame({ bots: BOTRULE, limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
+  S = TC.newGame({ bots: BOTRULE, copy: 'paidMore', limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
     gov: { hold: (Number.isFinite(+setNow.stateHold) ? +setNow.stateHold : 50) / 100, stop: (Number.isFinite(+setNow.stateStop) ? +setNow.stateStop : 100) / 100 } });
   S.startRole = startRole;
   S.cast = [0, 1, 2, 3, 4, N]; S.jr = Array(N).fill(false); S.gen = Array(N + 1).fill(0);

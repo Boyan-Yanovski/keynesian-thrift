@@ -669,7 +669,7 @@
     },
 
     trust(game, res) {
-      const C = TRUST, plan = game.plan.slice(), events = [];
+      const C = TRUST, plan = game.plan.slice(), events = [], more = !!game.copyMore;
       const banker = bankerExpect(game);
 
       const quiet = j => bankOn(game) && game.bank.quiet[j] > 0;
@@ -680,14 +680,18 @@
 
       const cutOf = j => Math.round(res.seats[j].paid - U[j].paid);
 
-      const fullOf = j => game.cutFrom[j] != null ? Math.min(cutOf(j), Math.round(res.seats[j].paid - game.cutFrom[j])) : cutOf(j);
+      const thrift = j => thriftOf(res.seats[j], U[j]);
+      const cutSeen = j => !more ? cutOf(j) : thrift(j) > EPS ? -Math.max(1, floorStep(thrift(j))) : 0;
+
+      const fullOf = j => more ? cutSeen(j) : game.cutFrom[j] != null ? Math.min(cutOf(j), Math.round(res.seats[j].paid - game.cutFrom[j])) : cutOf(j);
 
       const paidDownAll = s => s.income - s.paid - s.interest;
       // how much of each coin a family cut went to paying down (null: no cut)
       const seen = res.seats.map((s, j) => {
         if (gone(game, j)) return null;
-        const c = cutOf(j);
+        const c = cutSeen(j);
         if (c >= 0) return null;
+        if (more) return Math.min(1, thrift(j));
         const rose = s.repaid - U[j].repaid, gain = Math.max(0, s.income - U[j].income);
         return (rose - gain) / -c;
       });
@@ -706,6 +710,7 @@
       const owed = j => game.debt[j] + res.seats[j].repaid > EPS;
 
       const paidOk = j => U[j].repaid + r * (res.seats[j].repaid - U[j].repaid) >= C.gap * r - EPS;
+      const paidDay = j => (U[j].thrift || 0) + r * (thrift(j) - (U[j].thrift || 0));
       const k = hereCount(game);
       const taxNow = stateTaxRate(game), govExp = stateExpect(game);
       for (let i = firstBot(game); i < N; i++) {
@@ -715,7 +720,9 @@
         for (let j = 0; j < N; j++) if (j !== i && !gone(game, j)) m.fc[j] += learn * (res.seats[j].spend - m.fc[j]);
         const grossExpect = (k > 1 ? m.fc.reduce((a, f, j) => j === i || gone(game, j) ? a : a + f, 0) / (k - 1) : 0) + (banker + govExp) / k;
         const expect = grossExpect * (1 - taxNow);
-        const counts = j => j !== i && seen[j] != null && owed(j) && paidOk(j) && !quiet(j);
+        const counts = j => j !== i && seen[j] != null && owed(j)
+          && (more ? paidDay(j) - paidDay(i) >= C.gap * r - EPS
+            : paidOk(j) && !quiet(j));
         const countsUp = j => j !== i && back[j] != null && !quiet(j);
         let sum = 0, n = 0, sumU = 0, nU = 0;
         for (let j = 0; j < N; j++) { if (counts(j)) { sum += seen[j]; n += 1; } if (countsUp(j)) { sumU += back[j]; nU += 1; } }
@@ -739,7 +746,7 @@
           let model = -1;
           for (let j = 0; j < N; j++) {
             if (!counts(j) || fullOf(j) >= Math.min(m.cut, 0)) continue;
-            if (model < 0 || seen[j] > seen[model] + EPS) model = j;
+            if (model < 0 || (more ? paidDay(j) > paidDay(model) + EPS : seen[j] > seen[model] + EPS)) model = j;
           }
           if (model >= 0) {
             // a new cut: what it pays down and takes in on its last day without it
@@ -850,6 +857,8 @@
 
   function usualStart() { return { paid: RULES.usual, repaid: 0, income: RULES.startIncome, downAll: 0 }; }
   const inTown = s => !!s && s.state !== 'gone';
+
+  const thriftOf = (s, u) => s.repaid - Math.max(0, s.income - u.income);
   const paidOf = s => s.paid != null ? s.paid : s.spend;
   function noteCuts(game, seats) {
     for (let j = 0; j < N; j++) {
@@ -867,6 +876,7 @@
     for (let j = 0; j < N; j++) {
       const s = seats[j], u = game.usual[j];
       if (!inTown(s)) continue;
+      if (game.copyMore) u.thrift = (u.thrift || 0) + r * (thriftOf(s, u) - (u.thrift || 0));
       u.paid += r * (paidOf(s) - u.paid);
       u.repaid += r * (s.repaid - u.repaid);
       u.income += r * (s.income - u.income);
@@ -883,6 +893,7 @@
     return {
       round: 0,
       bots: BOTS[opts.bots] ? opts.bots : 'income',
+      ...(opts.copy === 'paidMore' ? { copyMore: true } : {}),
       limit: opts.limit === 'evening' ? 'evening' : 'morning',
       cap: opts.cap === true ? RULES.make : Math.max(0, +opts.cap || 0),   // what a stall can make; 0: no cap
       held: 0,                                   // coins handed back to the banker, spent the next market day
