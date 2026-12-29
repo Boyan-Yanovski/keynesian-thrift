@@ -23,8 +23,9 @@
 
   const RIVAL = Object.freeze({
     name: 'Clara', full: 'Clara Crown',
-    interestAt: 15,    // daily town bank interest (¤/day) at or below opening rate where Clara pressure starts
-    interestFloor: 10, // minimum threshold (¤/day) when Bank 1 raises rates above its opening rate (-1¤/day per +1 pp)
+    interestAt: 15,    // daily interest (¤/day) of the main bank where Clara's pressure starts while its loans are cheap (rivalThresholdOf)
+    interestFloor: 10.5,
+    ease: 0.02,
     warn: 5,          // excess ¤-days above 8¤/day subsistence before rumours spread (~45% of enter)
     enter: 12,        // excess ¤-days above 8¤/day subsistence before the rival bank opens
     reWarn: 3,        // excess ¤-days before re-entry rumours spread
@@ -1465,7 +1466,9 @@
               const lr = i === 0 && game.seat0 !== 'bot' ? 0.5 : par(game, TRUST, 'learn', i);
               B.repA[i] += lr * (RULES.rate - B.repA[i]);
             }
-            const minInt = rivalThresholdOf(game);
+            const govToday = stateBankOf(game) === 0 ? govInt : 0;   // what was owed when the day's interest was worked out
+            const owedToday = (RULES.rate > EPS ? (banker - govToday) / RULES.rate : 0) + (govToday > EPS ? govToday / stateRateFor(game, 0) : 0);
+            const minInt = rivalThresholdOf(game, owedToday > EPS ? banker / owedToday : 0);
             const subsist2 = 2 * bankerLeast();
             if (banker >= minInt - EPS) B.heat += Math.max(1, banker - subsist2);
             else { B.heat = Math.max(0, B.heat - RIVAL.cool); if (B.heat <= 1e-9) B.rumour = false; }
@@ -1603,7 +1606,7 @@
     game.plan = next.plan;
     events.push(...next.events);
     events.push(...lendEvening(game, result));
-    for (let i = 0; i < N; i++) if (seats[i]) seats[i].debt = debt[i];
+    for (let i = 0; i < N; i++) if (seats[i]) { seats[i].debt = debt[i]; if (game.lend) seats[i].net = debt[i] + owesNb(game, i) - lentNb(game, i) - (G && G.bonds ? G.bonds[i] || 0 : 0); }
     result.next = { plan: game.plan.slice() };
     game.history.push(result);
     return result;
@@ -2323,9 +2326,17 @@
     if (G.lift == null) G.lift = avgPaid < top - EPS;                    // on taking office: anything under the lift's end
     else if (G.lift ? avgPaid >= top - EPS : avgPaid < keep - EPS) G.lift = !G.lift;
     const grossFor = g => allPaidAvg + (B_exp + g) / K;
-    const balTau = (least + govInt) / Math.max(1, K * grossFor(least));   // the tax that leaves the debt where it is
+    const balTau = (least + govInt) / Math.max(1, K * grossFor(least));
+    const own = (spend0, tau0) => {
+      const s0 = Math.max(least, spend0), g0 = K * grossFor(s0), busy = last ? Math.max(...last.stalls.map(q => q.asked)) - ((last.town.state && last.town.state.spend) || 0) / K : 0,
+        full = Math.floor(Math.min(K * (cap - 0.2 - allPaidAvg) - B_exp, K * (cap - 0.2 - busy)) + EPS);
+      const more = Math.max(0, Math.floor(Math.min(Math.min(sCap, goal, full, stateMay(game)) - s0, (0.45 * g0 - tau0 * g0) / 0.55) + EPS));
+      if (more > 0) setStateTax(game, Math.ceil((tau0 * g0 + more) / (g0 + more) * 100 - 1e-6) / 100);
+      return s0 + more;
+    };
     if (G.lift) {
-      setStateTax(game, Math.round(Math.min(0.45, balTau * (1 - room)) * 100) / 100);
+      const tau0 = Math.round(Math.min(0.45, balTau * (1 - room)) * 100) / 100;
+      setStateTax(game, tau0);
       const maxSafe = Math.max(0, Math.floor(K * (cap - 0.6 - allPaidAvg) - B_exp));
       const wantPerStall = Math.max(0, (goal + 1.5 + avgPrivInt) - (allPaidAvg + B_exp / K));
       const spend = nearStep(Math.min(sCap, maxSafe, Math.max(3, Math.min(12, K * wantPerStall))) * Math.max(0.34, room));
@@ -2339,12 +2350,13 @@
         if (atFloor > 0) stim = Math.min(stimRoom, Math.max(2, Math.min(6, Math.ceil(goal - avgPaid))));
         else if (avgPaid < goal - 1.0 && avgDebt > 6) stim = Math.min(stimRoom, Math.max(1, Math.min(4, Math.floor(avgDebt / 5))));
       }
-      return { spend, stim: Math.floor(stim * room + EPS) };
+      return { spend: own(spend, tau0), stim: Math.floor(stim * room + EPS) };
     }
     // holding: the least spending and the balancing tax, rounded up, as long as that leaves the town above what it defends
     const safe = Math.max(0, 1 - keep / Math.max(1, grossFor(least)));
-    setStateTax(game, Math.ceil(Math.min(0.45, balTau, safe) * 100 - 1e-6) / 100);
-    return { spend: least, stim: 0 };
+    const tau0 = Math.ceil(Math.min(0.45, balTau, safe) * 100 - 1e-6) / 100;
+    setStateTax(game, tau0);
+    return { spend: own(least, tau0), stim: 0 };
   }
   // Helper: rolling wellbeing series for a family seat (`kind === 'fam'`) or banker (`kind === 'bank1' | 'bank2'`)
   function wellbeingSeries(game, kind, seat) {
@@ -2501,13 +2513,20 @@
   }
 
 
-  function rivalThresholdOf(game) {
+  const bankEarns = game => {
+    if (!bankOn(game) || !bankOpen(game)) return 0;
+    let loans = 0, due = 0;
+    for (let i = 0; i < N; i++) if (!gone(game, i) && bankOf(game, i) === 0 && game.debt[i] > EPS) { loans += game.debt[i]; due += interestOf(game, game.debt[i], i); }
+    if (stateOn(game) && stateBankOf(game) === 0 && (game.state.debt || 0) > EPS) { loans += game.state.debt; due += game.state.debt * stateRateFor(game, 0); }
+    return loans > EPS ? due / loans : 0;
+  };
+  function rivalThresholdOf(game, earns = bankEarns(game)) {
     const B = game && game.bank;
     const base = B && B.rivalThreshold != null ? Math.max(1, +B.rivalThreshold) : RIVAL.interestAt;
     const floor = Math.min(base, B && B.rivalFloor != null ? Math.max(1, +B.rivalFloor) : RIVAL.interestFloor);
     const openR = B && B.openRate != null ? B.openRate : (B && B.baseRate != null ? B.baseRate : 0.10);
-    const markupPp = Math.max(0, Math.round((RULES.rate - openR) * 1000) / 10);
-    return Math.max(floor, base - markupPp);
+    const dear = Math.max(0, Math.min(1, (earns - (openR - RIVAL.ease)) / RIVAL.ease));
+    return Math.round((base - (base - floor) * dear) * 1e6) / 1e6;
   }
 
   // a copy of everything but the history, the computer players' minds too

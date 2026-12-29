@@ -932,6 +932,7 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 .pop .row.frag::after { transform:none; }
 .pop .row.why { cursor:pointer; -webkit-tap-highlight-color:rgba(160,72,44,.16); }
 .pop .acct .row.why::after { flex-basis:14px; flex-shrink:1; margin:0 3px; min-width:0; }
+@media (min-width:600px) and (max-width:653px) { .pop .row.means .unit { display:none; } }   /* the narrowest cards with two columns: "4 of 5" */
 .pop .row.why > span:first-child { text-decoration:underline dotted #A0482C 1.5px; text-underline-offset:2.5px; text-decoration-skip-ink:none; }
 .pop .row.pubdebt > span:first-child, .pop .row.pubdebt b { color:#1E4170; font-weight:700; }
 @media (min-width:540px) and (max-height:460px) {
@@ -9711,6 +9712,19 @@ function stateDebtStreak() {
   return streak;
 }
 
+function meansStreak() {
+  if (!S || !S.history.length) return 0;
+  let streak = 0;
+  for (let k = S.history.length - 1; k >= 0 && streak < GOAL.stateDebtDays; k--) {
+    const r = S.history[k], me = r.seats[0], before = k > 0 ? S.history[k - 1].seats[0] : { debt: RULES.startDebt, net: RULES.startDebt };
+    const both = me.net != null && before.net != null;   // (a day saved before this rule: the bank debt alone)
+    if ((both ? me.net - before.net : me.debt - before.debt) > GOAL.debtTol) break;
+    if (me.written > 0 || (r.events || []).some(e => e.type === 'lendWrite' && e.seat === 0)) break;
+    streak++;
+  }
+  return streak;
+}
+
 const lateFrom = (end = S.history.length) => Math.max(0, end - GOAL.days);
 function mineLate() {
   const n = S.history.length, k0 = lateFrom();
@@ -9733,7 +9747,8 @@ function checkGoal() {
   const g = goalFigures();
   if (!g || !(g.avg > GOAL.avg + 1e-9)) return false;
   if (stateOn() && stateDebtStreak() < GOAL.stateDebtDays) return false;
-  S.goal = { day: g.day, avg: g.avg, town: g.town, state: stateOn(), gov: youState(), seen: false };
+  if (youFam() && meansStreak() < GOAL.stateDebtDays) return false;
+  S.goal = { day: g.day, avg: g.avg, town: g.town, state: stateOn(), gov: youState(), own: youFam(), seen: false };
   return true;
 }
 // a figure that is above 11 never shown as "11.0"
@@ -9755,7 +9770,7 @@ function showGoalIfDue() {
   const G = S.goal, v = { day: G.day, days: GOAL.days, goal: GOAL.avg, debtDays: GOAL.stateDebtDays };
   const word = key => winHTML('goal', key, v);
   hidePop(); openNews(false); openMenu(false);
-  showTownSeal({win:true, day:G.day, portrait:playerPortrait(), reason:word(!G.state ? 'text' : G.gov === false ? 'textStateOther' : 'textState'), figures:[
+  showTownSeal({win:true, day:G.day, portrait:playerPortrait(), reason:word(G.own ? (G.state ? 'textFamilyState' : 'textFamily') : !G.state ? 'text' : G.gov === false ? 'textStateOther' : 'textState'), figures:[
     [word('tileYou'), goalNum(G.avg), word('tileYouNote')],
     [word('tileTown'), f1(G.town), word('tileTownNote')]
   ]});
@@ -10413,6 +10428,12 @@ const goBtnHTML = (sec = 'stall', above = '') => {   // `above`: a line over the
 };
 let coinsTrayMode = 'spend', borrowTrayMode = 'bank', peerOpenRoll = { offer: 0, ask: 0 };
 
+function meansHTML() {
+  if (!youFam() || !S.history.length) return '';
+  const days = meansStreak(), gf = goalFigures(), v = { days, need: GOAL.stateDebtDays }, due = !S.goal && gf && gf.avg > GOAL.avg + 1e-9 && days < GOAL.stateDebtDays;
+  cardTips.meansWhy = () => winHTML('stall', 'meansWhy', v);
+  return `<div class="row why means" role="button" tabindex="0" data-ctip="meansWhy"><span>${winHTML('stall', 'means')}</span><b${due ? ' class="bad"' : ''}>${winHTML('stall', 'meansValue', v).replace(/(\d)(\s+[^\d<>]+)$/, '$1<span class="unit">$2</span>')}</b></div>`;
+}
 function stallAccountsHTML(i, d) {
   const lf = youFam() ? lendFigures() : null;
   const bankIsOpen = !bankOn() || S.bank.open;
@@ -10420,7 +10441,7 @@ function stallAccountsHTML(i, d) {
   const lr = TC.lendRate(S), br = TC.bondRate(S);
   return `<div class="nm" style="color:${nameCol(i)}">${goodSVG(i)}${winHTML('stall', 'title', { trade: SPECIAL_WORD[i] })}</div>
     <div class="row"><span>${winHTML('stall', S.round ? 'incomeYesterday' : 'incomeStart')}</span><b>${f1(S.last[0])}¤</b></div>${makesHTML(0)}
-    ${d > 1e-9 ? `<div class="row"><span>${winHTML('stall', bankIsOpen ? 'oweBank' : 'oweRunoff')}</span><b>${f1(d)}¤</b></div>${temptHTML(d)}` : ''}
+    ${d > 1e-9 ? `<div class="row"><span>${winHTML('stall', bankIsOpen ? 'oweBank' : 'oweRunoff')}</span><b>${f1(d)}¤</b></div>${temptHTML(d)}` : ''}${meansHTML()}
     <div class="bank-rule"></div>
     ${bankIsOpen ? `<div class="row"><span>${winHTML('stall', 'bankRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.rateOf(S, 0) * 100) })}</b></div>`
       : d > 1e-9 ? `<div class="row"><span>${winHTML('stall', 'runoffRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.runoffRate(S) * 100) })}</b></div>` : ''}
@@ -13363,7 +13384,7 @@ const SET_ROWS = {
 
     { k: 'rivalLeast', label: 'but at least', unit: '¤', min: 1, max: 200, step: 1, int: true },
     { k: 'rivalThreshold', label: 'Clara pressure starts at', unit: '¤/day', min: 1, max: 100, step: 0.5 },
-    { k: 'rivalFloor', label: 'down to', unit: '¤/day if raising rates', min: 1, max: 100, step: 0.5 },
+    { k: 'rivalFloor', label: 'down to', unit: '¤/day at high rates', min: 1, max: 100, step: 0.5 },
     { k: 'rivalEnter', label: 'Clara enters after', unit: '¤-days', min: 1, max: 200, step: 1, int: true },
   ],
 
@@ -13428,6 +13449,7 @@ const SET_ORIGINAL = Object.freeze({
   ...TC.ORIGINAL,
 
   startDebt: 20, rate: 0.10, limit: 70, make: 17,
+  window: 8,
   satisfice: 1,
   learn: [0.65, 0.6, 0.25, 0.15, 0.3], conf: [0, 0, 0, 0, 0], start: [0.6, 0.6, 0.6, 0.6, 0.6], stop: [0.4, 0.4, 0.4, 0.4, 0.4],
   base: [0, 0, 0, 0, 0], share: [1, 1, 1, 1, 1],
@@ -13451,7 +13473,7 @@ const SET_ORIGINAL = Object.freeze({
   rivalEquity: 35,
   rivalLeast: 8,
   rivalThreshold: 15,
-  rivalFloor: 10,
+  rivalFloor: 10.5,
   rivalEnter: 12,
   copyRaise: 0,
   satisficeCap: 12,
@@ -13590,8 +13612,8 @@ function renderSettings() {
     + `<button type="button" class="audswitch setfail" id="setRivalMatch" role="switch" aria-checked="${setNow.rivalMatch ? 'true' : 'false'}"><span>Clara’s starting equity</span><span class="audstate" id="setRivalMatchState">${setNow.rivalMatch ? 'Banker’s equity' : 'Fixed'}</span></button>`
     + (!setNow.rivalMatch ? `<div class="srow" id="setRivalEqRow"><label for="set-rivalEquity">${bk('rivalEquity').label}</label>${setInput(bk('rivalEquity'), -1, 'Clara’s starting equity')}</div>`
       : `<div class="srow" id="setRivalLeastRow" title="When Clara opens Bank 2 she brings the banker’s equity, but never less than this."><label for="set-rivalLeast">${bk('rivalLeast').label}</label>${setInput(bk('rivalLeast'), -1, 'Clara’s least starting equity')}</div>`)
-    + `<div class="srow" title="Daily bank interest (families + State) at or below the opening interest rate where Clara’s entry pressure starts accumulating (lets Town Hall lift the banker to 12¤/day at normal rates without triggering Clara)."><label for="set-rivalThreshold">${bk('rivalThreshold').label}</label>${setInput(bk('rivalThreshold'), -1, bk('rivalThreshold').label)}</div>`
-    + `<div class="srow" title="Each +1 percentage point above the opening interest rate lowers Clara’s threshold by 1¤/day down to this floor (so raising rates to reach 11–12¤/day triggers Clara, while low-debt slumps below this stay out)."><label for="set-rivalFloor">${bk('rivalFloor').label}</label>${setInput(bk('rivalFloor'), -1, 'Clara markup floor')}</div>`
+    + `<div class="srow" title="Daily bank interest (families and Town Hall) at which Clara’s pressure starts while the bank’s loans are cheap: on average 2 points below its opening rate, or less. It lets a banker live well on cheap loans to the Town Hall."><label for="set-rivalThreshold">${bk('rivalThreshold').label}</label>${setInput(bk('rivalThreshold'), -1, bk('rivalThreshold').label)}</div>`
+    + `<div class="srow" title="The same while the bank’s loans cost the opening rate or more on average; in a straight line between. A banker who lives on dear loans to the families meets Clara first."><label for="set-rivalFloor">${bk('rivalFloor').label}</label>${setInput(bk('rivalFloor'), -1, 'Clara markup floor')}</div>`
     + `<div class="srow" title="Cumulative excess interest above two-banker subsistence (8¤/day) once town interest reaches the active threshold (e.g. 12 = 1 day at 20¤/day, 2 days at 15¤/day, 3 days at 12¤/day, 4 days at 11¤/day; rumours at 45%, re-entry at 50%)."><label for="set-rivalEnter">${bk('rivalEnter').label}</label>${setInput(bk('rivalEnter'), -1, bk('rivalEnter').label)}</div>`
     + `<button type="button" class="audswitch setfail" id="setRatio" role="switch" aria-checked="${setNow.ratioTarget ? 'true' : 'false'}"><span>Target equity/loans ratio</span><span class="audstate" id="setRatioState">${setNow.ratioTarget ? 'On' : 'Off'}</span></button>`
     + (setNow.ratioTarget ? `<div class="srow sline"><label for="set-bandLow">${bk('bandLow').label}</label>${setInput(bk('bandLow'), -1, 'Bottom of calm band (%)')}${setInput(bk('bandHigh'), -1, 'Top of calm band (%)')}${setInput(bk('keep'), -1, 'Max coins kept a day')}</div>` : '');

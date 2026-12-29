@@ -464,7 +464,8 @@ and the town's net debt keep creeping up while everyone goes on spending $12$.
 \centering
 \caption{Sticky uniform states reached by a simultaneous town-wide shift from the
 opening equilibrium ($s_0 = 8$, $D_0 = 20$, $Y_0 = 10$, $E_0 = 25$). The columns for the
-default AI banker show the tenth day after the shift. Bank credit and deposits expand or contract automatically to sustain whichever spending pace
+default AI banker show the tenth day after the shift, with a single bank in town (at $s = 12$ its interest would
+soon attract a second one; Section~\ref{sec:rival}). Bank credit and deposits expand or contract automatically to sustain whichever spending pace
 the town adopts.}
 \label{tab:sticky-states}
 \small
@@ -514,9 +515,9 @@ own spending, the pioneer carries a permanent debt overhang and compounding $10\
 daily interest. In the live engine (fixed RNG seed \texttt{424242}):
 \begin{itemize}
 \item Starting from $s=8$, if the player spends $12$ alone every day, their Day-1
-debt jumps from $20\coin$ to $24\coin$, reaches $69.9\coin$ by Day~12 (slamming
+debt jumps from $20\coin$ to $24\coin$, reaches $69.5\coin$ by Day~13 (slamming
 into the $70\coin$ borrowing limit), and forces the player's spending back down to
-$7\coin$ on Day~13 under a crushing $\approx 7\coin$/day interest bill---even as
+$8\coin$ on Day~14 and $7\coin$ on Day~15 under a crushing $\approx 7\coin$/day interest bill---even as
 their neighbours enjoy lower debts and rising incomes.
 \item Starting from the slump $s=4$, spending $12$ alone is even more brutal: on
 Day~1 the player's debt leaps to $28\coin$ against stall takings of only $6\coin$,
@@ -778,7 +779,7 @@ the prevailing sales-tax rate $\tau_t$ gives expected after-tax stall income:
 
 To tell whether a neighbour's lower spending is genuinely reducing debt---rather
 than being noise or a lucky sales spike---the engine maintains exponential moving
-averages with window $W = 5$ days (weight $\alpha = 1/W = 0.20$ per day) for each
+averages with window $W = 8$ days (weight $\alpha = 1/W = 0.125$ per day) for each
 family $j$'s handed-over spending $\bar p_{j,t}$, debt repayment $\bar R_{j,t}$,
 and stall income $\bar Y_{j,t}$.
 
@@ -786,9 +787,17 @@ A family $j$ counts as an \emph{observable saver} on day~$t$ if four conditions 
 (i) $j$ started the day in debt ($D_{j,t-1} > 0$);
 (ii) $j$ handed over less than its moving average, $c_{j,t} = p_{j,t} - \bar p_{j,t-1} < 0$;
 (iii) $j$'s moving-average debt repayment is meaningfully positive,
-$\bar R_{j,t} \ge \text{gap}/W = 3/5 = 0.6\coin$/day; and
+$\bar R_{j,t} \ge \text{gap}/W = 3/8 \approx 0.4\coin$/day; and
 (iv) $j$ is \emph{not} inside the $5$-day post-default quiet period (so a bank
 write-off is never mistaken for successful thrift).
+
+The length of this memory matters. Conditions (ii) and (iii) have to hold on the same
+day. A family that saves a single coin a day stops looking unusual once its new habit
+has become its average. With a memory of only $5$ days, that can happen before it has
+visibly paid down enough. Such a quiet saver goes uncopied and can end up as the
+neighbours' moneylender, prospering on their debts without any Town Hall. With $8$ days,
+even slow saving is almost always noticed and copied, and the paradox of thrift catches up
+with it.
 
 For each qualifying saver~$j$, the automata compute an \emph{effectiveness score}:
 \begin{equation}
@@ -1042,69 +1051,81 @@ If the incumbent banker (Mortimer, or a human playing as banker) extracts heavy
 interest profits from the valley, a rival banker---\textbf{Clara Crown} (Bank~2)---is
 drawn into town to compete for borrowers.
 
-\subsection{Rate-adjusted entry threshold and heat accumulation}
+\subsection{Entry threshold and heat accumulation}
 
-Clara watches Bank~1's daily interest income $I_1$ against a \emph{rate-adjusted
-entry threshold} $\Theta(r_1)$ that depends on how far Bank~1 has raised its rate
-above its opening rate $r_{\text{open}} = 10\%$:
+Clara watches Bank~1's daily interest income $I_1$ against an \emph{entry threshold}
+that depends on how dear Bank~1's loans are. What counts is the average rate
+$\bar r_1 = I_1 / L_1$ that Bank~1 earns on \emph{all} its loans, to the families and to the
+Town Hall alike:
 \begin{equation}
-  \Theta(r_1) \;=\; \max\!\Bigl(10,\; 15 \;-\; \max\bigl(0,\, 100(r_1 - r_{\text{open}})\bigr)\Bigr) \coin/\text{day} .
+  \Theta(\bar r_1) \;=\; 15 \;-\; 4.5\,\min\!\Bigl(1,\;
+    \max\Bigl(0,\, \frac{\bar r_1 - 8\%}{2\%}\Bigr)\Bigr) \coin/\text{day} .
   \label{eq:clara-thresh}
 \end{equation}
-At or below $10\%$, Clara ignores Bank~1 unless daily interest reaches $15\coin$/day.
-This design intentionally solves an institutional tension: when the Town Hall lifts
-the valley to full prosperity, a well-behaved incumbent banker at $10\%$ can earn
-$12\coin$/day and enjoy maximum wellbeing without provoking unnecessary entry.
-However, every $+1$ percentage point of markup above $10\%$ lowers the entry
-threshold by $1\coin$/day down to a floor of $10\coin$/day (reached at $15\%+$).
+Where the average loan costs $8\%$ or less, Clara stays away unless daily interest
+reaches $15\coin$/day. From there the threshold falls in a straight line to
+$10.5\coin$/day at the bank's opening rate of $10\%$, and stays there for any higher rate.
 
-Whenever $I_1 \ge \Theta(r_1)$, \emph{entry heat} accumulates each evening by the
+One uniform rule thus draws the line between two ways of living well as a banker. A
+banker who lends cheaply to the Town Hall can earn $12\coin$/day and enjoy
+maximum wellbeing: $60\coin$ owed by the families at $10\%$ and $100\coin$ by the Town
+Hall at $6\%$ average $7.5\%$. A banker who would earn the same from loans to the families
+alone draws in a competitor first, half a coin below the $11$ goods a day needed to win.
+The rule also covers a thin market. When little is owed, only a high rate earns much, and
+at a high rate the threshold is low.
+
+Whenever $I_1 \ge \Theta(\bar r_1)$, \emph{entry heat} accumulates each evening by the
 excess above two-banker subsistence ($8\coin$/day):
 \begin{equation}
   h_t \;=\; \begin{cases}
-    h_{t-1} + \max(1,\, I_{1,t} - 8) & \text{if } I_{1,t} \ge \Theta(r_1), \\
-    \max(0,\, h_{t-1} - 3) & \text{if } I_{1,t} < \Theta(r_1) .
+    h_{t-1} + \max(1,\, I_{1,t} - 8) & \text{if } I_{1,t} \ge \Theta(\bar r_{1,t}), \\
+    \max(0,\, h_{t-1} - 3) & \text{if } I_{1,t} < \Theta(\bar r_{1,t}) .
   \end{cases}
   \label{eq:heat}
 \end{equation}
 Rumours spread once $h_t \ge 5\coin\text{-days}$, and Clara opens Bank~2 as soon as
 $h_t \ge 12\coin\text{-days}$ (for a repeat entry after a prior exit, the threshold
 halves to $6\coin\text{-days}$). For example, if a human banker raises Bank~1's
-rate to $16\%$ at the opening equilibrium, $\Theta(16\%) = 10\coin$, interest jumps
+rate to $16\%$ at the opening equilibrium, $\Theta(16\%) = 10.5\coin$, interest jumps
 to $16.0\text{--}17.0\coin$/day, heat climbs $8.0 \to 17.0 \ge 12$, and
-Clara opens her doors on \textbf{Day~2}.
+Clara opens her doors on \textbf{Day~2}. The rule holds for a computer banker too: if a
+player spends $12$ a day on credit from the opening equilibrium, the families' growing
+debts bring Clara to town on Day~7.
 
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[x=1cm,y=1cm]
   % --- LEFT: Threshold curve vs Bank 1 rate
   \begin{scope}[shift={(0,0)}]
-    \node[font=\small\bfseries,anchor=west] at (-0.1,4.85) {(a) Clara's entry threshold $\Theta(r_1)$};
-    % x: rate 8%..18% -> 0..6.0 (0.6cm per 1pp), y: interest 6..17 -> 0..3.85 (0.35cm per 1 coin)
+    \node[font=\small\bfseries,anchor=west] at (-0.1,4.85) {(a) Clara's entry threshold $\Theta(\bar r_1)$};
+    % x: average rate 5%..17% -> 0..6.0 (0.5cm per 1pp), y: interest 6..17 -> 0..3.85 (0.35cm per 1 coin)
     \fill[Rust!14]
-      (0,3.15) -- (1.2,3.15) -- (4.2,1.40) -- (6.0,1.40) -- (6.0,3.85) -- (0,3.85) -- cycle;
+      (0,3.15) -- (1.5,3.15) -- (2.5,1.575) -- (6.0,1.575) -- (6.0,3.85) -- (0,3.85) -- cycle;
     \fill[Farmer!10]
-      (0,0) -- (6.0,0) -- (6.0,1.40) -- (4.2,1.40) -- (1.2,3.15) -- (0,3.15) -- cycle;
+      (0,0) -- (6.0,0) -- (6.0,1.575) -- (2.5,1.575) -- (1.5,3.15) -- (0,3.15) -- cycle;
 
-    \draw[Ink!65,thick,->] (0,0) -- (6.25,0) node[right,font=\scriptsize] {$r_1$};
+    \draw[Ink!65,thick,->] (0,0) -- (6.25,0) node[right,font=\scriptsize] {$\bar r_1$};
     \draw[Ink!65,thick,->] (0,0) -- (0,4.05) node[above right,font=\scriptsize] {$I_1$ (\coin/day)};
-    \foreach \r/\x in {8\%/0, 10\%/1.2, 12\%/2.4, 14\%/3.6, 16\%/4.8, 18\%/6.0}{
+    \foreach \r/\x in {6\%/0.5, 8\%/1.5, 10\%/2.5, 12\%/3.5, 14\%/4.5, 16\%/5.5}{
       \draw[Ink!50] (\x,0) -- (\x,-0.08) node[below,font=\scriptsize] {\r};
     }
-    \foreach \v/\y in {8/0.70, 10/1.40, 12/2.10, 15/3.15}{
+    \foreach \v/\y in {8/0.70, 10.5/1.575, 12/2.10, 15/3.15}{
       \draw[Ink!50] (0,\y) -- (-0.08,\y) node[left,font=\scriptsize] {\v};
     }
-    % Threshold line: 8-10%: 15; 10-15%: 15->10; 15-18%: 10
-    \draw[Rust,line width=2pt] (0,3.15) -- (1.2,3.15) -- (4.2,1.40) -- (6.0,1.40);
+    % Threshold line: up to 8%: 15; 8-10%: 15->10.5; from 10%: 10.5
+    \draw[Rust,line width=2pt] (0,3.15) -- (1.5,3.15) -- (2.5,1.575) -- (6.0,1.575);
 
     % Key annotated points
-    \fill[Forest] (1.2,2.10) circle (0.09);
-    \node[font=\scriptsize,text=Forest,below right,align=left] at (1.25,2.08) {Happy banker\\$(10\%, 12\coin)$: safe};
+    \fill[Forest] (1.25,2.10) circle (0.09);
+    \node[font=\scriptsize,text=Forest,below,align=center] at (1.16,2.02) {Cheap state loan\\$(7.5\%, 12)$: safe};
 
-    \fill[Rust] (4.8,3.50) circle (0.09);
-    \node[font=\scriptsize,text=Rust,below,align=center] at (4.55,3.36) {Markup $(16\%, 16\coin)$:\\enters in 2 days};
+    \fill[Forest] (2.5,1.40) circle (0.09);
+    \node[font=\scriptsize,text=Forest,right] at (2.6,1.27) {Opening $(10\%, 10)$: safe};
 
-    \node[font=\scriptsize\bfseries,text=Rust!80!black] at (2.8,3.48) {Entry pressure builds};
+    \fill[Rust] (5.5,3.50) circle (0.09);
+    \node[font=\scriptsize,text=Rust,below,align=center] at (4.75,3.42) {Markup $(16\%, 16)$:\\enters in 2 days};
+
+    \node[font=\scriptsize\bfseries,text=Rust!80!black] at (4.25,2.05) {Entry pressure builds};
     \node[font=\scriptsize\bfseries,text=Forest!80!black] at (2.85,0.42) {No entry (heat cools $-3$/day)};
   \end{scope}
 
@@ -1120,9 +1141,10 @@ Clara opens her doors on \textbf{Day~2}.
     \draw[flowarrow,bend left=22] (war.west) to node[left,font=\scriptsize,text=Forest,align=right] {Bank~1\\raises rate} (truce.west);
   \end{scope}
 \end{tikzpicture}
-\caption{Banking competition. (a) Clara Crown's entry threshold steps down from
-$15\coin$/day at $r_1 \le 10\%$ to $10\coin$/day at $r_1 \ge 15\%$, rewarding fair
-pricing while punishing monopoly markups. (b) Once open, Clara plays Tit-for-Tat:
+\caption{Banking competition. (a) Clara Crown's entry threshold falls from
+$15\coin$/day where Bank~1's loans cost $8\%$ or less on average to $10.5\coin$/day
+where they cost $10\%$ or more, so that cheap loans to the Town Hall are rewarded and a
+monopoly on dear private loans is not. (b) Once open, Clara plays Tit-for-Tat:
 cooperating up to a $12\%$ truce ceiling and retaliating sharply against undercutting.}
 \label{fig:clara}
 \end{figure}
@@ -1267,9 +1289,15 @@ When controlled by the AI, the statesman acts as a textbook counter-cyclical
 Keynesian controller: setting $\tau = 0\%$ and borrowing to ramp public spending
 $G$ upward (plus targeted stimulus when families are pinned at $4\coin$) while
 average household spending remains below $11.65$, lifting all five families from
-$s = 4$ to $12$ by Day~6. It then spends the least it may and sets the tax that pays for
-its spending and all the interest, so that debt stops rising (at about $144\coin$ here), while the
+$s = 4$ to $12$ by Day~6. It then sets the tax that pays for
+its spending and all the interest, so that debt stops rising (at about $150\coin$ here), while the
 town settles a little below $12$.
+
+Like every family, the statesman also wants $12$ goods a day for itself. Whatever it buys beyond
+the spending plan above is paid by the sales tax and not borrowed: those coins return to the
+stalls the same day, so the families' takings and the public debt stay about where they would be
+(a balanced-budget expansion). It makes do with less only if the tax would have to pass $45\%$ or
+the stalls would sell out.
 
 How far it goes depends on the interest load $\ell$: all the interest due (to the bank and
 to bondholders) as a share of the $12\coin$ a banker can spend in a day. Interest up to that
@@ -1327,18 +1355,18 @@ prosperity ($12$ goods/day).
     }
     \draw[Ink!35,dashed] (0,3.30) -- (5.85,3.30);
 
-    % G curve: d=1..4:12, 5:7, 6..13:4
+    % G curve: d=1..13:12
     \draw[Amber!85!black,line width=1.8pt,dashed]
-      (0.45,3.3) -- (1.8,3.3) -- (2.25,1.925) -- (2.7,1.1) -- (5.85,1.1);
+      (0.45,3.3) -- (5.85,3.3);
 
-    % Household avg spending: d=0 (slump):4, 1:8.8, 2:9.2, 3:9.8, 4:10.6, 5:11.8, 6:12, 7:11.6, 8..13:11.4
+    % Household avg spending: d=0 (slump):4, 1:8.8, 2:9.2, 3:9.8, 4:10.6, 5:11.8, 6:12, 7,8:11.2, 9,10:11, 11:10.8, 12:11, 13:10.8
     \draw[Forest,line width=2pt]
-      (0,1.1) -- (0.45,2.42) -- (0.9,2.53) -- (1.35,2.695) -- (1.8,2.915) -- (2.25,3.245) -- (2.7,3.3) -- (3.15,3.19) -- (3.6,3.135) -- (4.05,3.135) -- (4.5,3.135) -- (4.95,3.135) -- (5.4,3.135) -- (5.85,3.135);
-    \foreach \x/\y in {0/1.1,0.45/2.42,0.9/2.53,1.35/2.695,1.8/2.915,2.25/3.245,2.7/3.3,3.15/3.19,3.6/3.135,4.05/3.135,4.5/3.135,4.95/3.135,5.4/3.135,5.85/3.135}{
+      (0,1.1) -- (0.45,2.42) -- (0.9,2.53) -- (1.35,2.695) -- (1.8,2.915) -- (2.25,3.245) -- (2.7,3.3) -- (3.15,3.08) -- (3.6,3.08) -- (4.05,3.025) -- (4.5,3.025) -- (4.95,2.97) -- (5.4,3.025) -- (5.85,2.97);
+    \foreach \x/\y in {0/1.1,0.45/2.42,0.9/2.53,1.35/2.695,1.8/2.915,2.25/3.245,2.7/3.3,3.15/3.08,3.6/3.08,4.05/3.025,4.5/3.025,4.95/2.97,5.4/3.025,5.85/2.97}{
       \fill[Forest] (\x,\y) circle (0.075);
     }
 
-    \node[font=\scriptsize,text=Amber!75!black,above] at (4.20,1.12) {Town Hall $G$};
+    \node[font=\scriptsize,text=Amber!75!black,above] at (1.05,3.30) {Town Hall $G$};
     \node[font=\scriptsize,text=Forest,below right,align=left] at (0.62,2.42) {Household\\average};
     \node[font=\scriptsize\bfseries,text=Farmer,above] at (4.05,3.36) {All 5 at $12$ (Day~6)};
   \end{scope}
@@ -1490,7 +1518,7 @@ Group & Parameter & Default & Meaning \\
 \midrule
 \multirow{6}{*}{Automata (\texttt{trust})}
  & \texttt{learn} ($\lambda_i$) & $[0.65, 0.60, 0.25, 0.15, 0.30]$ & Learning speeds (Aggie, Barnaby, Cosima, Dottie, Gideon) \\
- & \texttt{window} / \texttt{gap} & $5$ days / $3\coin$ & Moving-average window / min repayment ($0.6\coin$/day) \\
+ & \texttt{window} / \texttt{gap} & $8$ days / $3\coin$ & Moving-average window / min repayment ($0.375\coin$/day) \\
  & \texttt{start} / \texttt{stop} & $0.60$ / $0.40$ & Confidence hysteresis thresholds to copy / stop \\
  & \texttt{base} / \texttt{share} & $0\coin$ / $1.0$ & Indebted spending formula weights \\
  & \texttt{copyRaise} (\texttt{raise}, \texttt{step}) & $0$ ($2\coin$, $1\coin$) & Copy raising off by default (toggleable) \\
@@ -1504,7 +1532,7 @@ Group & Parameter & Default & Meaning \\
  & \texttt{quietDays} / \texttt{BAIL\_FATIGUE} & $5$ / $3$ days & Post-default quiet period / bail-in fatigue \\
 \midrule
 \multirow{5}{*}{Rival (Clara)}
- & \texttt{rivalThreshold} / \texttt{rivalFloor} & $15\coin$ / $10\coin$ & Daily interest threshold at $\le 10\%$ / floor at $\ge 15\%$ \\
+ & \texttt{rivalThreshold} / \texttt{rivalFloor} & $15\coin$ / $10.5\coin$ & Daily interest threshold at an average rate $\le 8\%$ / $\ge 10\%$ \\
  & \texttt{warn} / \texttt{rivalEnter} / \texttt{reenter} & $5$ / $12$ / $6$ & Rumour / entry / re-entry heat ($\coin$-days above $8\coin$) \\
  & \texttt{cool} / \texttt{rivalMatch} (\texttt{Least}) & $3$/day / $1$ ($8\coin$) & Daily heat cooling / matches Bank~1 equity ($\ge 8\coin$) \\
  & \texttt{truce} / \texttt{floor} / \texttt{step}, \texttt{stepDown} & $12\%$ / $1\%$ / $2$, $8\text{ pp}$ & Duopoly truce cap / war floor / max rate moves \\
