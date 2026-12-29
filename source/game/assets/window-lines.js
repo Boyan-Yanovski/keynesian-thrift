@@ -179,6 +179,7 @@ window.WINDOW_LINES = {
     "titleYours": "Your bank",
     "titleNamed": "{banker}’s bank",
     "titleClosed": "The bank, in receivership",
+    "infoLabel": "What the banker does, and the bank’s rules",
     "townOwes": "the town owes the bank",
     "owedToThis": "owed to this bank",
     "owedByState": "owed by the state",
