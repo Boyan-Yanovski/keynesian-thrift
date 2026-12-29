@@ -35,6 +35,7 @@ window.TUTOR_LINES = {
   },
   "income": {
     "line": "your income tray holds your disposable income: **tap a coin to spend up to it**.",
+    "debt": "You start owing the bank {debt}¤: spend less than what is in your income tray and the rest pays back some of that debt.",
     "pile": "The padlocked pile is the subsistence level, {floor}¤: nobody can spend less.",
     "banker": "Tap a coin to spend up to it. The padlocked pile is the subsistence level, {floor}¤: nobody can spend less."
   },

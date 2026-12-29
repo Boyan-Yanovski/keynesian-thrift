@@ -36,6 +36,37 @@
   const help = iphone ? 'iphone' : ipad ? 'ipad' : installed || !(touch || android) ? '' : fullscreenAble ? 'fullscreen' : 'turn';
   if (help) document.documentElement.dataset.help = help;
   if (!installed && window.isSecureContext && (iphone || ipad || android)) document.documentElement.dataset.install = android ? 'android' : 'apple';
+
+  const LARGER = { tablet: { narrowest: 960, lowest: 620, largest: 1.3 }, computer: { narrowest: 1180, lowest: 720, largest: 2 } };
+  const largerBy = window.largerBy = (wide, high) => {
+    const q = touch || ipad ? LARGER.tablet : LARGER.computer, by = Math.min(q.largest, wide / q.narrowest, high / q.lowest);
+    return by >= 1.04 ? by : 1;
+  };
+  window.drawnLarger = 1;   // how much larger this window's page is drawn: the game draws its canvas that much finer (resize)
+  if (window.top !== window) return;
+  if (ipad) {
+    // An iPad's browser lays out a page as wide as the viewport line says and fits it to its window, sharp at every size.
+    // Read again whenever the window changes (turned, or beside another app). A browser that drew a narrower page larger
+    // without saying so (visualViewport.scale) would have it set back and forth: there it is left as it stands.
+    const line = document.querySelector('meta[name="viewport"]');
+    const fit = () => {
+      const v = window.visualViewport, drawn = v && v.scale > 0 ? v.scale : 1;
+      const wide = (v && v.width > 0 ? v.width : innerWidth) * drawn, high = (v && v.height > 0 ? v.height : innerHeight) * drawn;
+      if (!(wide > 0 && high > 0)) return;
+      const set = /^width=(\d+)/.exec(line.content);
+      if (set && Math.abs(drawn - 1) < .01 && Math.abs(wide - set[1]) < 2) return;
+      const by = largerBy(wide, high), want = by > 1 ? `width=${Math.round(wide / by)}, viewport-fit=cover` : 'width=device-width, initial-scale=1, viewport-fit=cover';
+      window.drawnLarger = by;
+      if (line.content !== want) line.content = want;
+    };
+    fit();
+    for (const type of ['resize', 'orientationchange', 'pageshow']) addEventListener(type, fit, { passive: true });
+  } else if (!iphone && !navigator.webdriver && largerBy(Math.max(screen.width, screen.height), Math.min(screen.width, screen.height)) > 1) {
+    // A computer's browser does not read that line, and Chrome on a tablet forgets it in full screen: they get a frame (the
+    // last script of the page). The screen says whether, the window by how much, at every resize. (Not in a browser driven
+    // by a test: the checks look into the page itself. check-larger.cjs asks for the frame.)
+    document.documentElement.dataset.larger = '';
+  }
 })();
 </script>
 <style id="marketStyle">
@@ -79,6 +110,7 @@ strong { font-weight:700; }
 }
 
 * { box-sizing:border-box; }
+html[data-help="ipad"] body { touch-action:manipulation; }
 html, body { margin:0; padding:0; background:var(--paper); color:var(--ink); height:100%; }
 body {
   font-family:'Pagella', 'Palatino Linotype', Palatino, Georgia, serif;
@@ -1068,6 +1100,16 @@ body { font-family:'LedgerMid', 'Ledger', 'Pagella', Georgia, serif; }
 @media (max-height:460px) { #runOv { padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px)); } #runOv .run-btn { padding:5px 14px 6px; min-height:36px; font-size:.84rem; } }
 #introOv .btns .bigbtn { flex:1 1 auto; min-width:0; }
 #tutorBtn .nw { white-space:nowrap; }
+#introOv[data-first] #introBtns:not([data-loading]) #tutorBtn { position:relative; animation:firstLight 1.9s ease-in-out .4s infinite; }
+#introOv[data-first] #introBtns:not([data-loading]) #tutorWord { display:inline-block; animation:firstWord 1.9s ease-in-out .4s infinite; }
+#introOv[data-first] #introBtns:not([data-loading]) #tutorBtn::after {   /* the light round it: the button's own edges stay where they are */
+  content:''; position:absolute; inset:-2px; border-radius:6px; pointer-events:none; opacity:0;
+  box-shadow:0 0 0 3px rgba(255,214,104,.95), 0 0 20px 8px rgba(233,170,40,.9); animation:firstGlow 1.9s ease-in-out .4s infinite;
+}
+@keyframes firstLight { 50% { filter:brightness(1.1); } }
+@keyframes firstWord { 50% { transform:scale(1.045); } }
+@keyframes firstGlow { 50% { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { #introOv[data-first] #introBtns:not([data-loading]) :is(#tutorBtn, #tutorWord) { animation:none; } #introOv[data-first] #introBtns:not([data-loading]) #tutorBtn::after { animation:none; opacity:.8; } }
 .folk {
   --reserve:335px;
   display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px; margin:0 auto;
@@ -1649,12 +1691,19 @@ html[data-install] .first-foot {
   content:''; position:absolute; inset:-1px; z-index:-1; border:1px solid #CDBF98; border-radius:1px; background:#FBF6E6;
   box-shadow:1px 3px 6px rgba(0,0,0,.28); transform:rotate(-1.6deg);
 }
+.tutor .note::before { animation:tutorPaper 1.9s ease-in-out .5s infinite; }
+.tutor .note::after {
+  content:''; position:absolute; inset:-1px; z-index:-2; border-radius:4px; transform:rotate(-1.6deg); opacity:0;
+  box-shadow:0 0 0 3px rgba(214,150,30,.95), 0 0 20px 9px rgba(255,214,104,.95); animation:tutorGlow 1.9s ease-in-out .5s infinite;
+}
+@keyframes tutorPaper { 50% { transform:rotate(-1.6deg) scale(1.035, 1.075); } }
+@keyframes tutorGlow { 50% { opacity:1; transform:rotate(-1.6deg) scale(1.035, 1.075); } }
 .tutor .note svg { flex:0 0 auto; width:34px; height:34px; }
 .tutor .note svg path, .tutor .note svg rect, .tutor .note svg circle { fill:none; stroke:#33240F; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 @media (max-height:460px) { .tutor .note { font-size:.9rem; } .tutor .note svg { width:28px; height:28px; } }
 .tutor .note.oncard { font-size:.9rem; }
 @media (prefers-reduced-motion: reduce) {
-  .tutor .note { animation:none; }
+  .tutor .note, .tutor .note::before, .tutor .note::after { animation:none; }
   .tutor .ink .draw { animation:none; stroke-dashoffset:0; }
 }
 .newsy { position:absolute; inset:0; z-index:12; pointer-events:none; overflow:hidden; }
@@ -1994,7 +2043,8 @@ window.onerror = (m, s, l) => { window.__errs.push(m + ' @' + l); };
 const TC = ThriftAmounts, RULES = TC.RULES;
 
 const phoneViewport = window.frameElement?.id === 'phoneViewport' ? window.frameElement : null;
-const gameWindow = phoneViewport ? parent : window;
+const gameWindow = phoneViewport || window.frameElement?.id === 'pageFrame' ? parent : window;
+const pageDrawn = () => gameWindow.drawnLarger || 1;   // how much larger than its own pixels the page is drawn
 const PARAMS = new URLSearchParams(gameWindow.location.search);
 //[web]
 const BOTRULE = 'trust', CARD = 2;
@@ -6290,11 +6340,12 @@ const ctx = scene.getContext('2d', { alpha: false });
 // over the day's set at the start draws at 1.5 too (see boot).
 const LEAN = Math.min(screen.width || 1e4, screen.height || 1e4) < 500 || navigator.deviceMemory <= 4;
 let dprCap = LEAN ? 1.5 : 2;
-let dpr = Math.min(dprCap, window.devicePixelRatio || 1);
-const BAKE = Math.max(2, dpr);   // sprites bake sharper than the screen so zoom stays crisp
+const ownDpr = () => Math.min(dprCap, window.devicePixelRatio || 1);
+let dpr = ownDpr() * pageDrawn();
+const BAKE = Math.max(2, ownDpr());   // sprites bake sharper than the screen so zoom stays crisp
 // the buildings, stalls and landmarks bake sharper still on a sharp screen, so
 // their small cubes hold up when the camera closes in (the ground keeps BAKE)
-const SPR = LEAN ? BAKE : Math.max(BAKE, Math.min(3, Math.round(dpr * 1.5)));
+const SPR = LEAN ? BAKE : Math.max(BAKE, Math.min(3, Math.round(ownDpr() * 1.5)));
 let cw = 1, ch = 1;
 let off = null, offCtx = null;  // the night layer, drawn while dusk falls or dawn breaks
 
@@ -6457,7 +6508,7 @@ function manualCam() { autoCam = false; if (view.z <= 1.001) camAtHall = false; 
 function resize() {
   const r = wrap.getBoundingClientRect();
   cw = Math.max(1, r.width); ch = Math.max(1, r.height);
-  dpr = Math.min(dprCap, window.devicePixelRatio || 1);
+  dpr = ownDpr() * pageDrawn();
   scene.width = Math.round(cw * dpr); scene.height = Math.round(ch * dpr);
   ctx.fillStyle = PAL.wild; ctx.fillRect(0, 0, scene.width, scene.height);   // the canvas is opaque: meadow, never black, until the next frame
   if (off && off.width) { off.width = scene.width; off.height = scene.height; }
@@ -13420,6 +13471,7 @@ function openMarket() {
   pickFlush();
   $('firstPage').hidden = true;   // passed already, unless a test skips it
   $('introOv').hidden = true; setStarted(true);
+  notePlayed();
   $('score').hidden = false;
   measurePanel();               // the corner's buttons are there now
   keepScreenOn();
@@ -14006,9 +14058,21 @@ async function findLatest() {
   if (best && !(runLatest && String(runLatest.savedAt) >= String(best.savedAt))) runLatest = best;
   showContinue();
 }
+
+const PLAYED_KEY = 'thrift-played';
+let playedHere = false;
+function hasPlayed() {
+  try { return playedHere || !!runLatest || localStorage.getItem(PLAYED_KEY) === '1'; } catch (e) { return playedHere || !!runLatest; }
+}
+function notePlayed() {
+  playedHere = true;
+  try { localStorage.setItem(PLAYED_KEY, '1'); } catch (e) { /* for this visit only */ }
+  $('introOv').removeAttribute('data-first');
+}
 function showContinue() {
   const b = $('contBtn'), d = runLatest;
   b.hidden = !d;
+  $('introOv').toggleAttribute('data-first', !hasPlayed());
   if (d) {
 
     const what = winHTML('setup', 'continueWhat', { name: d.you, day: d.day + 1 });
@@ -14254,7 +14318,9 @@ const inFullscreen = () => !!(gameWindow.document.fullscreenElement || gameWindo
 function goFullscreen(opening = false) {
   const handheld = 'fullscreenAble' in MARKS;
   if (inFullscreen() || (!handheld && !opening)) return;
-  const lockLandscape = () => screen.orientation?.lock?.('landscape');
+
+  if (MARKS.help === 'ipad') return;
+  const lockLandscape = () => gameWindow.screen.orientation?.lock?.('landscape');
   if (INSTALLED) {
     if (TOUCH && !phoneViewport) Promise.resolve().then(lockLandscape).catch(() => {});
     return;
@@ -14283,7 +14349,7 @@ function noteFullscreen() {
 // keeps its own timing.
 let screenHeld = null, screenAsked = false;
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-const INSTALLED = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+const INSTALLED = gameWindow.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || gameWindow.navigator.standalone === true;
 const screenStaysOn = () => !document.hidden && (inFullscreen() || INSTALLED || (started && TOUCH));
 async function keepScreenOn() {
   if (!screenStaysOn()) {
@@ -14343,7 +14409,7 @@ for (const type of ['pageshow', 'focus', 'resize']) addEventListener(type, noteF
 let barAsks = 0;
 function statusBarShown() {
   if (!INSTALLED || !/Android/i.test(navigator.userAgent) || inFullscreen()) return false;
-  const top = screen.height - innerHeight, side = screen.width - innerWidth;   // a bar's height; more is a split screen
+  const top = screen.height - gameWindow.innerHeight, side = screen.width - gameWindow.innerWidth;   // a bar's height; more is a split screen
   return top >= 10 && top <= 80 && side >= -2 && side <= 80;
 }
 addEventListener('pointerup', () => {
@@ -14359,13 +14425,13 @@ gameWindow.document.addEventListener('fullscreenchange', () => { if (INSTALLED &
 $('fsBtn').addEventListener('click', () => goFullscreen());
 noteFullscreen();
 
-const HOLD_BACK = INSTALLED && /Android/i.test(navigator.userAgent) && 'CloseWatcher' in window;
+const HOLD_BACK = INSTALLED && /Android/i.test(navigator.userAgent) && 'CloseWatcher' in gameWindow;
 let backWatch = null, backNoteTimer = 0;
 function holdBack(on) {
   if (!HOLD_BACK) return;
   if (!on) { const w = backWatch; backWatch = null; w?.destroy(); return; }
   if (backWatch) return;
-  const w = backWatch = new CloseWatcher();
+  const w = backWatch = new gameWindow.CloseWatcher();
   w.onclose = () => { if (backWatch !== w) return; backWatch = null; holdBack(true); steppedBack(); };
 }
 function steppedBack() {
@@ -14383,6 +14449,7 @@ holdBack(true);
 
 // ------------------------- start -------------------------
 new ResizeObserver(resize).observe(wrap);
+addEventListener('drawnlarger', resize);
 resize();
 newGame();
 findLatest();
@@ -14408,7 +14475,9 @@ function tutorSay(k) {
   if (TUTOR_LOOK.includes(k)) return tutorText(k, tutorInput());
   if (k === 'income') {
     const pile = document.querySelector('#pop .tray.inc .pile') ? tutorText('income', 'pile', { floor: num(subsist()) }) : '';
-    return [tutorText('income', 'line'), pile].filter(t => t.trim()).join(' ');
+
+    const debt = RULES.startDebt > 0 && S.debt[0] > 1e-9 ? tutorText('income', 'debt', { debt: num(RULES.startDebt) }) : '';
+    return [tutorText('income', 'line'), debt, pile].filter(t => t.trim()).join(' ');
   }
   if (k === 'borrow' || k === 'borrowRolls') return tutorText('borrow', k === 'borrow' ? 'coins' : 'rolls');
 
@@ -14631,13 +14700,25 @@ function tutorCardSpot(v, note) {
     if (nh <= R.h) return { x: R.x + (R.w - nw) / 2, y: Math.max(R.y, Math.min(R.y + R.h - nh, v.at.y + v.at.h / 2 - nh / 2)) };
     note.style.maxWidth = '';
   }
-  const nw = note.offsetWidth, nh = note.offsetHeight, t = v.at, c = v.card || t;
-  const fit = (x, y) => ({ x: Math.max(m, Math.min(W.w - nw - m, x)), y: Math.max(m, Math.min(W.h - nh - m, y)) });
-  const ty = t.y + t.h / 2 - nh / 2, tx = t.x + t.w / 2 - nw / 2, spots = [];
-  for (const [r, g] of [[c, 18], [t, 30]]) spots.push(fit(r.x + r.w + g, ty), fit(r.x - g - nw, ty), fit(tx, r.y - g - nh), fit(tx, r.y + r.h + g));
-  const ov = (p, r) => r ? Math.max(0, Math.min(p.x + nw, r.x + r.w) - Math.max(p.x, r.x)) * Math.max(0, Math.min(p.y + nh, r.y + r.h) - Math.max(p.y, r.y)) : 0;
-  const cost = p => v.keep.reduce((a, [r, wt]) => a + wt * ov(p, r), 0);
-  return spots.reduce((best, p) => cost(p) < cost(best) - 1 ? p : best);
+  const t = v.at, c = v.card || t;
+  // the place that covers least, with the note at most `wide` across (0: as wide as notes are)
+  const bestAt = wide => {
+    note.style.maxWidth = wide ? wide + 'px' : '';
+    const nw = note.offsetWidth, nh = note.offsetHeight;
+    const fit = (x, y) => ({ x: Math.max(m, Math.min(W.w - nw - m, x)), y: Math.max(m, Math.min(W.h - nh - m, y)) });
+    const ty = t.y + t.h / 2 - nh / 2, tx = t.x + t.w / 2 - nw / 2, spots = [];
+    for (const [r, g] of [[c, 18], [t, 30]]) spots.push(fit(r.x + r.w + g, ty), fit(r.x - g - nw, ty), fit(tx, r.y - g - nh), fit(tx, r.y + r.h + g));
+    spots.push(fit(c.x + c.w / 2 - nw / 2, c.y - 12 - nh));
+    const ov = (p, r) => r ? Math.max(0, Math.min(p.x + nw, r.x + r.w) - Math.max(p.x, r.x)) * Math.max(0, Math.min(p.y + nh, r.y + r.h) - Math.max(p.y, r.y)) : 0;
+    const cost = p => v.keep.reduce((a, [r, wt]) => a + wt * ov(p, r), 0);
+    const p = spots.reduce((best, q) => cost(q) < cost(best) - 1 ? q : best);
+    return { p, cost: cost(p), wide };
+  };
+
+  let b = bestAt(0);
+  if (b.cost > 1) for (const wide of [340, 400, 460]) if (wide <= W.w - 2 * m) { const q = bestAt(wide); if (q.cost < b.cost * .8 - 1) b = q; }
+  note.style.maxWidth = b.wide ? b.wide + 'px' : '';
+  return b.p;
 }
 function tutorPlace(v, el) {
   const W = tutorSize(), key = [W.w, W.h, tutorRound(v.at), tutorRound(v.at2), tutorRound(v.area), tutorRound(v.card), tutorRound(v.room)].join('|');
@@ -15228,7 +15309,7 @@ let bootBake = 0;
     const b0 = performance.now();
     getSet('l');
     bootBake = performance.now() - b0;
-    if (bootBake > SLOW_BAKE && dpr > 1.5) { dprCap = 1.5; resize(); }
+    if (bootBake > SLOW_BAKE && ownDpr() > 1.5) { dprCap = 1.5; resize(); }
     requestAnimationFrame(t => {
       frame(t);
       requestAnimationFrame(() => { window.thriftTest.ready = true; prepareMarket(); });
@@ -15248,33 +15329,48 @@ let bootBake = 0;
     doc.body.append(doc.importNode(scripts.content, true));
     scripts.remove();
   }
-  if (document.documentElement.dataset.help !== 'iphone') {
+
+  const larger = 'larger' in document.documentElement.dataset;
+  if (document.documentElement.dataset.help !== 'iphone' && !larger) {
     launch(document);
     return;
   }
   const frame = document.createElement('iframe');
-  frame.id = 'phoneViewport';
+  frame.id = larger ? 'pageFrame' : 'phoneViewport';
   frame.title = 'Keynesian Thrift';
-  frame.allow = 'fullscreen; autoplay';
+  frame.allow = larger ? 'fullscreen; autoplay; screen-wake-lock; web-share' : 'fullscreen; autoplay';
   frame.srcdoc = '<!doctype html><html lang="en"><head><title>Keynesian Thrift</title></head><body></body></html>';
   const shell = document.createElement('style');
   shell.textContent = `
     html, body { margin:0; height:100%; overflow:hidden; background:#182B20; }
+    #pageFrame { position:fixed; left:0; top:0; border:0; transform-origin:0 0; }
     #phoneViewport { position:fixed; inset:0; border:0; width:100vw; height:100dvh; transform-origin:0 0; }
     @media (orientation:portrait) {
       #phoneViewport[data-landscape] { width:100dvh; height:100vw; transform:translateX(100vw) rotate(90deg); }
     }`;
+  // a whole number of its own pixels each way, filling the window
+  const fit = () => {
+    const wide = document.documentElement.clientWidth, high = document.documentElement.clientHeight, by = window.largerBy(wide, high);
+    const w = Math.round(wide / by), h = Math.round(high / by);
+    if (!w || !h) return;
+    const was = window.drawnLarger;
+    window.drawnLarger = by;
+    Object.assign(frame.style, { width: w + 'px', height: h + 'px', transform: by === 1 ? 'none' : `scale(${wide / w}, ${high / h})` });
+    if (Math.abs(by - was) > 1e-4) frame.contentWindow?.dispatchEvent(new Event('drawnlarger'));
+  };
   frame.addEventListener('load', () => {
     const doc = frame.contentDocument;
     Object.assign(doc.documentElement.dataset, document.documentElement.dataset);
     doc.head.append(document.getElementById('marketStyle'));
     doc.body.append(document.getElementById('stage'), ...document.querySelectorAll('script[id^="tune-"]'));
     launch(doc);
+    if (larger) frame.contentWindow.focus();   // the keyboard is the game's from the start
   }, {once:true});
   // The title can paint while the embedded music at the end of the page arrives.
   document.addEventListener('DOMContentLoaded', () => {
     document.head.append(shell);
     document.body.append(frame);
+    if (larger) { fit(); addEventListener('resize', fit, { passive: true }); }
   }, {once:true});
 })();
 </script>

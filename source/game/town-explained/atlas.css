@@ -263,6 +263,9 @@ footer { border-top:1px solid #bba072; background:linear-gradient(#fff9e9,#f2e8c
 @media (min-aspect-ratio:11/10) and (min-height:671px) {
   .sheet[data-chapter=funds] { grid-template-columns:44% 54% }
   .sheet[data-chapter=funds] h1 { font-size:clamp(34px,min(3.94vw,7.36dvh),74px) }
+  .sheet[data-chapter=town] article { padding-block:1.55dvh }
+  .sheet[data-chapter=town] p+p { margin-top:.6em }
+  .sheet[data-chapter=town] .thought { margin-top:.8em }
 }
 @media (max-aspect-ratio:11/10) and (max-width:580px) {
   .sheet:is([data-chapter=funds],[data-chapter=state]) article { padding-block:.8em .2em }
