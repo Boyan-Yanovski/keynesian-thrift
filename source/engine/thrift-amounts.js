@@ -1217,7 +1217,8 @@
       stateSummary = { spend: govSpend, paid: govPaid, back: govBack, tax: taxTotal, taxRate: tau, interest: govInt, rate: stateRateOf(game),
         stimEach, stimulus: stimTotal, stimTotal: G.stimTotal,
         bonds: bondTotal(game), bondRate: br, bondPaid, bondUnpaid, bondRepaid, borrowedTown: morning.took,
-        debt: G.debt, delta: G.debt - startGovDebt, start: startGross, paidDown: paidDownGov, human: !!G.human, treats: G.treats };
+        debt: G.debt, delta: G.debt - startGovDebt, start: startGross, paidDown: paidDownGov, human: !!G.human, treats: G.treats,
+        why: G.human ? null : G.why || null };
     }
     game.round += 1;
 
@@ -2332,6 +2333,7 @@
       const tau = Math.round(Math.min(0.45, Math.max(tauSafe, Math.min(tauNeed, tauSafe + 0.08))) * 100) / 100;
       setStateTax(game, tau);
       G.lift = false;
+      G.why = { k: 'cool', room, tax: tau };
       return { spend: 0, stim: 0 };
     }
     if (G.lift == null) G.lift = avgPaid < top - EPS;                    // on taking office: anything under the lift's end
@@ -2348,6 +2350,7 @@
     if (G.lift) {
       const tau0 = Math.round(Math.min(0.45, balTau * (1 - room)) * 100) / 100;
       setStateTax(game, tau0);
+      G.why = { k: 'lift', room, tax: tau0 };
       const maxSafe = Math.max(0, Math.floor(K * (cap - 0.6 - allPaidAvg) - B_exp));
       const wantPerStall = Math.max(0, (goal + 1.5 + avgPrivInt) - (allPaidAvg + B_exp / K));
       const spend = nearStep(Math.min(sCap, maxSafe, Math.max(3, Math.min(12, K * wantPerStall))) * Math.max(0.34, room));
@@ -2367,6 +2370,7 @@
     const safe = Math.max(0, 1 - keep / Math.max(1, grossFor(least)));
     const tau0 = Math.ceil(Math.min(0.45, balTau, safe) * 100 - 1e-6) / 100;
     setStateTax(game, tau0);
+    G.why = { k: 'hold', room, tax: tau0, eased: safe < Math.min(0.45, balTau) - EPS };
     return { spend: own(least, tau0), stim: 0 };
   }
   // Helper: rolling wellbeing series for a family seat (`kind === 'fam'`) or banker (`kind === 'bank1' | 'bank2'`)

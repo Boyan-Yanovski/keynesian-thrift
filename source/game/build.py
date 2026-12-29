@@ -389,6 +389,11 @@ def main(web=False):
     assert bank.startswith('window.BANK_LINES = ') and bank.endswith(';'), 'bank-lines.js is not as expected'
     bank = json.loads(bank[len('window.BANK_LINES = '):-1])
     html = html.replace('@@BANK_LINES@@', json.dumps(bank, ensure_ascii=False).replace('<', '\\u003c'))
+    # what the computer governor says, in each character's words, and the reasons for a new tax in the news
+    gov = (HERE / 'assets' / 'governor-lines.js').read_text().strip()
+    assert gov.startswith('window.GOVERNOR_LINES = ') and gov.endswith(';'), 'governor-lines.js is not as talk-editor.html writes it'
+    gov = json.loads(gov[len('window.GOVERNOR_LINES = '):-1])
+    html = html.replace('@@GOVERNOR_LINES@@', json.dumps(gov, ensure_ascii=False).replace('<', '\\u003c'))
     # the words of the tutorial's notes (the same page, its tab "The tutorial", 2026-11-09)
     tutor = (HERE / 'assets' / 'tutor-lines.js').read_text().strip()
     assert tutor.startswith('window.TUTOR_LINES = ') and tutor.endswith(';'), 'tutor-lines.js is not as talk-editor.html writes it'

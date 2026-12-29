@@ -4651,6 +4651,10 @@ const onRateSign2 = (x, y) => rivalOpen() && onRateSignAt(x, y, LAY.rateSign2);
 const onTaxSign = (x, y) => stateOn() && onRateSignAt(x, y, LAY.taxSign);
 const onHplate = (x, y) => stateOn() && x > LAY.hplate.x - 42 && x < LAY.hplate.x + 42 && y > LAY.hplate.y - 36 && y < LAY.hplate.y + 12;
 
+const nearHallSigns = (x, y) => { const h = 22 / camK(), at = (cx, cy) => Math.abs(x - cx) < h && Math.abs(y - cy) < h;
+  return stateOn() && !youState() && (at(LAY.hplate.x, LAY.hplate.y - 12) || at(LAY.taxSign.x + 15, LAY.taxSign.y - 20)); };
+const onGovernor = (x, y) => { const v = stateOn() && folkOf(STATE_ROLE); return !!v && !v.hidden && !v.gone && Math.hypot(x - v.x, y - v.y + 8) < 14; };
+
 // The villagers: little cube folk, each dressed for the family's trade with
 // the family's colour as the main garment, so a person matches their stall:
 // Aggie in a straw hat with a band of their colour, a braid and a linen apron,
@@ -8644,9 +8648,9 @@ function pullAside(m) {
     // resuming the errand never sends someone into another buyer's spot.
     v.mv = null; leaveLine(v);
   }
-  if (i === N || i === RIVAL_ROLE) {
-    const riv = i === RIVAL_ROLE, gate = riv ? GATES[2] : GATES[1], road = riv ? LAY.bank2Road : LAY.bankRoad;
-    const toGreen = riv ? bank2ToGreen : bankToGreen;
+  if (i === N || i === RIVAL_ROLE || i === STATE_ROLE) {
+    const riv = i === RIVAL_ROLE, hall = i === STATE_ROLE, gate = hall ? GATES[3] : riv ? GATES[2] : GATES[1], road = hall ? LAY.hallRoad : riv ? LAY.bank2Road : LAY.bankRoad;
+    const toGreen = hall ? hallToGreen : riv ? bank2ToGreen : bankToGreen;
     let rest = null;
     if (v.mv) { rest = restOfWalk(v); v.mv = null; }
     if (rest && rest.length) {
@@ -8681,15 +8685,15 @@ function pullAside(m) {
 
 const meetFrom = i => i === STATE_ROLE ? LAY.hallStep : i === RIVAL_ROLE ? LAY.bank2Step : i === N ? LAY.bankStep : STALL[i].c;
 function meetNeighbour(i) {
-  if (i < N ? famGone(i) : i === RIVAL_ROLE ? !rivalOpen() : i === STATE_ROLE ? !stateOn() : bankerGone()) return;
+  if (i < N ? famGone(i) : i === RIVAL_ROLE ? !rivalOpen() : i === STATE_ROLE ? !stateOn() || youState() : bankerGone()) return;
   hidePop();
   const me = folkOf(youRole()), s = meetFrom(i).x < meetFrom(youRole()).x ? -1 : 1;
   endMeet(true);              // someone else was talking: they go back, and you stay
   talkTurns++;
   const y = PC.y + MEET.below;
-  const said = i === RIVAL_ROLE ? rivalTalkFor() : i === N ? bankTalkFor() : talkFor(i);
+  const said = i === RIVAL_ROLE ? rivalTalkFor() : i === STATE_ROLE ? govTalkFor() : i === N ? bankTalkFor() : talkFor(i);
   meet = { i, s, to: { them: { x: PC.x + s * MEET.gap, y }, me: { x: PC.x - s * MEET.gap, y } }, state: 'call', t: 0, held: null, text: said.text, key: said.key, keepCam: false };
-  run.chats.push({ day: S.round + 1, who: i === RIVAL_ROLE ? rivalName() : i === N ? BANKER.name : NAMES[i], key: said.key, text: said.text });
+  run.chats.push({ day: S.round + 1, who: i === RIVAL_ROLE ? rivalName() : i === STATE_ROLE ? STATE_LEADER.name : i === N ? BANKER.name : NAMES[i], key: said.key, text: said.text });
   saveRun();
   talked[i] = S.round;
   makeRoom();
@@ -8742,6 +8746,7 @@ function endMeet(now) {
     if (m.i === N && bankOn() && !S.bank.open) { if (REDUCED) sitOutside(them); else { them.steps = [{ to: bankToStep(them, { x: LAY.bankStep.x - 8, y: LAY.bankStep.y + 10 }) }, { fn: () => sitOutside(them) }]; them.brain = null; } }
     else if (m.i === N && !them.steps.length && !them.brain && !REDUCED) them.steps = [{ to: bankToStep(them, homeSpot(N)) }, { fn: () => { them.face = 1; them.back = false; } }];
     else if (m.i === RIVAL_ROLE && !them.steps.length && !them.brain && !REDUCED) them.steps = [{ to: bank2ToStep(them, homeSpot(RIVAL_ROLE)) }, { fn: () => { them.face = 1; them.back = false; } }];
+    else if (m.i === STATE_ROLE && !them.steps.length && !them.brain && !REDUCED) them.steps = [{ to: hallToStep(them, homeSpot(STATE_ROLE)) }, { fn: () => { them.face = -1; them.back = false; } }];
   }
   if (me) { me.mv = null; me.steps.length = 0; me.wait = 0; }
   if (now || !me) return;
@@ -9366,7 +9371,9 @@ function morningNews(res, serve = true) {
   if (res.town && res.town.state && !S.state.human) {
     const st = res.town.state, prevSt = prev && prev.town && prev.town.state;
     if (prevSt && Math.abs((st.taxRate || 0) - (prevSt.taxRate || 0)) > 0.004) {
-      out.push(`${STATE_LEADER.name} at the Town Hall ${st.taxRate > prevSt.taxRate ? 'raised' : 'lowered'} the sales tax from ${num(prevSt.taxRate * 100)}% to ${num(st.taxRate * 100)}%.`);
+      const v = { leader: STATE_LEADER.name, was: num(prevSt.taxRate * 100), now: num(st.taxRate * 100) }, why = govTaxWhy(st, prevSt);
+
+      out.push(why ? newsFill(String(GOV_LINES.news[why] || ''), v) : `${v.leader} at the Town Hall ${st.taxRate > prevSt.taxRate ? 'raised' : 'lowered'} the sales tax from ${v.was}% to ${v.now}%.`);
     }
   }
   const me = res.seats[0];
@@ -11496,6 +11503,58 @@ function bankTalkFor() {
   return { key: 'bank:' + key, text: bankLine(key, vars) || bankLine(key === 'goneAgain' || key === 'gone' ? 'gone' : 'calm', vars) };
 }
 
+const GOV_LINES = /*GOVERNOR*/@@GOVERNOR_LINES@@/*END-GOVERNOR*/;
+const GOV_WHO = [...TALK_WHO, 'mortimer'];   // Mortimer after losing the bank and running a stall; Clara never governs
+const GOV_BIG = 0.05;                        // a tax moved by 5 points or more is something to talk about
+const govDay = k => { const h = S && S.history[S.history.length - 1 - k]; return h && h.town ? h.town.state || null : null; };
+const govMoved = (st, was) => (st ? st.taxRate || 0 : 0) - (was ? was.taxRate || 0 : 0);
+// why the tax changed, from the engine's note of its own rule (state.why): the part of the tax that moved most, the one
+// for the debt and the interest (why.tax) or the one for the Town Hall's own goods (the rest). '' without a note
+function govTaxWhy(st, was) {
+  const w = st && st.why, d = govMoved(st, was);
+  if (!w || Math.abs(d) <= 0.004) return '';
+  const base = w.tax - (was && was.why ? was.why.tax : was ? was.taxRate || 0 : 0);
+  if (base * d <= 0 || Math.abs(base) < Math.abs(d) / 2 - 1e-9) return d > 0 ? 'upOwn' : 'downOwn';
+  if (d > 0) return w.k === 'cool' ? 'upBusy' : w.k === 'lift' ? 'upInterest' : 'upDebt';
+  const before = was && was.why;
+  if (w.k === 'lift' && (!before || before.k !== 'lift' || w.room > before.room + 0.02)) return 'downLift';
+  return w.k === 'cool' || w.eased ? 'downFamilies' : 'downEnough';
+}
+// the first that fits, in this order
+function govTalkFor() {
+  const st = govDay(0), was = govDay(1), w = st && st.why, d = govMoved(st, was), why = govTaxWhy(st, was);
+  const vars = { you: youBank() ? BANKER.name : NAMES[YOU], me: STATE_LEADER.name, tax: num(TC.stateTaxRate(S) * 100), was: num((was ? was.taxRate || 0 : 0) * 100),
+    debt: num(Math.round(publicDebt())), interest: f1(TC.stateDue(S)).replace(/\.0$/, ''), each: num(st ? st.stimEach || 0 : 0) };
+  const who = GOV_WHO[castOf(STATE_ROLE)] || GOV_WHO[0];
+  const say = k => {
+    const lines = String((GOV_LINES.talk[k] && GOV_LINES.talk[k][who]) || '').split('\n').map(t => t.trim()).filter(Boolean);
+    return lines.length ? lines[talkTurns % lines.length].replace(/\{(\w+)\}/g, (m, q) => q in vars ? vars[q] : m) : '';
+  };
+  const checks = x => !!x && (x.stimEach || 0) > 0.05;
+  // how things stand, with nothing new: a town that spends enough (within a good of full wellbeing), one lifted on credit,
+  // or one that needs a lift with little room left to borrow
+  const here = S.history.length ? S.history[S.history.length - 1].seats.filter((x, s) => !TC.gone(S, s)) : [];
+  const well = here.length > 0 && here.reduce((a, x) => a + x.paid, 0) / here.length >= TC.targetWellbeing(S) - 1 - 1e-6;
+  const now = w && w.k !== 'lift' && (well || w.room >= 0.5) ? 'hold' : w && w.room >= 0.5 ? 'lift' : 'tight';
+  const key = talked[STATE_ROLE] === S.round ? 'again'
+    : bankOn() && !S.bank.open ? 'closed'
+    : !w || st.human ? 'first'                              // no day played in office yet
+    : checks(st) && !checks(was) ? 'checksOn'
+    : w.k === 'cool' ? 'busy'
+    : !checks(st) && checks(was) && w.room >= 0.5 ? 'checksOff'
+    : d >= GOV_BIG - 1e-6 && why !== 'upOwn' ? 'taxUp'
+    : d <= -GOV_BIG + 1e-6 && why !== 'downOwn' ? 'taxDown'
+    : now;
+  return { key: 'gov:' + key, text: say(key) || say(now) };   // a line left empty in the editor: how things stand
+}
+// the three dots over the Town Hall: a tax moved by 5 points or more, or checks started or stopped
+function govNews() {
+  if (!stateOn() || youState()) return false;
+  const st = govDay(0), was = govDay(1);
+  if (!st || st.human || !st.why) return false;
+  return Math.abs(govMoved(st, was)) >= GOV_BIG - 1e-6 || ((st.stimEach || 0) > 0.05) !== ((was ? was.stimEach || 0 : 0) > 0.05);
+}
+
 function rivalTalkFor() {
   const R = S.bank && S.bank.rival;
   if (!R) return { key: 'rival:gone', text: 'The green shutters are locked tight.' };
@@ -12744,6 +12803,14 @@ scene.addEventListener('click', e => {
       return;
     }
   }
+
+  if (stateOn() && !youState() && onGovernor(x, y)) {
+    if (turn) { endMeet(); toast(`${STATE_LEADER.name} is busy now: come and talk in the morning`); }
+    else if (meet && meet.i === STATE_ROLE) endMeet();
+    else meetNeighbour(STATE_ROLE);
+    return;
+  }
+  const chatting = !!meet && meet.i === STATE_ROLE;
   endMeet();                  // anywhere else ends a chat, and does what it does
   const mi = mtTapAt(x, y);
   if (mi >= 0) { if (popFor === 'house' + mi) hidePop(); else popHouse(mi); return; }
@@ -12755,13 +12822,13 @@ scene.addEventListener('click', e => {
     }
   }
   if (onLedger(x, y)) { bankTap(); return; }
-  const Hl = LAY.hall, stv = folkOf(STATE_ROLE);
-  if (onHplate(x, y) || onTaxSign(x, y)
-      || (x > Hl.x - 58 && x < Hl.x + 96 && y > Hl.y - 70 && y < Hl.y + 80)
-      || (stateOn() && stv && !stv.hidden && Math.hypot(x - stv.x, y - stv.y + 8) < 14)) {
+  const Hl = LAY.hall, atGov = onGovernor(x, y), sign = onHplate(x, y) || onTaxSign(x, y) || (!atGov && nearHallSigns(x, y));
+  if (sign || atGov || (x > Hl.x - 58 && x < Hl.x + 96 && y > Hl.y - 70 && y < Hl.y + (stateOn() ? 92 : 80))) {
     if (!stateOn()) { if (popFor === 'hall') hidePop(); else popHall(); }
     else if (youState()) { if (popFor === 'stateme') hidePop(); else popStateCard(); }
-    else { if (popFor === 'stateinfo') hidePop(); else popStateInfo(); }
+    else if (sign) { if (popFor === 'stateinfo') hidePop(); else popStateInfo(); }
+    else if (turn) { hidePop(); toast(`${STATE_LEADER.name} is busy now: come and talk in the morning`); }
+    else if (!chatting) meetNeighbour(STATE_ROLE);          // (a tap while they talk ended the chat, above)
     return;
   }
   hidePop();
@@ -13519,7 +13586,7 @@ const SET_ORIGINAL = Object.freeze({
   spiritRiver: 90,
   spiritYou: 90,
   spiritSupport: 70,
-  stateRate: 6,
+  stateRate: 7,
   stateHold: 50,
   stateStop: 100,
   lendRate: 9,
@@ -14153,7 +14220,7 @@ function newGame() {
   EQUIL = RULES.usual;
   const bank = setNow.fail || startRole === N ? { keep: setNow.keep, ratioTarget: !!setNow.ratioTarget, bandLow: setNow.bandLow, bandHigh: setNow.bandHigh, buffer: setNow.fail && setNow.flexLimit ? setNow.margin : FIXED_MARGIN,
     need: setNow.need, flex: !!(setNow.fail && setNow.flexLimit), canFail: !!setNow.fail,
-    stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 6) / 100,
+    stateRate: (Number.isFinite(+setNow.stateRate) ? +setNow.stateRate : 7) / 100,
     ...(setNow.fail ? { startEquity: setNow.startEquity, rivalMatch: !!setNow.rivalMatch, rivalEquity: setNow.rivalEquity, rivalLeast: setNow.rivalLeast, rivalThreshold: setNow.rivalThreshold, rivalFloor: setNow.rivalFloor, rivalEnter: setNow.rivalEnter } : {}) } : null;
   S = TC.newGame({ bots: BOTRULE, copy: 'paidMore', limit: 'evening', cap: true, bank, lend: { rate: (Number.isFinite(+setNow.lendRate) ? +setNow.lendRate : 9) / 100 },
     gov: { hold: (Number.isFinite(+setNow.stateHold) ? +setNow.stateHold : 50) / 100, stop: (Number.isFinite(+setNow.stateStop) ? +setNow.stateStop : 100) / 100 } });
@@ -14680,6 +14747,7 @@ const newsyEls = new Map();   // family -> its element
 const NEWSY_AT = [8, -60, 1.05];
 
 const NEWSY_BANK = { x: 40, y: -34 };
+const NEWSY_HALL = { x: 28, y: 92 };
 function bankLost() {
   if (!bankOpen() || youBank() || !S.history.length) return false;
   const n = S.history.length, L = S.history[n - 1].town, P = n > 1 ? S.history[n - 2].town : null;
@@ -14702,6 +14770,7 @@ function newsyNow() {
   for (const e of L.events) if (e.seat > 0 && ['short', 'free', 'owe', 'over', 'limit'].includes(e.type)) newsyWho.add(famOf(e.seat));
   if (bankLost()) newsyWho.add(N);
   if (rivalHasNews()) newsyWho.add(RIVAL_ROLE);
+  if (govNews()) newsyWho.add(STATE_ROLE);
   return newsyWho;
 }
 const NEWSY_HTML = '<div class="b1in"><svg class="b1" viewBox="0 0 32 25" aria-hidden="true"><path class="bub" d="M5 1h22a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4H13l-6 6 1-6H5a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z"/>'
@@ -14709,7 +14778,7 @@ const NEWSY_HTML = '<div class="b1in"><svg class="b1" viewBox="0 0 32 25" aria-h
 // every frame: on the stalls of those with news, following the camera
 function placeNewsy() {
   const box = $('newsy'), show = new Set();
-  if (S && started && !turn && S.round >= 1) for (const i of newsyNow()) if (talked[i] !== S.round && !(meet && meet.i === i) && !(i < N && famGone(i)) && (i < N || (i === N ? bankLost() : rivalOpen()))) show.add(i);
+  if (S && started && !turn && S.round >= 1) for (const i of newsyNow()) if (talked[i] !== S.round && !(meet && meet.i === i) && !(i < N && famGone(i)) && (i < N || (i === N ? bankLost() : i === STATE_ROLE ? govNews() : rivalOpen()))) show.add(i);
   for (const [i, el] of newsyEls) if (!show.has(i)) { el.remove(); newsyEls.delete(i); }
   const k = camK();
   for (const i of show) {
@@ -14721,6 +14790,7 @@ function placeNewsy() {
     }
     // it hangs from a point above the stall and keeps at least its close-up size with the whole valley in view
     const c = i === RIVAL_ROLE ? { x: LAY.bank2.x + NEWSY_BANK.x - NEWSY_AT[0], y: LAY.bank2.y + NEWSY_BANK.y - NEWSY_AT[1] }
+      : i === STATE_ROLE ? { x: LAY.hall.x + NEWSY_HALL.x - NEWSY_AT[0], y: LAY.hall.y + NEWSY_HALL.y - NEWSY_AT[1] }
       : i === N ? { x: LAY.bank.x + NEWSY_BANK.x - NEWSY_AT[0], y: LAY.bank.y + NEWSY_BANK.y - NEWSY_AT[1] } : STALL[i].c;
     const at = NEWSY_AT, p = toScreen({ x: c.x + at[0], y: c.y + at[1] }), s = Math.max(k, at[2]);
     const tf = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${s.toFixed(4)})`;
