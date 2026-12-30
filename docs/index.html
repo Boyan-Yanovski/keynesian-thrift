@@ -1801,11 +1801,11 @@ background:linear-gradient(135deg, #E9C76F 0 9px, transparent 9.5px) 0 0 / 50% 5
 linear-gradient(45deg, #E9C76F 0 9px, transparent 9.5px) 0 100% / 50% 50% no-repeat, linear-gradient(315deg, #E9C76F 0 9px, transparent 9.5px) 100% 100% / 50% 50% no-repeat, linear-gradient(#2F4F3A, #1D3526);
 box-shadow:inset 0 0 0 3px #1B3022, inset 0 0 0 4px rgba(233,199,111,.55), 0 6px 18px rgba(0,0,0,.45); }
 .tutor .note.last::after { border-radius:8px; transform:none; animation-name:tutorLastGlow; }
-.tutor .note.last svg { width:58px; height:46px; }
-.tutor .note.last svg path, .tutor .note.last svg circle { stroke:#E9C76F; stroke-width:2; }
+.tutor .note.last svg { width:98px; height:55px; }
+.tutor .note.last svg path { stroke:#E9C76F; stroke-width:2.4; }
 @keyframes tutorLastPaper { 50% { transform:scale(1.012, 1.035); } }
 @keyframes tutorLastGlow { 50% { opacity:1; transform:scale(1.012, 1.035); } }
-@media (max-height:460px) { .tutor .note.last { max-width:min(520px, calc(100% - 24px)); padding:11px 18px 12px 15px; gap:12px; } .tutor .note.last svg { width:46px; height:36px; } }
+@media (max-height:460px) { .tutor .note.last { max-width:min(520px, calc(100% - 24px)); padding:11px 18px 12px 15px; gap:12px; } .tutor .note.last svg { width:84px; height:47px; } }
 @media (prefers-reduced-motion: reduce) {
 .tutor .note, .tutor .note::before, .tutor .note::after, .tutor .note.last::before, .tutor .note.last::after { animation:none; }
 .tutor .ink .draw { animation:none; stroke-dashoffset:0; }
@@ -22629,7 +22629,7 @@ move: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="3"
 wheel: '<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="10" y="5" width="14" height="23" rx="7"/><path d="M17 5v8M17 9.2v1.6M5 11l-2.5 3M5 11l2.5 3M5 11v12M5 23l-2.5-3M5 23l2.5-3"/></svg>',
 pinch: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="21" r="3.2"/><circle cx="23" cy="13" r="3.2"/><path d="M8 24l-5 5M3 29h4.5M3 29v-4.5M26 10l5-5M31 5h-4.5M31 5v4.5"/></svg>',
 pinchIn: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="27" r="3.2"/><circle cx="27" cy="7" r="3.2"/><path d="M10 24l5-5M15 19h-4.5M15 19v4.5M24 10l-5 5M19 15h4.5M19 15v-4.5"/></svg>',
-lessMore: '<svg viewBox="0 0 58 46" aria-hidden="true"><path d="M13 6v17M13 23l-5-5.5M13 23l5-5.5M43 20V4M43 4l-5 5.5M43 4l5 5.5"/><circle cx="13" cy="35" r="7"/><circle cx="35" cy="35" r="7"/><circle cx="50" cy="35" r="7"/></svg>',
+lessMore: `<svg viewBox="0 0 98 55" aria-hidden="true"><path d="M16 2v14M16 16l-5-5M16 16l5-5M72 16V2M72 2l-5 5M72 2l5 5"/>${[0, 46, 56, 66].map(x => `<image href="${COIN_IMG}" x="${x}" y="21" width="32" height="34"/>`).join('')}</svg>`,
 };
 function tutorStart() {
 tutorWanted = false;
