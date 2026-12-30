@@ -395,7 +395,7 @@ window.WINDOW_LINES = {
     "voteFoundTitle": "Town Meeting · Founding the State",
     "voteChallengeTitle": "Town Meeting · Challenging {name}",
     "voteOustTitle": "Town Meeting · Vote of No Confidence",
-    "voteFoundLead": "You propose founding a town state and taking office at the Town Hall, promising everyone up to {target} goods/day. Founding requires a unanimous vote.",
+    "voteFoundLead": "You propose founding a state and taking office at the Town Hall, promising everyone up to {target} goods/day. Founding requires a unanimous vote.",
     "voteChallengeLead": "You call a vote to replace {name} at the Town Hall. A strict majority against the sitting statesman wins office.",
     "voteOustLead": "Your {grace}-day grace period has passed, and a majority of the valley voted to remove you from the Town Hall. {name} (highest net savings) will take office and try to lift the valley toward {target} goods/day.",
     "badgeYes": "Yes",
