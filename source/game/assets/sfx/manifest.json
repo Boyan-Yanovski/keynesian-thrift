@@ -1,0 +1,85 @@
+{
+ "sfx": [
+  {
+   "id": "role_banker",
+   "title": "Become the Banker",
+   "file": "role_banker.mp3",
+   "dur": 7.22,
+   "duck": 0.34,
+   "gain": 1.0,
+   "sha256": "3659c6baff4f235da1bdaa01e6819173fed8b45774fc0258f4173742399ce7f6"
+  },
+  {
+   "id": "role_townsfolk",
+   "title": "Return to Townsfolk",
+   "file": "role_townsfolk.mp3",
+   "dur": 5.64,
+   "duck": 0.42,
+   "gain": 0.95,
+   "sha256": "54bd1f8ea9253de2847f9a1df3cc2b2767e485afbc709d50fd197efdd87bb537"
+  },
+  {
+   "id": "seal_win",
+   "title": "Victory Seal",
+   "file": "seal_win.mp3",
+   "dur": 10.78,
+   "duck": 0.22,
+   "gain": 1.0,
+   "sha256": "cd38d1344e1f9de9d5643c693d042c485c6ff39e6fc29fbaf8c2699ed9e8ef06"
+  },
+  {
+   "id": "seal_gameover",
+   "title": "Game Over Seal",
+   "file": "seal_gameover.mp3",
+   "dur": 7.68,
+   "duck": 0.24,
+   "gain": 1.0,
+   "sha256": "cc2e053e1ba01fc57078945c0bb7432ba1efeaa36587b758a0dc4c8ccc474aa5"
+  },
+  {
+   "id": "bank_fail",
+   "title": "Bank Failure Alert",
+   "file": "bank_fail.mp3",
+   "dur": 6.5,
+   "duck": 0.26,
+   "gain": 1.0,
+   "sha256": "24920d9fcde3fdcab9bfc13ae1ae0559039184732a532ed54c3b335ff152c576"
+  },
+  {
+   "id": "clara_enter",
+   "title": "Clara Crown Enters",
+   "file": "clara_enter.mp3",
+   "dur": 6.74,
+   "duck": 0.3,
+   "gain": 0.95,
+   "sha256": "866d511543d942db28643522b45cb843482d434734d6aec7e802905f0924006c"
+  },
+  {
+   "id": "town_meeting",
+   "title": "Town Meeting on the Hill",
+   "file": "town_meeting.mp3",
+   "dur": 8.93,
+   "duck": 0.32,
+   "gain": 0.95,
+   "sha256": "9156b6b037b72cfe99668becf7093f1bc07409b543f5efeb5cac3963b4ec07c0"
+  },
+  {
+   "id": "vote_pass",
+   "title": "Town Vote Passed",
+   "file": "vote_pass.mp3",
+   "dur": 5.57,
+   "duck": 0.48,
+   "gain": 0.95,
+   "sha256": "49dbb9457e4a1c7ae9f3bebb10ff7105c772525b6b87a948ee302b97d010c3ba"
+  },
+  {
+   "id": "vote_block",
+   "title": "Town Vote Blocked",
+   "file": "vote_block.mp3",
+   "dur": 4.49,
+   "duck": 0.48,
+   "gain": 0.95,
+   "sha256": "5e600e5f19e11c94483873265f6d01c7052f7328b85181333378302d0cb1c9ae"
+  }
+ ]
+}

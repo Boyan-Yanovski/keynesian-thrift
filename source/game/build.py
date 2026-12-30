@@ -490,11 +490,36 @@ def main(web=False):
             track['file'] = asset(f"music/{track['file']}", data, 'audio/mpeg')
         else:
             blocks.append(f'<script type="text/plain" id="tune-{track["id"]}">{base64.b64encode(data).decode()}</script>')
+    variants = []
+    for v in music.get('variants', []):
+        data = (HERE / 'assets' / 'music' / v['file']).read_bytes()
+        assert sha(data) == v['sha256'], f"{v['file']}: changed without updating its manifest"
+        if web:
+            v['file'] = asset(f"music/{v['file']}", data, 'audio/mpeg')
+        else:
+            blocks.append(f'<script type="text/plain" id="tune-{v["id"]}">{base64.b64encode(data).decode()}</script>')
+        variants.append({k: v[k] for k in ('id', 'parent', 'mood', 'title', 'pad', 'loop') + (('file',) if web else ())})
     html = html.replace('@@MUSIC_DATA@@', '\n'.join(blocks))
     html = html.replace('@@MUSIC_TRACKS@@', json.dumps({
         'default': music['default'],
         'tracks': [{k: t[k] for k in ('id', 'title', 'pad', 'loop') + (('file',) if web else ())} for t in music['tracks']],
+        'variants': variants,
     }))
+    # Musical stingers and acoustic cues: decoded lazily on first play (fetched on demand in the web build).
+    sfx_manifest = json.loads((HERE / 'assets' / 'sfx' / 'manifest.json').read_text())
+    sfx_blocks = []
+    sfx_map = {}
+    for s in sfx_manifest.get('sfx', []):
+        data = (HERE / 'assets' / 'sfx' / s['file']).read_bytes()
+        assert sha(data) == s['sha256'], f"sfx/{s['file']}: changed without updating its manifest"
+        entry = {'id': s['id'], 'duck': s.get('duck', 0.4), 'gain': s.get('gain', 1.0), 'dur': s.get('dur', 4.0)}
+        if web:
+            entry['file'] = asset(f"sfx/{s['file']}", data, 'audio/mpeg')
+        else:
+            sfx_blocks.append(f'<script type="text/plain" id="sfx-{s["id"]}">{base64.b64encode(data).decode()}</script>')
+        sfx_map[s['id']] = entry
+    html = html.replace('@@SFX_DATA@@', '\n'.join(sfx_blocks))
+    html = html.replace('@@SFX_TRACKS@@', json.dumps(sfx_map))
     film = HERE / 'assets' / 'intro.mp4'
     html = html.replace('@@INTRO_SRC@@', asset('intro.mp4', film.read_bytes(), 'video/mp4') if web else 'assets/intro.mp4')
     html = html.replace('@@ENGINE@@', engine)
@@ -502,7 +527,7 @@ def main(web=False):
     # no text the game shows, so it is put in after the fonts' letters were gathered
     voices = HERE / 'assets' / 'voices'
     html = html.replace('@@VOICES@@', (voices / 'voice-core.js').read_text() + '\n' + (voices / 'workshop-chatter.js').read_text())
-    for token in ('@@RULEBOOK_', '@@GUIDE_', '@@FONT', '@@GOOD_', '@@WALL_', '@@START_', '@@PREGAME_', '@@BUST_', '@@TALK_', '@@NEWS_', '@@TUTOR_', '@@WINDOW_', '@@ENGINE', '@@MUSIC_', '@@VOICES', '@@HOUSES_JS', '@@STALLS_JS'):
+    for token in ('@@RULEBOOK_', '@@GUIDE_', '@@FONT', '@@GOOD_', '@@WALL_', '@@START_', '@@PREGAME_', '@@BUST_', '@@TALK_', '@@NEWS_', '@@TUTOR_', '@@WINDOW_', '@@ENGINE', '@@MUSIC_', '@@SFX_', '@@VOICES', '@@HOUSES_JS', '@@STALLS_JS'):
         assert token not in html, f'unspliced {token}'
     assert '@@INTRO_' not in html and '//[full]' not in html and '//[web]' not in html
     page = '<!doctype html>\n<html lang="en">\n' + html + '\n</html>\n'

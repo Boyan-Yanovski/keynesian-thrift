@@ -663,6 +663,18 @@ const RV = (() => {
   const SAY = { x: 716, y: 214 };     // where the day's change is written, by the footbridge
   const SAY_TINT = d => d > 0 ? INK.gain : INK.loss;
 
+  function dropLabel(a, instant = false) {
+    const l = a && a.label;
+    if (!l) return;
+    const i = labels.indexOf(l);
+    if (i < 0) return;
+    if (instant || l.delay > 0) { labels.splice(i, 1); return; }
+    if (!Number.isFinite(l.dur) || l.dur - l.t > MT_SAY.gone) {
+      const a0 = labelLook(l).a;
+      if (a0 <= 0) { labels.splice(i, 1); return; }
+      l.dur = l.t + MT_SAY.gone; l.fout = MT_SAY.gone / a0;
+    }
+  }
   function sync(fade) {
     const take = takeNow(), lv = lvOf(take), bed = bedOf();
     const sameTake = shown != null && Math.abs(take - shown) < 0.01, sameBed = shownBed != null && Math.abs(bed - shownBed) < 1e-6;
@@ -673,20 +685,23 @@ const RV = (() => {
     if (sameTake && !fade && !REDUCED) return;                  // the bed waits for the morning
     if (shown == null || !fade || REDUCED) {
       const was = shown;
+      dropLabel(anim, true);
       shown = take; shownBed = bed; anim = null;
       st.lv0 = st.lv1 = lv; st.bed0 = st.bed1 = bed; st.u = 1; ver++;
       if (fade && REDUCED && was != null && Math.abs(take - was) >= 0.05) say(take - was);
       return;
     }
     const from = anim ? anim.to : st.lv1, bedFrom = anim ? anim.bedTo : st.bed1;   // (a change still on its way is done by now: see tick)
+    dropLabel(anim, false);
     anim = { from, to: lv, bedFrom, bedTo: bed, front: WAVE.from, drawn: WAVE.from, pace: null, label: null, dawn: turn };   // dawn: the day it sets off in (its last seconds)
     st.lv0 = from; st.lv1 = lv; st.bed0 = bedFrom; st.bed1 = bed; st.u = 0;
-    if (!sameTake && Math.abs(take - shown) >= 0.05) anim.label = say(take - shown, frontAt(anim.front));
+    if (!sameTake && Math.abs(take - shown) >= 0.05) anim.label = say(take - shown, frontAt(anim.front), true);
     shown = take; shownBed = bed; ver++;
   }
-  function say(dd, at = SAY) {
-    const l = { text: `${dd > 0 ? '+' : '−'}${num(Math.abs(dd))}¤`, x: at.x, y: at.y, col: SAY_TINT(dd), t: 0, dur: MT_SAY.dur, delay: MT_SAY.delay,
-      fin: MT_SAY.fin, rise: MT_SAY.rise, fout: MT_SAY.fout, real: true, mt: true, river: true };
+  function say(dd, at = SAY, ride = false) {
+    const l = { text: `${dd > 0 ? '+' : '−'}${num(Math.abs(dd))}¤`, x: at.x, y: at.y, col: SAY_TINT(dd), t: 0,
+      dur: ride ? Infinity : MT_SAY.dur, delay: MT_SAY.delay,
+      fin: MT_SAY.fin, rise: MT_SAY.rise, fout: MT_SAY.fout, real: true, mt: !ride, river: true };
     labels.push(l);
     return l;
   }
@@ -714,7 +729,7 @@ const RV = (() => {
     // front moves less than one, and painting it every frame tripled what a morning's frame cost)
     if (anim.front - anim.drawn >= WAVE.redraw / camK() || anim.front >= end) { anim.drawn = anim.front; ver++; }
     if (anim.label && labels.includes(anim.label)) Object.assign(anim.label, frontAt(Math.min(anim.front, Ln.len - 3)));
-    if (anim.front >= end) { st.lv0 = st.lv1 = anim.to; st.bed0 = st.bed1 = anim.bedTo; st.u = 1; anim = null; ver++; }
+    if (anim.front >= end) { dropLabel(anim, false); st.lv0 = st.lv1 = anim.to; st.bed0 = st.bed1 = anim.bedTo; st.u = 1; anim = null; ver++; }
   }
   // the water at one level, baked for this set (with the hill's ground shadow and the path to the footbridge); the two
   // last used are kept

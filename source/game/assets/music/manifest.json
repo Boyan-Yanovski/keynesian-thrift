@@ -25,5 +25,47 @@
    "loop": 130.9104761904762,
    "sha256": "702d1b915bd30a0804891326e76307c8eb5075711cde67047bf5edef60209b6e"
   }
+ ],
+ "variants": [
+  {
+   "id": "pocketwatch-slump",
+   "parent": "pocketwatch",
+   "mood": "slump",
+   "title": "The Slump",
+   "file": "pocketwatch-slump.mp3",
+   "pad": 1.0,
+   "loop": 137.9,
+   "sha256": "754135770f9a8e22d63dd1ae9004d314db853e825ceb7bbf1bf56eaccba1fb59"
+  },
+  {
+   "id": "pocketwatch-boom",
+   "parent": "pocketwatch",
+   "mood": "boom",
+   "title": "Enduring Prosperity",
+   "file": "pocketwatch-boom.mp3",
+   "pad": 1.0,
+   "loop": 131.5,
+   "sha256": "8627247b2691d1ab4f3da888745e6037ea556b3834d69d94954612b08982c1ad"
+  },
+  {
+   "id": "pocketwatch-banker",
+   "parent": "pocketwatch",
+   "mood": "banker",
+   "title": "The Banker's Vault",
+   "file": "pocketwatch-banker.mp3",
+   "pad": 1.0,
+   "loop": 139.4,
+   "sha256": "777f755e9e719c5d810387b989622a021edc37ed380869e274fd6a8a3b1bcc1a"
+  },
+  {
+   "id": "pocketwatch-governor",
+   "parent": "pocketwatch",
+   "mood": "governor",
+   "title": "The Town Hall Promenade",
+   "file": "pocketwatch-governor.mp3",
+   "pad": 1.0,
+   "loop": 128.0,
+   "sha256": "d8641b8834024a0870f8f0ff4acbc0745348f6bb04136594db4427c7795af672"
+  }
  ]
 }

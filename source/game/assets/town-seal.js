@@ -92,11 +92,13 @@ const showTownSeal = (() => {
     function close(){
       panel.hidden=true;
       if(!win)bankEnd=null;
+      if(typeof Sound!=='undefined'&&Sound.stopCue)Sound.stopCue(win?'seal_win':'seal_gameover',0.2);
     }
     $(primary).onclick=()=>{ close(); if(!win)restartGame(); };
     $(menu).onclick=()=>{ close(); toMainMenu(); };
     panel.hidden=false;
     panel.scrollTop=0;
+    if(typeof Sound!=='undefined'&&Sound.cue)Sound.cue(win?'seal_win':'seal_gameover');
     $(primary).focus({preventScroll:true});
   };
 })();

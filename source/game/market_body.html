@@ -8953,7 +8953,6 @@ function runTurn(dt) {
   const once = (key, when, fn) => { if (t >= when && !tr.did.has(key)) { tr.did.add(key); fn(); } };
   const me = res.seats[0];
   once('bell', 0, () => {
-    Sound.bell();
     eveningFolk(res);
     // your interest goes up to the bank (as the banker: all of it comes to you; as statesman: state interest to bank)
     if (youState()) {
@@ -9075,6 +9074,8 @@ function finishTurn(res, fast) {
   else if (feast) feast.stay = FEAST.stay;
   startDay();
   if (res && res.events && res.events.some(e => e.type === 'bank1Rate')) ruleWords();
+  if (!fast && res && res.events && res.events.some(e => e.type === 'rivalEnter')) Sound.cue('clara_enter');
+  syncMusicMood();
   updateHUD();
   const r = turnDone; turnDone = null;
   if (r) r();
@@ -11948,6 +11949,7 @@ function showFail() {
   const on = (id, fn) => { const b = $(id); if (b) b.addEventListener('click', fn); };
   on('failTake', failTake); on('failBail', failBailVote); on('failLet', failLet); on('failAbsorb', () => failAbsorb(!!(bankEnd && bankEnd.fromHumanBank))); on('failSeeVote', () => showBailVote(bankEnd.vote, true)); on('failSwitch', failSwitch); on('failReturn', failReturnClose); on('failStateReinstate', failStateReinstate); on('failGovLet', failGovLet);
   $('failOv').hidden = false;
+  if (S && failSoundRound !== S.round) { failSoundRound = S.round; Sound.cue('bank_fail'); }
   const first = $('failOv').querySelector('.failgrid button:not([disabled]), #failBtns button'); if (first) first.focus({ preventScroll: true });
 }
 // after the choice: the valley as it now is
@@ -11958,6 +11960,7 @@ function bankAfter(msg, leaving = null) {
   talked = {}; talkExpected = null;
   placeFolk(leaving); startDay();
   lastViewKey = ''; shownScore = null; updateScore(false); updateHUD();
+  syncMusicMood();
   run.chats.push({ day: S.round + 1, who: 'the bank', key: 'bank:after', text: msg });
   addNews(msg);
   saveRun();
@@ -11973,6 +11976,7 @@ function failTake() {
   setGen(N, 0); setGen(YOU, 1);
   S.bank.since = S.round; S.bank.newSince = null; S.bank.returnedHome = false;
   const foldMsg = res && res.folded > 0.05 ? ` (folding ${f1(res.folded)}¤ of private loans into its books)` : '';
+  Sound.cue('role_banker');
   bankAfter(`You put your savings into the bank${foldMsg} and became its banker. ${CHAR_NAMES[was]} left town, and ${heir} took over your ${SPECIAL_WORD[YOU]} stall.`, [{ exBanker: was, exGen: wasGen }]);
 }
 
@@ -12020,6 +12024,7 @@ function showBailVote(v, yours) {
     showFail();
   });
   $('stateOv').hidden = false;
+  Sound.cue(v.passed ? 'vote_pass' : 'vote_block');
   const first = $('stateBtns').querySelector('button');
   if (first) first.focus({ preventScroll: true });
 }
@@ -12047,6 +12052,7 @@ function failStateReinstate() {
   const foldMsg = resB && resB.folded > 0.05 ? ` (${f1(resB.folded)}¤ of private loans folded into the bank)` : '';
   const bondMsg = resB && resB.bond > 0.05 ? ` The State issued a ${f1(resB.bond)}¤ recapitalization bond so the bank opened with ${f1(resB.equity)}¤ equity.` : '';
   const backMsg = wasHumanBank ? ` You returned to your ${SPECIAL_WORD[YOU]} house and stall.` : '';
+  if (wasHumanBank) Sound.cue('role_townsfolk');
   bankAfter(`The bank was reinstated: ${whoText}${foldMsg}${bondMsg}${backMsg}`, wasHumanBank ? null : [{ exBanker: was, exGen: wasGen }]);
   if (youState() && !stateEnd) checkStateOust();
 }
@@ -12067,6 +12073,7 @@ function failAbsorb(fromHumanBank = false) {
   const cut = cutWords(a, true).replace(/^everyone /, `${wasName}’s depositors `);
   const msg = `${a.rivalFull} absorbed ${fromHumanBank ? 'your failed bank' : `${wasName}’s failed bank`}: ${cut} (${a.rivalName}’s customers lost nothing). All ${f1(a.absorbedLoans)}¤ of loans and deposits moved to her bank at ${num(a.rate * 100)}% a day (${f1(a.equity)}¤ equity). `
     + (fromHumanBank ? `You returned to your ${SPECIAL_WORD[YOU]} house and stall.` : `${wasName} left the valley.`);
+  if (fromHumanBank) Sound.cue('role_townsfolk');
   bankAfter(msg, fromHumanBank ? null : [{ exBanker: was, exGen: wasGen }]);
   if (youState() && !stateEnd) checkStateOust();
 }
@@ -12130,6 +12137,7 @@ function showRescue(c, under, fromBanker = false, gov = false) {
   $('rescueGo').addEventListener('click', () => {
     const lifted = [...chosen].map(s => ({ s, gave: gov ? TC.liftTill(S, s) : TC.lift(S, s) })), leavers = under.filter(s => !chosen.has(s));
     if (!fromBanker && TC.hereCount(S) - leavers.length <= 1) { failEnd('alone', c); return; }
+    if (fromBanker) Sound.cue('role_townsfolk');
     failClose(c, lifted, leavers, fromBanker, gov);
   });
   sync();
@@ -12224,6 +12232,7 @@ function failSwitch() {
   S.bank.newSince = S.round; S.bank.returnedHome = false;
   TC.useTerms(S);
   const foldMsg = res && res.folded > 0.05 ? ` (folding ${f1(res.folded)}¤ of private loans into its books)` : '';
+  Sound.cue('role_townsfolk');
   bankAfter(`${CHAR_NAMES[theirs]} put their savings into the bank${foldMsg} and took it over, while ${heir} runs their ${SPECIAL_WORD[k]} stall. You returned to your ${SPECIAL_WORD[YOU]} house and stall.`);
 }
 
@@ -12246,7 +12255,7 @@ function failReturnClose() {
     under = under.filter(s => s !== best);
   }
   if (under.length) showRescue(c, under, true);
-  else failClose(c, [], [], true);
+  else { Sound.cue('role_townsfolk'); failClose(c, [], [], true); }
 }
 
 
@@ -12617,6 +12626,7 @@ function openStateVoteModal(mode) {
   }
   S.lastVoteRound = S.round; voteSeen = null;
 
+  Sound.cue('town_meeting');
   HILL_MEET.start(mode, () => showStateVote(mode));
 }
 function closeStateVote() { $('stateOv').hidden = true; HILL_MEET.end(); }
@@ -12627,8 +12637,10 @@ function seenVote(mode, work) {
 }
 function showStateVote(mode) {
   $('stateOv').classList.remove('bail');
+  let votePassed = false;
   if (mode === 'found') {
     const v = seenVote(mode, currentFoundVote);
+    votePassed = !!v.unanimous;
     $('stateTitle').innerHTML = kc(winHTML('state', 'voteFoundTitle'));
     const lead = winHTML('state', 'voteFoundLead', { target: num(v.target) }, { target: `<b>${num(v.target)}</b>` });
     const rows = voterRowsHTML(v.voters, 'found', v.target);
@@ -12642,6 +12654,7 @@ function showStateVote(mode) {
     else $('stateBack').addEventListener('click', closeStateVote);
   } else {
     const ap = seenVote(mode, () => currentApproval({ challengerKind: youBank() ? 'bank1' : 'fam', challengerSeat: 0 }));
+    votePassed = !!ap.challengeWins;
     $('stateTitle').innerHTML = kc(winHTML('state', 'voteChallengeTitle', { name: STATE_LEADER.name }));
     const lead = winHTML('state', 'voteChallengeLead', { name: STATE_LEADER.full });
     const rows = voterRowsHTML(ap.voters, 'challenge', ap.target);
@@ -12655,6 +12668,8 @@ function showStateVote(mode) {
     else $('stateBack').addEventListener('click', closeStateVote);
   }
   $('stateOv').hidden = false;
+  const vk = `${S.round}:${mode}`;
+  if (voteSoundKey !== vk) { voteSoundKey = vk; Sound.cue(votePassed ? 'vote_pass' : 'vote_block'); }
   const first = $('stateBtns').querySelector('button');
   if (first) first.focus({ preventScroll: true });
 }
@@ -12721,6 +12736,7 @@ function showOustModal(ap) {
   $('stateBtns').innerHTML = `<button class="bigbtn" id="stateStepDown">${winHTML('state', 'stepDownBtn')}</button>`;
   $('stateStepDown').addEventListener('click', doStepDown);
   $('stateOv').hidden = false;
+  Sound.cue('vote_block');
   $('stateStepDown').focus({ preventScroll: true });
 }
 function doStepDown() {
@@ -12740,6 +12756,7 @@ function doStepDown() {
     if (!bankOn() || S.bank.open) {
       TC.setStateLeader(S, false, { backToBank: true, s0: s0Of(YOU) });
       S.cast[N] = N; setGen(N, 0);
+      Sound.cue('role_banker');
       bankAfter(`You stepped down from the Town Hall and returned to your bank. ${succMsg}`);
     } else {
 
@@ -12750,6 +12767,7 @@ function doStepDown() {
     TC.setStateLeader(S, false, { backToBank: false });
     S.cast[YOU] = S.startRole; setGen(YOU, 0);
     const reopened = bankOn() && !S.bank.open ? successorReopens(e && e.succSeat, succName) : '';
+    Sound.cue('role_townsfolk');
     bankAfter(`You stepped down from the Town Hall and returned to your ${SPECIAL_WORD[YOU]} house. ${succMsg}${reopened}`);
   }
 }
@@ -12929,12 +12947,13 @@ scene.addEventListener('click', e => {
 
 
 const MUSIC = @@MUSIC_TRACKS@@;
+const SFX = @@SFX_TRACKS@@;
 const Sound = (() => {
-  let ac = null, master = null, pluckFl = null, musicBus = null, voiceBus = null, on = false, bright = true;
+  let ac = null, master = null, pluckFl = null, musicBus = null, musicDuck = null, voiceBus = null, sfxBus = null, roomNode = null;
+  let on = false, bright = true;
   let userMuted = false, playing = null, playingId = null, starts = 0, quietTimer = 0;
-
   let held = false;
-  let track = MUSIC.default;
+  let track = MUSIC.default, cueState = 'steady';
   try {
     const MIG = 'pocketwatch-2026-12-15';
     if (localStorage.getItem('thrift-music') && localStorage.getItem('thrift-music-default') !== MIG) {
@@ -12947,19 +12966,34 @@ const Sound = (() => {
     if (MUSIC.tracks.some(t => t.id === kept)) track = kept;
   } catch (e) { /* the first tune, then */ }
   const buffers = {}, decoding = {};
-  const MUSIC_LEVEL = 0.6, EFFECTS_LEVEL = 0.8;
-  // the voices: as loud as the small sounds (each voice measures -21 LUFS before this, so about 1.5 dB above the
-  // music); on unless switched off in the Audio window, which is remembered
+  const sfxBuffers = {}, sfxDecoding = {};
+  let activeCues = [], sfxPlayed = [];
+  const MUSIC_LEVEL = 0.6, EFFECTS_LEVEL = 0.8, SFX_LEVEL = 0.85;
   const VOICE_LEVEL = 0.8, VOICE = 'workshop-chatter';
   let voicesOn = true, voices = [], voiced = [];
   try { voicesOn = localStorage.getItem('thrift-voices') !== 'off'; } catch (e) { /* on, then */ }
-  // hush every voice that still sounds (the chat ended, the sound was switched off), over `fade` seconds
   function hush(fade = 0.07) {
     for (const v of voices) v.voice.stop(fade);
     voices = [];
   }
   const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10];
-  const info = id => MUSIC.tracks.find(t => t.id === id);
+  const allTunes = () => [...MUSIC.tracks, ...(MUSIC.variants || [])];
+  const info = id => allTunes().find(t => t.id === id);
+  function desiredId() {
+    if (cueState && cueState !== 'steady' && MUSIC.variants) {
+      const v = MUSIC.variants.find(x => x.parent === track && x.mood === cueState);
+      if (v) return v.id;
+    }
+    return track;
+  }
+  function makeCurve(n, fadeIn) {
+    const a = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const u = i / (n - 1);
+      a[i] = fadeIn ? Math.sin(u * Math.PI * 0.5) : Math.cos(u * Math.PI * 0.5);
+    }
+    return a;
+  }
   function degF(base, d) {
     const sc = bright ? MAJ : MIN;
     const o = Math.floor(d / 7), k = ((d % 7) + 7) % 7;
@@ -12974,9 +13008,6 @@ const Sound = (() => {
     o.connect(g); g.connect(pluckFl);
     o.start(t); o.stop(t + dur + 0.05);
   }
-  // An iPad or iPhone set to silent plays a page's sound only if it counts as
-  // media; a game with its sound off gives that back, so that it does not stop
-  // what another app is playing (as in Prosper Together).
   function claimSession() {
     const session = navigator.audioSession;
     if (!session) return;
@@ -12990,9 +13021,28 @@ const Sound = (() => {
     pluckFl = ac.createBiquadFilter(); pluckFl.type = 'lowpass'; pluckFl.frequency.value = 1700; pluckFl.Q.value = 0.6;
     pluckFl.connect(master);
     musicBus = ac.createGain(); musicBus.gain.value = MUSIC_LEVEL; musicBus.connect(ac.destination);
+    musicDuck = ac.createGain(); musicDuck.gain.value = 1; musicDuck.connect(musicBus);
     voiceBus = ac.createGain(); voiceBus.gain.value = VOICE_LEVEL; voiceBus.connect(ac.destination);
+    sfxBus = ac.createGain(); sfxBus.gain.value = SFX_LEVEL; sfxBus.connect(ac.destination);
   }
-  // Safari calls waiting sound 'interrupted', not 'suspended': ask in any state but running
+  function getRoom() {
+    if (roomNode) return roomNode;
+    const len = Math.floor(ac.sampleRate * 0.24);
+    const buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const w = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+        lp = lp * 0.62 + w * 0.38;
+        data[i] = lp * 0.35;
+      }
+    }
+    roomNode = ac.createConvolver();
+    roomNode.buffer = buf;
+    roomNode.connect(sfxBus);
+    return roomNode;
+  }
   function syncRun() {
     if (!ac) return;
     if (on && !held && !document.hidden) {
@@ -13003,6 +13053,34 @@ const Sound = (() => {
     const g = musicBus.gain, t = ac.currentTime;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + seconds);
   }
+  function syncDuck() {
+    if (!ac || !musicDuck) return;
+    const now = ac.currentTime;
+    activeCues = activeCues.filter(c => c.until > now);
+    let target = 1.0;
+    for (const c of activeCues) if (c.duck < target) target = c.duck;
+    const g = musicDuck.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(target, now + (target < g.value ? 0.12 : 0.75));
+  }
+  function stopCues(id = null, fade = 0.12) {
+    if (!ac) { activeCues = []; return; }
+    const now = ac.currentTime;
+    const keep = [];
+    for (const c of activeCues) {
+      if (id && c.id !== id) { keep.push(c); continue; }
+      try {
+        const g = c.gain.gain;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(g.value, now);
+        g.linearRampToValueAtTime(0, now + fade);
+        c.source.stop(now + fade + 0.02);
+      } catch (e) {}
+    }
+    activeCues = keep;
+    syncDuck();
+  }
   async function tuneBytes(id) {
     const at = info(id).file;
     if (at) { const r = await fetch(at); if (!r.ok) throw new Error(`${at}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); }
@@ -13011,7 +13089,15 @@ const Sound = (() => {
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return bytes;
   }
-  // the tunes stand at the very end of the page, which a slow connection may not have reached yet
+  async function sfxBytes(id) {
+    const it = SFX[id];
+    if (it.file) { const r = await fetch(it.file); if (!r.ok) throw new Error(`${it.file}: ${r.status}`); return new Uint8Array(await r.arrayBuffer()); }
+    const el = document.getElementById('sfx-' + id);
+    if (!el) throw new Error('missing sfx-' + id);
+    const text = el.textContent, bin = atob(text), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
   function pageRead() {
     return new Promise(ok => {
       if (document.readyState !== 'loading') ok();
@@ -13027,83 +13113,215 @@ const Sound = (() => {
     }
     return decoding[id];
   }
-  function fadeAway(old, seconds) {
-    const t = ac.currentTime, g = old.gain.gain;
-    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + seconds);
-    old.source.onended = () => { old.source.disconnect(); old.gain.disconnect(); };
-    old.source.stop(t + seconds + 0.02);
+  function decodedSfx(id) {
+    if (sfxBuffers[id]) return Promise.resolve(sfxBuffers[id]);
+    if (!sfxDecoding[id]) {
+      sfxDecoding[id] = pageRead().then(() => sfxBytes(id)).then(bytes => new Promise((ok, no) => ac.decodeAudioData(bytes.buffer, ok, no))).then(buf => {
+        sfxBuffers[id] = buf; delete sfxDecoding[id]; return buf;
+      }, e => { delete sfxDecoding[id]; throw e; });
+    }
+    return sfxDecoding[id];
   }
-  function play(id, buffer) {
+  function fadeAway(old, seconds) {
+    const t = ac.currentTime, g = old.gain.gain, cur = g.value;
+    g.cancelScheduledValues(t); g.setValueAtTime(cur, t);
+    if (seconds > 0.4 && cur > 0.001) {
+      const curve = makeCurve(64, false);
+      for (let i = 0; i < curve.length; i++) curve[i] *= cur;
+      g.setValueCurveAtTime(curve, t, seconds);
+    } else {
+      g.linearRampToValueAtTime(0, t + seconds);
+    }
+    old.source.onended = () => { old.source.disconnect(); old.gain.disconnect(); };
+    old.source.stop(t + seconds + 0.04);
+  }
+  function play(id, buffer, xfade = 0.35) {
     const t = ac.currentTime, it = info(id), gain = ac.createGain(), source = ac.createBufferSource();
-    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + 0.4);
+    const dur = playing ? xfade : 0.4;
+    gain.gain.setValueAtTime(0, t);
+    if (dur > 0.45) gain.gain.setValueCurveAtTime(makeCurve(64, true), t, dur);
+    else gain.gain.linearRampToValueAtTime(1, t + dur);
     source.buffer = buffer; source.loop = true; source.loopStart = it.pad; source.loopEnd = it.pad + it.loop;
-    source.connect(gain); gain.connect(musicBus);
+    source.connect(gain); gain.connect(musicDuck);
     source.start(t + 0.02, it.pad);
-    if (playing) fadeAway(playing, 0.35);
+    if (playing) fadeAway(playing, dur);
     playing = { source, gain }; playingId = id; starts += 1;
-    // a decoded tune is about 50 MB: keep only the one that plays
     for (const other of Object.keys(buffers)) if (other !== id) delete buffers[other];
   }
-  function startTune() {
-    if (!on || playingId === track) return;
-    const id = track;
-    decoded(id).then(buffer => {
-      if (on && track === id && playingId !== id) play(id, buffer);
+  function startTune(xfade = 0.35) {
+    const target = desiredId();
+    if (!on || playingId === target) return;
+    decoded(target).then(buffer => {
+      if (on && desiredId() === target && playingId !== target) play(target, buffer, xfade);
     }, e => { console.warn('the music could not be read', e); });
   }
   function setOn(v) {
     on = v;
     clearTimeout(quietTimer);
     claimSession();
-    if (on) { ensure(); syncRun(); rampBus(held ? 0 : MUSIC_LEVEL, 0.12); startTune(); }
-    else if (ac) { hush(0.05); rampBus(0, 0.06); quietTimer = setTimeout(syncRun, 90); }   // no click at the stop
+    if (on) { ensure(); syncRun(); rampBus(held ? 0 : MUSIC_LEVEL, 0.12); startTune(0.35); }
+    else if (ac) { hush(0.05); stopCues(null, 0.06); rampBus(0, 0.06); quietTimer = setTimeout(syncRun, 90); }
   }
-  // Which of a touch's events counts as the player's own act differs between
-  // browsers, and an iPad may take the sound away at any time: ask again at each.
+  // Procedural acoustic helpers for crisp tactile morning news bubbles
+  function noiseBuf(dur = 0.04) {
+    const len = Math.max(64, Math.floor(ac.sampleRate * dur));
+    const buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function strikeNoise(out, t, freq, q, gain, decay) {
+    const src = ac.createBufferSource(); src.buffer = noiseBuf(Math.max(0.015, decay * 2.5));
+    const flt = ac.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = q;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.0015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+    src.connect(flt); flt.connect(g); g.connect(out);
+    src.start(t); src.stop(t + decay + 0.02);
+  }
+  function woodKnock(dry, wet, t, pitch, vel) {
+    strikeNoise(dry, t, 2150 * pitch, 1.9, vel * 0.72, 0.009);
+    strikeNoise(dry, t, 920 * pitch, 3.0, vel * 0.55, 0.018);
+    for (const [f, amp, dec] of [[295 * pitch, 0.58, 0.048], [510 * pitch, 0.34, 0.034], [142 * pitch, 0.42, 0.042]]) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f * 1.06, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.012);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel * amp, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g); g.connect(dry); g.connect(wet); o.start(t); o.stop(t + dec + 0.02);
+    }
+  }
+  function marimbaBar(dry, wet, t, freq, vel, dur) {
+    for (const [ratio, amp, dec] of [[1.0, 1.0, dur], [3.98, 0.22, dur * 0.28], [9.2, 0.06, dur * 0.1]]) {
+      if (freq * ratio > 16000) continue;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(freq * ratio, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel * amp, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g); g.connect(dry); g.connect(wet); o.start(t); o.stop(t + dec + 0.03);
+    }
+    strikeNoise(dry, t, Math.min(2600, freq * 1.9), 1.8, vel * 0.38, 0.011);
+  }
+  function watchTick(dry, t, freq, vel) {
+    strikeNoise(dry, t, freq, 5.0, vel, 0.006);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = freq * 0.72;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel * 0.35, t + 0.001); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.009);
+    o.connect(g); g.connect(dry); o.start(t); o.stop(t + 0.015);
+  }
+  function coinClink(dry, wet, t, baseFreq, vel, dur) {
+    strikeNoise(dry, t, 5800, 2.5, vel * 0.45, 0.005);
+    for (const [ratio, amp, dec] of [[1.0, 1.0, dur], [1.47, 0.55, dur * 0.65], [2.31, 0.32, dur * 0.38], [3.18, 0.16, dur * 0.2]]) {
+      if (baseFreq * ratio > 18000) continue;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = baseFreq * ratio;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vel * amp, t + 0.0015); g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+      o.connect(g); g.connect(dry); g.connect(wet); o.start(t); o.stop(t + dec + 0.02);
+    }
+  }
   for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
     window.addEventListener(type, () => { if (on && !held && ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); }, { capture: true, passive: true });
   }
   return {
-    // strike up at the first tap, and from then on through the whole visit,
-    // unless the player has already switched it off; asking again changes nothing
     begin() { if (!userMuted) setOn(true); return on; },
     toggle() { setOn(!on); userMuted = !on; return on; },
-    // quiet on quitting; the next visit starts the tune from its top (unless switched off)
     end() {
       hush(0.05);
+      stopCues(null, 0.06);
       setOn(false);
       if (playing) { fadeAway(playing, 0.06); playing = null; playingId = null; }
     },
     vis() { syncRun(); },
-
     hold(v) {
       v = !!v;
       if (v === held) return held;
       held = v;
       clearTimeout(quietTimer);
       if (!ac) return held;
-      if (held) { hush(0.05); rampBus(0, 0.08); quietTimer = setTimeout(syncRun, 110); }
+      if (held) { hush(0.05); stopCues(null, 0.08); rampBus(0, 0.08); quietTimer = setTimeout(syncRun, 110); }
       else { syncRun(); if (on) rampBus(MUSIC_LEVEL, 0.5); }
       return held;
     },
     get held() { return held; },
     get on() { return on; },
     get track() { return track; },
+    get cueState() { return cueState; },
     get playingId() { return playingId; },
     get starts() { return starts; },
     get context() { return ac; },
     get musicBus() { return musicBus; },
+    get sfxBus() { return sfxBus; },
+    get sfxPlayed() { return sfxPlayed.slice(); },
     title(id = track) { return info(id).title; },
-
     setTrack(id) {
-      if (!info(id)) return track;
+      if (!MUSIC.tracks.some(t => t.id === id)) return track;
       track = id;
       try { localStorage.setItem('thrift-music', track); } catch (e) { /* not remembered */ }
-      startTune();
+      startTune(0.35);
       return track;
     },
-    // the villagers' voices: `who` one of Voices.WHO, `text` the bubble's words, `mood` 1 glad, 0 plain, -1 worried,
-    // `brief` for the short question. A question goes on ringing under the answer that follows it.
+    setCueState(state, immediate = false) {
+      const next = state || 'steady';
+      if (next === cueState) return cueState;
+      cueState = next;
+      if (on && !held) startTune(immediate ? 0.35 : 2.6);
+      return cueState;
+    },
+    cue(id) {
+      if (!on || held || document.hidden || !SFX[id]) return false;
+      ensure();
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+      const it = SFX[id];
+      sfxPlayed.push({ id, at: Date.now() });
+      if (sfxPlayed.length > 30) sfxPlayed.shift();
+      decodedSfx(id).then(buf => {
+        if (!on || held || document.hidden) return;
+        // Avoid piling up duplicates (or overlapping a major seal stinger)
+        stopCues(id, 0.12);
+        if (id === 'seal_win' || id === 'seal_gameover') stopCues(null, 0.12);
+        const now = ac.currentTime, src = ac.createBufferSource(), g = ac.createGain();
+        src.buffer = buf;
+        g.gain.setValueAtTime(it.gain != null ? it.gain : 1.0, now);
+        src.connect(g); g.connect(sfxBus);
+        const entry = { id, source: src, gain: g, duck: it.duck != null ? it.duck : 0.4, until: now + buf.duration };
+        activeCues.push(entry);
+        syncDuck();
+        src.onended = () => {
+          try { src.disconnect(); g.disconnect(); } catch (e) {}
+          const idx = activeCues.indexOf(entry);
+          if (idx !== -1) activeCues.splice(idx, 1);
+          syncDuck();
+        };
+        src.start(now + 0.01);
+      }, () => {});
+      return true;
+    },
+    stopCue(id = null, fade = 0.2) { stopCues(id, fade); },
+    news(kind, delaySec = 0) {
+      if (!on || held || document.hidden) return false;
+      ensure();
+      if (ac.state !== 'running') ac.resume().catch(() => {});
+      const t = ac.currentTime + 0.015 + Math.max(0, delaySec);
+      const dry = ac.createGain(); dry.gain.value = 0.88; dry.connect(sfxBus);
+      const wet = ac.createGain(); wet.gain.value = 0.22; wet.connect(getRoom());
+      sfxPlayed.push({ id: 'news_' + kind, at: Date.now() });
+      if (sfxPlayed.length > 30) sfxPlayed.shift();
+      if (kind === 'neighbour') {
+        // Stall knock + rising rosewood marimba fourth (D5 -> G5)
+        woodKnock(dry, wet, t, 1.38, 0.26);
+        marimbaBar(dry, wet, t + 0.065, 587.33, 0.38, 0.24);
+        marimbaBar(dry, wet, t + 0.165, 783.99, 0.46, 0.32);
+      } else if (kind === 'banker') {
+        // Pocketwatch escapement tick-tock + gold coin clinks
+        watchTick(dry, t, 2700, 0.26);
+        watchTick(dry, t + 0.095, 3450, 0.22);
+        coinClink(dry, wet, t + 0.18, 2349.32, 0.24, 0.24);
+        coinClink(dry, wet, t + 0.255, 3135.96, 0.26, 0.30);
+      } else if (kind === 'governor') {
+        // Pure acoustic oak gavel trio
+        woodKnock(dry, wet, t, 0.93, 0.46);
+        woodKnock(dry, wet, t + 0.135, 1.00, 0.56);
+        woodKnock(dry, wet, t + 0.270, 1.07, 0.74);
+      }
+      return true;
+    },
     say(who, text, mood = 0, brief = false) {
       if (!on || held || !voicesOn || !ac || !window.VoiceDesigns || !VoiceDesigns[VOICE]) return null;
       const now = ac.currentTime;
@@ -13122,7 +13340,6 @@ const Sound = (() => {
       if (!voicesOn) hush();
       return voicesOn;
     },
-    // for the checks: the voice's channel, what was voiced lately, and whether a voice sounds now
     get voiceBus() { return voiceBus; },
     get voiced() { return voiced.slice(); },
     get speaking() { return !!ac && voices.some(v => v.until > ac.currentTime); },
@@ -13169,6 +13386,37 @@ const Sound = (() => {
     },
   };
 })();
+let lastMusicMood = 'steady', newsSoundRound = 0, failSoundRound = -1, voteSoundKey = '';
+function computeMusicMood() {
+  if (!started || !S) return 'steady';
+  if (youState()) return 'governor';
+  if (youBank()) return 'banker';
+  if (bankOn() && !S.bank.open) return 'slump';
+  const hist = S.history;
+  if (!hist || !hist.length) return 'steady';
+  const slice = hist.slice(-3);
+  let sum = 0, cnt = 0;
+  for (const rec of slice) {
+    const seats = rec.seats || [];
+    for (let s = 0; s < seats.length; s++) {
+      if (TC.gone(S, s)) continue;
+      sum += enjoyedOf(seats[s]);
+      cnt += 1;
+    }
+  }
+  if (!cnt) return 'steady';
+  const avg = sum / cnt;
+  const low = lastMusicMood === 'slump' ? 6.9 : 6.5;
+  const high = lastMusicMood === 'boom' ? 10.1 : 10.5;
+  if (avg <= low) return 'slump';
+  if (avg >= high) return 'boom';
+  return 'steady';
+}
+function syncMusicMood(immediate = false) {
+  const m = computeMusicMood();
+  lastMusicMood = m;
+  Sound.setCueState(m, immediate);
+}
 
 //[full]
 // ------------------------- the accounts -------------------------
@@ -13278,7 +13526,7 @@ $('speedBtn').addEventListener('click', () => {
 syncSpeedBtn();
 
 const TUNE_WORDS = {
-  pocketwatch: 'A quirky marimba & bassoon romp',
+  pocketwatch: 'Adaptive suite · shifts with town & role',
   pigeons: 'A sneaky kalimba strut',
   teacups: 'A quirky spinet waltz',
 
@@ -13475,6 +13723,7 @@ $('sumAgain').addEventListener('click', () => {
   $('sumOv').hidden = true; newGame();
   setStarted(false); $('score').hidden = true; hideToast(); toastQ().length = 0;
   $('introOv').hidden = false; keepScreenOn();
+  syncMusicMood();
 });
 //[/full]
 // the first card's choice of who you play: you take on their trade, your house
@@ -13525,6 +13774,7 @@ function openMarket() {
   startDay();
   prebakeDusk();
   Sound.begin(); syncSoundBtn();
+  syncMusicMood();
   updateHUD();
 
   if (tutorWanted) tutorStart();
@@ -14219,6 +14469,8 @@ function resumeRun(d) {
   shownScore = null; hideScoreTip(); updateScore(false);
   openNews(false);
   morningNews(S.history[S.history.length - 1], true);
+  newsSoundRound = S.round; failSoundRound = -1; voteSoundKey = '';
+  syncMusicMood();
   updateHUD();
   if (bankOn() && S.bank.failed) bankFailed();
   else if (S.over && S.over.kind === 'debt') debtEnd(S.over);
@@ -14233,6 +14485,7 @@ function toMainMenu() {
   newGame();
   setStarted(false); $('score').hidden = true; hideToast(); toastQ().length = 0;
   $('introOv').hidden = false; keepScreenOn();
+  syncMusicMood();
   showContinue();
   $('tutorBtn').focus({ preventScroll: true });
 }
@@ -14354,6 +14607,8 @@ function newGame() {
   lastViewKey = '';             // draw the new game at once, even where the valley is not redrawn when nothing moves
   shownScore = null; hideScoreTip(); updateScore(false);
   setNews([]); openNews(false);
+  newsSoundRound = 0; failSoundRound = -1; voteSoundKey = '';
+  syncMusicMood();
   updateHUD();
 }
 
@@ -14960,6 +15215,16 @@ function placeNewsy() {
     const tf = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) scale(${s.toFixed(4)})`;
     if (el.style.transform !== tf) el.style.transform = tf;
   }
+  if (S && started && !turn && S.round >= 1 && S.round > newsSoundRound && show.size > 0
+      && !bankEnd && !stateEnd && !S.over && !(run5 && !run5.stop)
+      && $('failOv').hidden && $('stateOv').hidden && (!$('goalOv') || $('goalOv').hidden) && $('introOv').hidden) {
+    newsSoundRound = S.round;
+    const cats = [];
+    if ([...show].some(i => i < N)) cats.push('neighbour');
+    if (show.has(N) || show.has(RIVAL_ROLE)) cats.push('banker');
+    if (show.has(STATE_ROLE)) cats.push('governor');
+    cats.forEach((cat, idx) => Sound.news(cat, idx * 0.36));
+  }
 }
 
 window.thriftTest = {
@@ -15446,7 +15711,7 @@ let bootBake = 0;
     const doc = frame.contentDocument;
     Object.assign(doc.documentElement.dataset, document.documentElement.dataset);
     doc.head.append(document.getElementById('marketStyle'));
-    doc.body.append(document.getElementById('stage'), ...document.querySelectorAll('script[id^="tune-"]'));
+    doc.body.append(document.getElementById('stage'), ...document.querySelectorAll('script[id^="tune-"], script[id^="sfx-"]'));
     launch(doc);
     if (larger) frame.contentWindow.focus();   // the keyboard is the game's from the start
   }, {once:true});
@@ -15459,3 +15724,4 @@ let bootBake = 0;
 })();
 </script>
 @@MUSIC_DATA@@
+@@SFX_DATA@@
