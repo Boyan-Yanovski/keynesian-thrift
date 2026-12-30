@@ -132,6 +132,7 @@ button { font:inherit; color:inherit; }
   background-position:center; background-size:cover; background-repeat:no-repeat;
 }
 .stage[data-playing="true"] .pregame-art { display:none; }
+.stage:has(#introOv:not([hidden])) .pregame-art { inset:-10px; filter:blur(3px); }
 .stage[data-playing="false"] .scenewrap { visibility:hidden; pointer-events:none; }
 .stage[data-playing="false"] #introOv,
 .stage[data-playing="false"] #helpOv { background:rgba(24,43,32,.24); }
@@ -430,6 +431,11 @@ html[data-fullscreen-able]:not([data-fullscreen]) .bigbtn .fsnote { display:bloc
   padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
 #meetOv[hidden] { display:none; }
 #meetOv .meet-btn { pointer-events:auto; flex:0 0 auto; cursor:pointer; padding:10px 26px 11px; min-height:44px; }
+#meetOv .meet-btn { position:relative; animation:firstLight 1.9s ease-in-out .4s infinite; }
+#meetOv .meet-btn > span { display:inline-block; animation:firstWord 1.9s ease-in-out .4s infinite; }
+#meetOv .meet-btn::after { content:''; position:absolute; inset:-2px; border-radius:6px; pointer-events:none; opacity:0;
+  box-shadow:0 0 0 3px rgba(255,214,104,.95), 0 0 20px 8px rgba(233,170,40,.9); animation:firstGlow 1.9s ease-in-out .4s infinite; }
+@media (prefers-reduced-motion: reduce) { #meetOv .meet-btn, #meetOv .meet-btn > span { animation:none; } #meetOv .meet-btn::after { animation:none; opacity:.8; } }
 @media (max-height:460px) { #meetOv { padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px)); } #meetOv .meet-btn { padding:7px 20px 8px; font-size:.92rem; } }
 .vlead { margin:.25em 0 .6em; font-size:.93rem; line-height:1.4; }
 .vlist { display:grid; grid-template-columns:minmax(8.5em, max-content) auto minmax(0, 1fr); gap:5px 0; margin:8px 0 10px; }
@@ -581,6 +587,7 @@ html[data-fullscreen-able]:not([data-fullscreen]) .bigbtn .fsnote { display:bloc
 /* a row too long for its card: its figure goes below, at the right */
 .pop .row.long { flex-wrap:wrap; }
 .pop .row.long b { margin-left:auto; }
+.pop .row b .of { font-weight:400; font-size:.92em; color:var(--faded); }
 .pop .bar { position:relative; height:8px; border:1px solid var(--line); background:var(--card2); margin:3px 0 7px; }
 .pop .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--ochre); }
 .pop .bar.hot i { background:var(--madder); }
@@ -1702,8 +1709,19 @@ html[data-install] .first-foot {
 .tutor .note svg path, .tutor .note svg rect, .tutor .note svg circle { fill:none; stroke:#33240F; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 @media (max-height:460px) { .tutor .note { font-size:.9rem; } .tutor .note svg { width:28px; height:28px; } }
 .tutor .note.oncard { font-size:.9rem; }
+.tutor .note.last { max-width:min(600px, calc(100% - 24px)); gap:16px; padding:15px 24px 16px 20px; color:#F6EBCB; font-style:normal; line-height:1.36; pointer-events:auto; cursor:pointer; text-shadow:0 1px 0 #0B140E; }
+.tutor .note.last::before { border:2px solid #C9983A; border-radius:7px; transform:none; animation-name:tutorLastPaper;
+  background:linear-gradient(135deg, #E9C76F 0 9px, transparent 9.5px) 0 0 / 50% 50% no-repeat, linear-gradient(225deg, #E9C76F 0 9px, transparent 9.5px) 100% 0 / 50% 50% no-repeat,
+    linear-gradient(45deg, #E9C76F 0 9px, transparent 9.5px) 0 100% / 50% 50% no-repeat, linear-gradient(315deg, #E9C76F 0 9px, transparent 9.5px) 100% 100% / 50% 50% no-repeat, linear-gradient(#2F4F3A, #1D3526);
+  box-shadow:inset 0 0 0 3px #1B3022, inset 0 0 0 4px rgba(233,199,111,.55), 0 6px 18px rgba(0,0,0,.45); }
+.tutor .note.last::after { border-radius:8px; transform:none; animation-name:tutorLastGlow; }
+.tutor .note.last svg { width:58px; height:46px; }
+.tutor .note.last svg path, .tutor .note.last svg circle { stroke:#E9C76F; stroke-width:2; }
+@keyframes tutorLastPaper { 50% { transform:scale(1.012, 1.035); } }
+@keyframes tutorLastGlow { 50% { opacity:1; transform:scale(1.012, 1.035); } }
+@media (max-height:460px) { .tutor .note.last { max-width:min(520px, calc(100% - 24px)); padding:11px 18px 12px 15px; gap:12px; } .tutor .note.last svg { width:46px; height:36px; } }
 @media (prefers-reduced-motion: reduce) {
-  .tutor .note, .tutor .note::before, .tutor .note::after { animation:none; }
+  .tutor .note, .tutor .note::before, .tutor .note::after, .tutor .note.last::before, .tutor .note.last::after { animation:none; }
   .tutor .ink .draw { animation:none; stroke-dashoffset:0; }
 }
 .newsy { position:absolute; inset:0; z-index:12; pointer-events:none; overflow:hidden; }
@@ -6466,8 +6484,6 @@ function homeShot() {
   };
 }
 let autoCam = false, camGoal = null;
-
-let camAtHall = false;
 let meet = null;              // a chat on the square, while one goes on
 function shotView(box) {
   const k0 = baseK(), f = freeBox();
@@ -6487,7 +6503,6 @@ function stepCam(dt) {
     clampView();
   }
   if (!autoCam || !camGoal) return;
-  if (camGoal === 'valley') camAtHall = false;
   const gathering = camGoal === 'hill' && typeof HILL_MEET !== 'undefined' && HILL_MEET.phase === 'gather';
   const holdAuto = (!!turn && dayZoomOn()) || gathering;
   const goal = shotView(SHOTS[camGoal]);
@@ -6504,7 +6519,7 @@ function stepCam(dt) {
   clampView();
   if (!holdAuto && roomFold === foldTo && Math.abs(view.z - goal.z) < 0.004 && Math.hypot(view.cx - goal.cx, view.cy - goal.cy) < 0.5) autoCam = false;
 }
-function manualCam() { autoCam = false; if (view.z <= 1.001) camAtHall = false; if (meet) meet.keepCam = true; }
+function manualCam() { autoCam = false; if (meet) meet.keepCam = true; }
 function resize() {
   const r = wrap.getBoundingClientRect();
   cw = Math.max(1, r.width); ch = Math.max(1, r.height);
@@ -7808,17 +7823,15 @@ function paintCallChevrons(g) {
 }
 
 // small words over the scene: serif, inked, with a paper halo
-// whether a word (as word draws it, coins and all) stands inside the window and clear of the score panel
-function wordFits(g, text, x, y, size = 14) {
-  const k = camK(), parts = text.split('¤'), sc = $('score');
+// how wide a word is on the screen, in px (as word draws it, coins and all)
+function wordWide(g, text, size = 14) {
+  const parts = text.split('¤');
   g.save();
-  g.font = `italic 700 ${(size / k).toFixed(2)}px ${fontOK ? 'Pagella,' : ''} Georgia, serif`;
-  const w = parts.reduce((sum, t) => sum + g.measureText(t).width, 0) + (parts.length - 1) * 0.95 * size / k;
-  g.restore();
-  const p = toScreen({ x, y }), hw = w * k / 2 + 8, tall = size;
-  if (p.x - hw < 0 || p.x + hw > cw) return false;
-  return sc.hidden || p.y + tall < sc.offsetTop || p.y - tall > sc.offsetTop + sc.offsetHeight
-    || p.x + hw < sc.offsetLeft || p.x - hw > sc.offsetLeft + sc.offsetWidth;
+  g.font = `italic 700 ${size}px ${fontOK ? 'Pagella,' : ''} Georgia, serif`;
+  const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const w = parts.reduce((sum, p) => sum + g.measureText(p).width, 0) + (parts.length - 1) * 0.95 * size;
+  g.setTransform(m); g.restore();
+  return w;
 }
 function word(g, text, x, y, col, size = 14, alpha = 1) {
   const k = camK();
@@ -8070,7 +8083,6 @@ function moveFolk(dt) {
 // (who: 0-4 a family, N the banker, RIVAL_ROLE the rival banker, -1 a departing former banker)
 const folkOf = who => folk.find(v => v.who === who);
 function placeFolk(leaving = null, coming = null) {
-  if (HILL_MEET.calling) camAtHall = true;
   HILL_MEET.stop();
   meet = null; hideChat(); talked = {};
   folk.length = 0; spots.clear();
@@ -8900,10 +8912,12 @@ function startTurn(fast) {
   if (showGoalIfDue()) return Promise.resolve();
   takeRateNext();
   takeTaxNext();
+  if (tutor.on && tutorStep() === 'try') tutorDid('try');
   mtAmountsGo();
   HILL_MEET.finishNow();
   hidePop(); endMeet(true);
-  if (camAtHall) { autoCam = true; camGoal = 'valley'; }
+
+  if (!fast && !(run5 && run5.n > 1)) { autoCam = true; camGoal = 'valley'; }
   { const o = TC.options(S); youSpend = o.uncapped ? Math.max(o.min || 0, Math.round(youSpend)) : Math.max(o.min || 0, Math.min(o.max, Math.round(youSpend))); }
   if (youState()) {
     const maxSt = TC.stateStimMax(S, youSpend);
@@ -8928,7 +8942,7 @@ function startTurn(fast) {
   turn = { t: 0, res, did: new Set(), debt0: res.seats[0].debt + paidOf(res.seats[0]) + (res.seats[0].stimulus || 0), homeAt: null, own0, govDebt0 };
   if (dayZoomOn()) { autoCam = true; camGoal = 'evening'; }
   for (let i = labels.length - 1; i >= 0; i--) if (!labels[i].real) labels.splice(i, 1);   // the amounts over the crags fade out (mtAmountsGo)
-  feast = null;                             // the day's coins and goods still in the air land as usual
+                                            // (the day's coins and goods still in the air land as usual)
   updateHUD();
   return done;
 }
@@ -8973,7 +8987,7 @@ function runTurn(dt) {
     tr.homeAt = t + handBack(res) + TL.done;
   }
   const at = tr.homeAt;
-  once('home', at, () => homeFolk());
+  once('home', at, () => { if (feast && feast.stay != null) feast.stay = Math.min(feast.stay, FEAST.out); homeFolk(); });   // the words of the night before make room
   once('tookin', at + 100, () => {
     if (youState()) {
       const st = res.town.state;
@@ -9058,6 +9072,7 @@ function finishTurn(res, fast) {
   placeFolk(rivalLeft ? [RIVAL_ROLE] : null, back);
   updateScore(!fast);
   if (fast) { flows.length = 0; labels.length = 0; feast = null; }
+  else if (feast) feast.stay = FEAST.stay;
   startDay();
   if (res && res.events && res.events.some(e => e.type === 'bank1Rate')) ruleWords();
   updateHUD();
@@ -9104,9 +9119,38 @@ function startStateFeast(res, govDebt0) {
   feast = { t: 0, items, spend: st ? st.spend : 0, state: true, debt, delta: debt - (govDebt0 || 0) };
   Sound.enjoy();
 }
+
+function feastPlace(g, F, G, txt, row) {
+  const k = camK(), m = 6, at = toScreen({ x: G.cx, y: G.top }), near = clamp01((1.3 - view.z) / 0.3);
+  if (!F.boxes || sceneT - F.boxes.at > 300) F.boxes = { at: sceneT, all: [tutorEl($('score'), m), tutorEl($('corner'), m)].filter(Boolean) };
+  const wides = F.wides && F.wides.font === fontOK ? F.wides : (F.wides = { font: fontOK });
+  const wide = (text, size) => wides[text] || (wides[text] = wordWide(g, text, size));
+  const place = lines => {
+    const hw = Math.max(row / 2 * k, ...lines.map(t => wide(t, 15) / 2), wide(`enjoyed ${half(F.spend)}`, 17) / 2) + m;
+    const up = 18 * k + 22 + (lines.length - 1) * 19 + 11, down = 8 * k;
+    const hits = (x, y) => F.boxes.all.find(r => x + hw > r.x && x - hw < r.x + r.w && y + down > r.y && y - up < r.y + r.h);
+    let x = Math.max(hw, Math.min(cw - hw, at.x)), y = Math.max(up + 2, at.y);
+    // out from under the panel or the buttons: to the side; under them where that would be far (the Town Hall on a small phone)
+    for (let n = 0; n < 2; n++) {
+      const r = hits(x, y);
+      if (!r) break;
+      const to = r.x > cw / 2 ? r.x - hw : r.x + r.w + hw;
+      if (Math.abs(to - at.x) > 130 && r.y + r.h + up < ch / 2) y = r.y + r.h + up; else x = to;
+    }
+    if (hits(x, y)) {   // no room between the two (the bank on the smallest phones): beside the panel, under the buttons
+      const pan = F.boxes.all.find(r => r.x < cw / 2), cor = F.boxes.all.find(r => r.x >= cw / 2);
+      if (pan && cor) { x = Math.max(at.x, pan.x + pan.w + hw); y = cor.y + cor.h + up; }
+    }
+    return { dx: x - at.x, dy: y - at.y, far: Math.abs(x - at.x), free: !hits(x, y) && x - hw > -1 && x + hw < cw + 1 };
+  };
+  const two = txt.replace(', ', ',\n').replace(' · ', '\n').split('\n');
+  const one = place([txt]), split = F.split !== undefined ? F.split : !(one.free && one.far < 1);
+  const p = split ? place(two) : one;
+  return { split, lines: split ? two : [txt], cx: G.cx + p.dx * near / k, top: G.top + p.dy * near / k };
+}
 const BANK_FEAST = { dx: -1, top: 74 };   // the goods' middle from the step, and their height over the portico
-const HALL_FEAST = { dx: 0, top: 78 };    // the goods' middle from the Town Hall step
-const FEAST = { rise: 600, gap: 80, hold: 300, each: 180, pop: 420 };
+const HALL_FEAST = { dx: 0, top: 78 };
+const FEAST = { rise: 600, gap: 80, hold: 300, each: 180, pop: 420, stay: 7000, out: 700 };
 function feastGeo() {
   if (feast && feast.state) return { door: LAY.hallDoor, cx: LAY.hallStep.x + HALL_FEAST.dx, top: LAY.hallStep.y - HALL_FEAST.top };
   if (feast && feast.bank) return { door: LAY.bankDoor, cx: LAY.bankStep.x + BANK_FEAST.dx, top: LAY.bankStep.y - BANK_FEAST.top };
@@ -9118,9 +9162,13 @@ let feastHalo = null;
 function drawFeast(g) {
 
   const F = feast, G = feastGeo(), n = F.items.length, gap = Math.min(19, 280 / Math.max(1, n));
+  const txt = F.state ? stateNightLine(F) : F.bank ? bankNightLine(F) : nightLine(F.debt, F.delta);
+  const at = feastPlace(g, F, G, txt, (n - 1) * gap + 18);
+  G.cx = at.cx; G.top = at.top;
   const sq = Math.min(1, (F.bank || F.state ? 8 : 12) / Math.max(1, n)), gapT = FEAST.gap * sq, eachT = FEAST.each * sq;
   const enjoy0 = FEAST.rise + n * gapT + FEAST.hold;
-  const fade = turn ? clamp01((TL.dawn1 - nightT()) / 600) : 0;
+  const fade = turn && F.stay == null ? clamp01((TL.dawn1 - nightT()) / 600) : 0;   // the goods and their glow go at dawn
+  const words = F.stay == null ? 1 : clamp01(F.stay / FEAST.out);
   // a warm glow over your roof once the goods all hover there, waning as
   // they are enjoyed to a little warmth behind the words
   const tEnd0 = enjoy0 + n * eachT + FEAST.pop, landed = (n - 1) * gapT + FEAST.rise;
@@ -9166,18 +9214,16 @@ function drawFeast(g) {
     }
   });
   if (F.t > enjoy0) {
-    const a = fade * clamp01((F.t - enjoy0) / 300), k = camK(), y = G.top - 18;
+    const a = words * clamp01((F.t - enjoy0) / 300), k = camK(), y = G.top - 18;
     const tEnd = enjoy0 + n * eachT + FEAST.pop, shown = clamp01((F.t - tEnd) / 300);
-    const txt = F.state ? stateNightLine(F) : F.bank ? bankNightLine(F) : nightLine(F.debt, F.delta);
-    // where one line would run under the score panel or out of the window, two; "enjoyed" makes room
-    if (F.t > tEnd && F.split === undefined) F.split = !wordFits(g, txt, G.cx, y, 15);
-    const lines = F.split ? txt.replace(', ', ',\n').replace(' · ', '\n').split('\n') : [txt];
+    if (F.t > tEnd && F.split === undefined) F.split = at.split;   // one line or two, from now on the same; "enjoyed" makes room
+    const lines = at.lines;
     word(g, `enjoyed ${half(F.spend)}`, G.cx, y - 22 / k - (lines.length - 1) * 19 / k * shown, INK.plain, 17, a);
     if (F.t > tEnd) {
       const still = Math.abs(F.delta) < 0.05;
 
       const col = t => F.bank && / written off$/.test(t) ? INK.loss : still ? INK.plain : (F.delta > 0) !== !!F.bank ? INK.loss : INK.gain;
-      lines.forEach((t, i) => word(g, t, G.cx, y - (lines.length - 1 - i) * 19 / k, col(t), 15, fade * shown));
+      lines.forEach((t, i) => word(g, t, G.cx, y - (lines.length - 1 - i) * 19 / k, col(t), 15, words * shown));
     }
   }
 }
@@ -9516,7 +9562,7 @@ function frame(t) {
     l.t += d;
     if (l.t >= l.dur) labels.splice(i, 1);
   }
-  if (feast) { feast.t += dk; if (!turn) feast = null; }
+  if (feast) { feast.t += dk; if (feast.stay != null && (feast.stay -= dn) <= 0) feast = null; }
   // chimney smoke: a wisp by day, more at night while the families enjoy their goods
   if (!REDUCED) {
     stepParticles(dt);
@@ -10505,11 +10551,12 @@ const BOT_WORDS = {
 // the family's colour in a card's title (the cards are paper in either theme)
 function nameCol(i) { return TCOL[i]; }
 function lastSeat(s) { return S.history.length ? S.history[S.history.length - 1].seats[s] : null; }
-// what a stall can make, and a note if it sold out on the last market day
+
 function makesHTML(s) {
   const st = S.history.length ? S.history[S.history.length - 1].stalls[s] : null;
-  return `<div class="row long"><span>${winHTML('stall', 'makesLabel')}</span><b>${winHTML('stall', 'makesValue', { cap: S.cap })}</b></div>` + (st && st.share < 1
-    ? `<div class="note">${winHTML('stall', 'soldOut', { share: pct(st.share) })}</div>` : '');
+  if (!st) return `<div class="row long"><span>${winHTML('house', 'makesLabel')}</span><b>${winHTML('house', 'makesValue', { cap: S.cap })}</b></div>`;
+  return `<div class="row long"><span>${winHTML('house', 'madeLabel')}</span><b>${num(st.sold)} <span class="of">${winHTML('house', 'madeOf', { cap: S.cap })}</span></b></div>`
+    + (st.share < 1 ? `<div class="note">${winHTML('house', 'soldOut', { share: pct(st.share) })}</div>` : '');
 }
 
 
@@ -10533,8 +10580,8 @@ function stallAccountsHTML(i, d) {
   const hasBal = lf && (lf.lent > 0.05 || lf.owes > 0.05 || lf.bonds > 0.05);
   const lr = TC.lendRate(S), br = TC.bondRate(S);
   return `<div class="nm" style="color:${nameCol(i)}">${goodSVG(i)}${winHTML('stall', 'title', { trade: SPECIAL_WORD[i] })}</div>
-    <div class="row"><span>${winHTML('stall', S.round ? 'incomeYesterday' : 'incomeStart')}</span><b>${f1(S.last[0])}¤</b></div>${makesHTML(0)}
-    ${d > 1e-9 ? `<div class="row"><span>${winHTML('stall', bankIsOpen ? 'oweBank' : 'oweRunoff')}</span><b>${f1(d)}¤</b></div>${temptHTML(d)}` : ''}${meansHTML()}
+    <div class="row"><span>${winHTML('stall', S.round ? 'incomeYesterday' : 'incomeStart')}</span><b>${f1(S.last[0])}¤</b></div>
+    ${d > 1e-9 ? `<div class="row long"><span>${winHTML('stall', bankIsOpen ? 'oweBank' : 'oweRunoff')}</span><b>${f1(d)}¤${bankIsOpen ? ` <span class="of">${winHTML('stall', 'oweLimit', { limit: limShow(limitFor(0)) })}</span>` : ''}</b></div>${temptHTML(d)}` : ''}${meansHTML()}
     <div class="bank-rule"></div>
     ${bankIsOpen ? `<div class="row"><span>${winHTML('stall', 'bankRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.rateOf(S, 0) * 100) })}</b></div>`
       : d > 1e-9 ? `<div class="row"><span>${winHTML('stall', 'runoffRate')}</span><b>${winHTML('stall', 'ratePerDay', { rate: num(TC.runoffRate(S) * 100) })}</b></div>` : ''}
@@ -11168,6 +11215,7 @@ function popHouse(i) {
   const bankLabel = bankOn() && !S.bank.open ? 'the bank (receivership)'
     : rivalOpen() ? (atRival ? `${rivalName()}’s bank` : youBank() ? 'your bank' : `${BANKER.name}’s bank`) : 'the bank';
   const mine = i === YOU && youFam();
+  if (mine) tutorDid('house');
   const taxRow = ls && ls.tax > 0.005 ? `<div class="row"><span>${winHTML('house', 'salesTax')}</span><b>${f1(ls.tax)}¤</b></div>` : '';
 
   const frag = cragShareOf(d, S.last[s], s), wx = d > 1e-9 ? mtStateOf(d, S.last[s], s) : null, cloud = !!(wx && (wx.storm || wx.wx > 0));
@@ -11183,20 +11231,15 @@ function popHouse(i) {
     ${!bankOn() || S.bank.open ? `<div class="row"><span>${winHTML('house', 'bankLimit')}</span><b>${limShow(limitFor(0))}¤</b></div>` : ''}
     <div class="row"><span>${winHTML('house', 'interestToday')}</span><b>${f1(TC.interestOf(S, d, 0))}¤</b></div>
     <div class="row"><span>${incomeWord()}</span><b>${f1(S.last[0])}¤</b></div>${taxRow}
-    ${ls ? `<div class="row"><span>${winHTML('house', 'enjoyedYesterday')}</span><b>${half(ls.spend)}</b></div>` : ''}
-    <div class="row"><span>${winHTML('house', 'enjoyedInAll')}</span><b>${half(S.treats[0])}</b></div>`
+    ${makesHTML(0)}`
     : `<div class="row"><span>${winHTML('house', 'sells')}</span><b>${GOODS[i]}</b></div>${satCapNow() > 0
-      ? `<div class="row long"><span>${winHTML('house', 'contentLabel')}</span><b>${winHTML('house', 'contentValue', { cap: num(satCapNow()) })}</b></div>`
-        + (S.history.length && S.history[S.history.length - 1].stalls[s].share < 1
-          ? `<div class="note">${winHTML('stall', 'soldOut', { share: pct(S.history[S.history.length - 1].stalls[s].share) })}</div>` : '')
-      : makesHTML(s)}
+      ? `<div class="row long"><span>${winHTML('house', 'contentLabel')}</span><b>${winHTML('house', 'contentValue', { cap: num(satCapNow()) })}</b></div>` : ''}
+    ${makesHTML(s)}
     ${ls ? `<div class="row"><span>${winHTML('house', 'spentYesterday')}</span><b>${num(ls.spend)}¤</b></div>
     <div class="row"><span>${winHTML('house', 'tookIn')}</span><b>${f1(ls.income)}¤</b></div>${taxRow}` : `<div class="note">${winHTML('house', 'noDayYet')}</div>
     <div class="row"><span>${incomeWord()}</span><b>${f1(S.last[s])}¤</b></div>`}
     ${owe}
-    ${rivalOpen() && d > 1e-9 ? `<div class="row"><span>${winHTML('house', 'interestRate')}</span><b>${num(TC.rateOf(S, s) * 100)}%</b></div>` : ''}
-    ${ls ? `<div class="row"><span>${winHTML('house', 'enjoyedYesterday')}</span><b>${half(ls.spend)}</b></div>` : ''}
-    <div class="row"><span>${winHTML('house', 'enjoyedInAll')}</span><b>${half(S.treats[s])}</b></div>`;
+    ${rivalOpen() && d > 1e-9 ? `<div class="row"><span>${winHTML('house', 'interestRate')}</span><b>${num(TC.rateOf(S, s) * 100)}%</b></div>` : ''}`;
 
   const lr = (k, v) => v > 0.05 ? `<div class="row"><span>${winHTML('house', k)}</span><b>${f1(v)}¤</b></div>` : '';
   const lendRows = lr('lentNb', TC.lentNb(S, s)) + lr('owesNb', TC.owesNb(S, s)) + lr('bonds', stateOn() && S.state.bonds ? S.state.bonds[s] || 0 : 0);
@@ -13389,10 +13432,8 @@ function restartGame() {
 
   $('menuBtn').focus({ preventScroll: true });
 }
-// Quit. A browser lets a page close its own window in some cases only: an
-// installed game, or a tab with no page to go back to. So the game asks, and
-// where the window is still there a moment later, the game is put away behind
-// a last card that says the window can be closed (as in Prosper Together).
+
+const APPLE_APP = gameWindow.navigator.standalone === true && gameWindow.navigator.maxTouchPoints > 0;
 function quitGame() {
   openMenu(false); hidePop(); saveRun();
   closeHelp(false); for (const id of ['sumOv', 'setOv', 'audioOv', 'aboutOv']) if ($(id)) $(id).hidden = true; $('stateOv').hidden = true; stateEnd = null;
@@ -13402,22 +13443,28 @@ function quitGame() {
   if (inFullscreen()) {
     try { Promise.resolve((gameWindow.document.exitFullscreen || gameWindow.document.webkitExitFullscreen).call(gameWindow.document)).catch(() => {}); } catch (e) { /* stays */ }
   }
-  gameWindow.close();
-  setTimeout(() => {
-    if (gameWindow.closed) return;
+  const bye = () => {
+    if (started || !$('firstPage').hidden || !$('introOv').hidden) return;   // played on meanwhile
+    $('byeSub').innerHTML = kc(winHTML('setup', APPLE_APP ? 'byeSubApple' : 'byeSub'));
     $('byeOv').hidden = false;
     $('byeAgain').focus({ preventScroll: true });
-  }, 200);
+  };
+  if (APPLE_APP) { bye(); return; }
+  gameWindow.close();
+  setTimeout(() => { if (gameWindow.closed) setTimeout(bye, 1000); else bye(); }, 200);
 }
 $('quitBtn').addEventListener('click', e => { if (askedTwice(e.currentTarget)) quitGame(); });
 // The next Play goes to the film only on a first visit.
-$('byeAgain').addEventListener('click', () => {
+$('byeAgain').addEventListener('click', byeOver);
+function byeOver() {
   $('byeOv').hidden = true;
   $('firstPage').removeAttribute('data-finale');
   phoneViewport?.removeAttribute('data-landscape');
   $('firstPage').hidden = false;
   $('firstPlay').focus({preventScroll:true});
-});
+}
+
+for (const type of ['visibilitychange', 'pageshow', 'pagehide']) (type === 'visibilitychange' ? document : window).addEventListener(type, () => { if (INSTALLED && !$('byeOv').hidden) byeOver(); });
 $('firstPlay').addEventListener('click', () => playOpening(filmNext));
 $('introHow').addEventListener('click', () => openHelp($('introHow')));
 $('firstQuit').addEventListener('click', () => { if (introActive) stopIntroFilm(); $('firstPage').hidden = true; quitGame(); });
@@ -14456,7 +14503,7 @@ findLatest();
 document.addEventListener('visibilitychange', () => { lastT = performance.now(); Sound.vis(); });
 
 
-const TUTOR_STEPS = ['fold', 'zoom', 'pan', 'zoomOut', 'chat', 'endChat', 'stall', 'income', 'borrow', 'rollCoin', 'go', 'hill', 'dismiss'];
+const TUTOR_STEPS = ['fold', 'zoom', 'pan', 'zoomOut', 'chat', 'endChat', 'stall', 'income', 'borrow', 'rollCoin', 'go', 'hill', 'dismiss', 'house', 'try'];
 const TUTOR_CARD = ['income', 'borrow', 'rollCoin', 'go'];
 // a mouse, a touch screen, or both
 function tutorInput() {
@@ -14490,6 +14537,8 @@ const TUTOR_PICS = {
   wheel: '<svg viewBox="0 0 34 34" aria-hidden="true"><rect x="10" y="5" width="14" height="23" rx="7"/><path d="M17 5v8M17 9.2v1.6M5 11l-2.5 3M5 11l2.5 3M5 11v12M5 23l-2.5-3M5 23l2.5-3"/></svg>',
   pinch: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="11" cy="21" r="3.2"/><circle cx="23" cy="13" r="3.2"/><path d="M8 24l-5 5M3 29h4.5M3 29v-4.5M26 10l5-5M31 5h-4.5M31 5v4.5"/></svg>',
   pinchIn: '<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="7" cy="27" r="3.2"/><circle cx="27" cy="7" r="3.2"/><path d="M10 24l5-5M15 19h-4.5M15 19v4.5M24 10l-5 5M19 15h4.5M19 15v-4.5"/></svg>',
+
+  lessMore: '<svg viewBox="0 0 58 46" aria-hidden="true"><path d="M13 6v17M13 23l-5-5.5M13 23l5-5.5M43 20V4M43 4l-5 5.5M43 4l5 5.5"/><circle cx="13" cy="35" r="7"/><circle cx="35" cy="35" r="7"/><circle cx="50" cy="35" r="7"/></svg>',
 };
 
 function tutorStart() {
@@ -14520,6 +14569,15 @@ function tutorDid(k) {
   lastViewKey = ''; // Refresh the next note even when reduced motion leaves the valley still.
 }
 const tutorStep = () => TUTOR_STEPS.find(s => !tutor.done.has(s));
+
+let tutorDown = null;
+function tutorLastTap(e) {
+  if (!tutor.on || tutor.shown !== 'try' || $('tutor').hidden || performance.now() - tutor.at < 1000) return;
+  if (tutorDown && Math.hypot(e.clientX - tutorDown.x, e.clientY - tutorDown.y) > 10) return;
+  tutorDid('try');
+}
+document.addEventListener('pointerdown', e => { tutorDown = { x: e.clientX, y: e.clientY }; }, true);
+document.addEventListener('click', tutorLastTap, true);
 // the player zoomed, by the wheel or by pinching: a quarter closer is zooming in; back to the whole valley, in
 // its turn, is zooming out
 function tutorZoomed() {
@@ -14550,6 +14608,7 @@ function tutorEl(el, pad = 0) {
 }
 function tutorWorld(x0, y0, x1, y1) { const a = toScreen({ x: x0, y: y0 }), b = toScreen({ x: x1, y: y1 }); return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; }
 const tutorStall = i => { const c = STALL[i].c; return tutorWorld(c.x - 36, c.y - 52, c.x + 36, c.y + 28); };
+const tutorHouse = () => { const h = LAY.fams[YOU].hp; return tutorWorld(h.x - 44, h.y - 44, h.x + 62, h.y + 46); };
 const tutorHill = () => tutorWorld(LAY.hall.x - 56, LAY.hall.y - 16, LAY.hall.x + 88, LAY.hall.y + 84);
 const tutorSize = () => ({ w: $('wrap').clientWidth, h: $('wrap').clientHeight });
 const tutorSeen = r => { const W = tutorSize(), x = r.x + r.w / 2, y = r.y + r.h / 2; return x > 0 && y > 0 && x < W.w && y < W.h; };
@@ -14595,6 +14654,16 @@ function tutorNow() {
     return { k: 'hill', at: tutorSeen(r) ? r : null, sides: ['left', 'below', 'right', 'above'], corner: !tutorSeen(r), avoid: [tutorEl($('corner'), 4), tutorEl($('score'), 4)] };
   }
   if (popFor && popFor !== ownCard) return null;
+  if (k === 'house') {
+    if (!youFam()) { tutorDid('house'); return null; }
+    if (popFor && !$('pop').hidden) return null;
+    const r = tutorHouse();
+    return { k, at: tutorSeen(r) ? r : null, sides: ['left', 'right', 'above', 'below'], corner: !tutorSeen(r), avoid: [tutorEl($('corner'), 4), tutorEl($('score'), 4)] };
+  }
+  if (k === 'try') {
+    if (!youFam()) { tutorDid('try'); return null; }
+    return popFor && !$('pop').hidden ? null : { k, at: null, last: true };
+  }
 
   if (k === 'fold') return { k, at: tutorEl($('scoreFold')), area: tutorEl($('score'), 3), sides: ['right', 'below'], tight: true, avoid: [tutorEl($('corner'), 4)] };
   if (k === 'zoom') return { k, at: null, corner: true };
@@ -14683,11 +14752,11 @@ function tutorBeside(r, w, h, gap = 14, sides = ['below', 'above', 'right', 'lef
 function tutorBuild(v, el) {
   const look = TUTOR_LOOK.includes(v.k);
   const words = kc(richHTML(tutorSay(v.k)));
-  const pic = !look ? '' : v.k === 'pan' || v.k === 'panZoom' ? TUTOR_PICS.move : TUTOR_PICS[tutorInput() !== 'touch' ? 'wheel' : v.k === 'zoomOut' ? 'pinchIn' : 'pinch'];
+  const pic = v.last ? TUTOR_PICS.lessMore : !look ? '' : v.k === 'pan' || v.k === 'panZoom' ? TUTOR_PICS.move : TUTOR_PICS[tutorInput() !== 'touch' ? 'wheel' : v.k === 'zoomOut' ? 'pinchIn' : 'pinch'];
   el.innerHTML = `<svg class="ink" aria-hidden="true">`
     + `<path class="halo ring draw"></path><path class="line ring draw"></path><path class="halo arrow draw"></path><path class="line arrow draw"></path>`
     + `<path class="halo ring2 draw"></path><path class="line ring2 draw"></path><path class="halo arrow2 draw"></path><path class="line arrow2 draw"></path></svg>`
-    + `<div class="note${v.keep ? ' oncard' : ''}" role="status">${pic}<p>${words}</p></div>`;
+    + `<div class="note${v.keep ? ' oncard' : ''}${v.last ? ' last' : ''}" role="status">${pic}<p>${words}</p></div>`;
 }
 
 function tutorCardSpot(v, note) {
@@ -14721,18 +14790,33 @@ function tutorCardSpot(v, note) {
   return b.p;
 }
 function tutorPlace(v, el) {
-  const W = tutorSize(), key = [W.w, W.h, tutorRound(v.at), tutorRound(v.at2), tutorRound(v.area), tutorRound(v.card), tutorRound(v.room)].join('|');
+  const sc = v.last ? tutorEl($('score'), 8) : null;
+  const W = tutorSize(), key = [W.w, W.h, tutorRound(v.at), tutorRound(v.at2), tutorRound(v.area), tutorRound(v.card), tutorRound(v.room), tutorRound(sc)].join('|');
   if (key === tutor.last) return;
   tutor.last = key;
   const note = el.querySelector('.note');
   const p = v.keep ? tutorCardSpot(v, note) : null, nw = note.offsetWidth, nh = note.offsetHeight;
-  // with nothing to point at, in the bottom left corner
-  const q0 = p || (v.area || v.at ? tutorBeside(v.area || v.at, nw, nh, v.area ? 24 : 52, v.sides, v.avoid) : { x: 16, y: W.h - nh - 16 });
+
+  const q0 = v.last ? tutorLastSpot(note, sc, W) : p || (v.area || v.at ? tutorBeside(v.area || v.at, nw, nh, v.area ? 24 : 52, v.sides, v.avoid) : { x: 16, y: W.h - nh - 16 });
   note.style.left = q0.x + 'px'; note.style.top = q0.y + 'px';
   const set = (cls, d) => el.querySelectorAll('.ink .' + cls).forEach(q => q.setAttribute('d', d));
 
   tutorInk(v, v.at, v.at2, q0, nw, nh, set, '');
   tutorInk(v, v.at2, v.at, q0, nw, nh, set, '2');
+}
+
+function tutorLastSpot(note, sc, W) {
+  const up = W.h < 460 ? 14 : 26;
+  note.style.maxWidth = '';
+  let w = note.offsetWidth, x = Math.round((W.w - w) / 2);
+  if (sc && x < sc.x + sc.w && sc.x < x + w && W.h - up - note.offsetHeight < sc.y + sc.h) {
+    const right = W.w - 12 - (sc.x + sc.w), left = sc.x - 12, room = Math.max(right, left);
+    if (room >= 270) {
+      if (room < w) { note.style.maxWidth = room + 'px'; w = note.offsetWidth; }
+      x = Math.round((right >= left ? sc.x + sc.w : 12) + (room - w) / 2);
+    }
+  }
+  return { x, y: W.h - note.offsetHeight - up };
 }
 // the ring round r and the arrow to it from the note at q0 (nw x nh); s: '' or '2', the paths' classes
 function tutorInk(v, r, other, q0, nw, nh, set, s) {
@@ -14813,7 +14897,7 @@ function placeTutor() {
   el.hidden = false;
   const key = v.k + (v.who != null ? v.who : '');
   if (key !== tutor.shown) {
-    tutor.shown = key; tutor.last = null;
+    tutor.shown = key; tutor.last = null; tutor.at = performance.now();
     tutorBuild(v, el);
     const d = v.el ? tutorBringIn(v.el) : 0;
     if (d) $('pop').scrollBy({ top: d, behavior: REDUCED ? 'auto' : 'smooth' });

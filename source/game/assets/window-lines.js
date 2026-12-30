@@ -27,10 +27,8 @@ window.WINDOW_LINES = {
     "title": "Your stall · {trade}",
     "incomeStart": "starting income",
     "incomeYesterday": "income yesterday",
-    "makesLabel": "can manufacture at most",
-    "makesValue": "{cap} goods/day",
-    "soldOut": "Sold out yesterday: each buyer got {share}% of what it spent there and the rest of its coins back.",
     "oweBank": "you owe the bank",
+    "oweLimit": "out of {limit}¤ limit",
     "oweRunoff": "you owe (in receivership)",
     "means": "within your means",
     "meansValue": "{days} of {need} days",
@@ -133,8 +131,11 @@ window.WINDOW_LINES = {
     "tookIn": "took in",
     "salesTax": "sales tax paid",
     "noDayYet": "No day yet.",
-    "enjoyedYesterday": "enjoyed yesterday",
-    "enjoyedInAll": "enjoyed in all",
+    "makesLabel": "can manufacture at most",
+    "makesValue": "{cap} goods/day",
+    "madeLabel": "production yesterday",
+    "madeOf": "out of {cap} capacity",
+    "soldOut": "Sold out yesterday: each buyer got {share}% of what it spent there and the rest of its coins back.",
     "lentNb": "lent to neighbours",
     "owesNb": "owes neighbours",
     "bonds": "Town Hall bonds"
@@ -469,6 +470,7 @@ window.WINDOW_LINES = {
     "webBadFile": "This file is not a saved game of Keynesian Thrift.",
     "byeTitle": "Thank you for playing",
     "byeSub": "You can close this window now.",
+    "byeSubApple": "You can go back to the Home Screen now.",
     "byeAgainBtn": "Play again"
   },
   "goal": {

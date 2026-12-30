@@ -56,5 +56,11 @@ window.TUTOR_LINES = {
   },
   "dismiss": {
     "line": "any window can be dismissed by tapping outside it: tap outside this one to close it"
+  },
+  "house": {
+    "line": "your house: tap it for more information about your family, like its financial fragility and production capacity"
+  },
+  "try": {
+    "line": "Go ahead and try spending less (paying back some of your debt) or spending more (borrowing to enjoy more goods today) consistently over a couple of days to see how your situation changes and how the town economy reacts."
   }
 };

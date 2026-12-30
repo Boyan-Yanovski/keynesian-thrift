@@ -609,7 +609,7 @@ const HILL_MEET = (() => {
     if (el) {
       if (on) {
         const btn = el.querySelector('#meetResultsBtn');
-        if (btn) btn.innerHTML = winHTML('state', 'meetResultsBtn') || 'View results';
+        if (btn) btn.innerHTML = `<span>${winHTML('state', 'meetResultsBtn') || 'View results'}</span>`;
       }
       el.hidden = !on;
     }
